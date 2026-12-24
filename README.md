@@ -78,7 +78,7 @@ Node 20+ recommended.
 1. **Buy the domain** (candidates above). Then set `SITE_URL` in
    `lib/site.ts` to the real domain and rebuild (`npm run build`) — canonicals, Open Graph,
    sitemap and robots all update from that one line. The current value
-   `https://www.debtvia.com` is a placeholder.
+   `https://debtvia.web.app` is the live canonical host until then.
 2. **Create the mailbox** `hello@<domain>` (or a forwarding alias) — the
    Contact and Privacy pages point to it.
 3. **Firebase console steps** (below) — the web config is already in
@@ -194,6 +194,11 @@ No earnings are promised anywhere in this plan. Finance keywords pay well
 per click, but ranking takes months of consistent work.
 
 ## SEO plan — first 90 days
+
+Full keyword research, keyword-to-page map, competitor patterns and
+calculator gaps: [docs/SEO-KEYWORDS.md](docs/SEO-KEYWORDS.md).
+Canonical host is https://debtvia.web.app (SITE_URL in lib/site.ts);
+sitemap excludes /profile/ and /saved/ (both noindex).
 
 Strategy: long-tail first. Head terms like "mortgage calculator"
 (~3.7M US searches/month, difficulty ~92) and "car loan calculator"

@@ -15,19 +15,21 @@ export function pageMetadata({
   return {
     title,
     description: meta,
-    alternates: { canonical: url },
+    alternates: { canonical: url, languages: { en: url, 'x-default': url } },
     openGraph: {
       type: 'website',
       siteName: BRAND,
       title,
       description: meta,
       url,
-      images: [{ url: `${SITE_URL}/assets/og.png` }],
+      locale: 'en_US',
+      images: [{ url: `${SITE_URL}/assets/og.png`, width: 1200, height: 630, alt: `${BRAND} — ${title}` }],
     },
     twitter: {
       card: 'summary_large_image',
       title,
       description: meta,
+      images: [`${SITE_URL}/assets/og.png`],
     },
   };
 }

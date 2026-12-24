@@ -24,7 +24,7 @@ const HOME_FAQS: [string, string][] = [
 export default function HomePage() {
   const jsonLd = [
     { '@context': 'https://schema.org', '@type': 'WebSite', name: BRAND, url: `${SITE_URL}/`, description: TAGLINE },
-    { '@context': 'https://schema.org', '@type': 'Organization', name: BRAND, url: `${SITE_URL}/` },
+    { '@context': 'https://schema.org', '@type': 'Organization', name: BRAND, url: `${SITE_URL}/`, logo: `${SITE_URL}/assets/og.png`, description: TAGLINE },
     faqJsonLd(HOME_FAQS),
   ];
 

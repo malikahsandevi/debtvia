@@ -5,11 +5,14 @@ import { BRAND } from '@/lib/site';
 import { pageMetadata } from '@/lib/seo';
 import SavedList from '@/components/SavedList';
 
-export const metadata: Metadata = pageMetadata({
+export const metadata: Metadata = {
+  ...pageMetadata({
   title: `My Saved Calculations | ${BRAND}`,
   meta: 'Your saved Debtvia calculations. Log in to reopen, rename or delete saved loan and debt scenarios.',
   path: '/saved/',
-});
+  }),
+  robots: { index: false, follow: false },
+};
 
 export default function SavedPage() {
   return (

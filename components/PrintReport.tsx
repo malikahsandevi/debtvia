@@ -65,7 +65,7 @@ export default function PrintReport({
       </header>
       <footer className="pr-foot">
         <p>
-          <strong>{BRAND}</strong> · debtvia.vercel.app — free loan &amp; debt payoff calculators.
+          <strong>{BRAND}</strong> · debtvia.web.app — free loan &amp; debt payoff calculators.
           Run this calculation again anytime with your own numbers.
         </p>
         <p>

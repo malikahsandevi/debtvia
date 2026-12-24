@@ -35,9 +35,10 @@ export const metadata: Metadata = {
     title: `${BRAND} — Loan & Debt Payoff Calculators`,
     description: TAGLINE,
     url: `${SITE_URL}/`,
-    images: [{ url: `${SITE_URL}/assets/og.png` }],
+    locale: 'en_US',
+    images: [{ url: `${SITE_URL}/assets/og.png`, width: 1200, height: 630, alt: `${BRAND} — ${TAGLINE}` }],
   },
-  twitter: { card: 'summary_large_image' },
+  twitter: { card: 'summary_large_image', title: `${BRAND} — Loan & Debt Payoff Calculators`, images: [`${SITE_URL}/assets/og.png`] },
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {

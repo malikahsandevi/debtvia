@@ -39,7 +39,7 @@ export default async function CalculatorPage({
 
   const related = CALCULATORS.filter((x) => x.slug !== calc.slug)
     .sort((a, b) => Number(b.category === calc.category) - Number(a.category === calc.category))
-    .slice(0, 3);
+    .slice(0, 4);
 
   const jsonLd = [
     {
@@ -51,6 +51,10 @@ export default async function CalculatorPage({
       operatingSystem: 'Any',
       offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
       description: calc.meta,
+      inLanguage: 'en',
+      isAccessibleForFree: true,
+      browserRequirements: 'Requires JavaScript',
+      publisher: { '@type': 'Organization', name: BRAND, url: `${SITE_URL}/` },
     },
     faqJsonLd(calc.faqs),
     {
@@ -107,6 +111,18 @@ export default async function CalculatorPage({
             <div style={{ margin: '28px 0' }}>
               <AdSlot kind="box" />
             </div>
+            <h2>What the {calc.name} shows you</h2>
+            <p>
+              Enter your own figures above and the result updates instantly — no sign-up, and
+              nothing you type leaves your browser. The headline figure is only the start: check
+              the total interest and the payoff schedule as well, because two plans with the same
+              monthly payment can cost very different amounts over the full term. If you are
+              comparing options, change one input at a time so you can see exactly what drives
+              the difference, then use the share link or the printable report to keep the
+              scenario. Related tools below cover the neighbouring questions — extra payments,
+              refinancing and full amortization schedules — using the same tested formulas
+              described in our <Link href="/methodology/">methodology</Link>.
+            </p>
             <h2>Frequently asked questions</h2>
             <Faq faqs={calc.faqs} />
             <div className="disclaimer-note">
