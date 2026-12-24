@@ -42,6 +42,7 @@ export default function HomePage() {
       <section style={{ paddingTop: 0 }}>
         <div className="wrap">
           <div className="trust-band">
+            <span className="kicker" style={{ color: '#7df0c2' }}>Why Debtvia</span>
             <h2>Built to be checked, not just believed</h2>
             <p style={{ color: '#a9bcd4', maxWidth: '44em' }}>
               Finance tools should show their work. Ours do — every formula, assumption and
@@ -80,7 +81,7 @@ export default function HomePage() {
 
       <section style={{ paddingTop: 0 }}>
         <div className="wrap">
-          <div className="section-head"><h2>Common questions</h2></div>
+          <div className="section-head"><span className="kicker">FAQ</span><h2>Common questions</h2></div>
           <div className="content">
             <Faq faqs={HOME_FAQS} />
           </div>

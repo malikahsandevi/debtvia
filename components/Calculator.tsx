@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
-import { Check, Trash2, TriangleAlert } from 'lucide-react';
+import { Bookmark, Check, Download, Link2, Plus, Printer, Trash2, TriangleAlert } from 'lucide-react';
 import type { Calculator as CalculatorDef } from '@/lib/content';
 import { COMPUTE, type ChartSeries } from '@/lib/compute';
 import { money, type Debt } from '@/lib/finance';
@@ -228,7 +228,7 @@ export default function Calculator({
                     ])
                   }
                 >
-                  + Add a debt
+                  <Plus size={16} aria-hidden="true" /> Add a debt
                 </button>
               </>
             )}
@@ -269,16 +269,16 @@ export default function Calculator({
           )}
           <div className="result-actions">
             <button type="button" className="btn btn-sm" onClick={saveCurrent}>
-              Save calculation
+              <Bookmark size={16} aria-hidden="true" /> Save calculation
             </button>
             <button type="button" className="btn btn-sm btn-dark" onClick={copyLink}>
-              {copyLabel}
+              <Link2 size={16} aria-hidden="true" /> {copyLabel}
             </button>
             <button type="button" className="btn btn-sm btn-dark" onClick={downloadCsv}>
-              Download CSV
+              <Download size={16} aria-hidden="true" /> Download CSV
             </button>
             <button type="button" className="btn btn-sm btn-dark" onClick={() => window.print()}>
-              Print
+              <Printer size={16} aria-hidden="true" /> Print
             </button>
           </div>
         </div>
@@ -321,16 +321,37 @@ function Chart({ title, series }: { title: string; series: ChartSeries[] }) {
     <div className="chart-box">
       <div className="k">{title}</div>
       <svg viewBox={`0 0 ${W} ${H}`} width="100%" role="img" aria-label={title}>
+        <defs>
+          {series.map((s, i) => (
+            <linearGradient key={s.label} id={`chart-fill-${i}`} x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stopColor={s.color} stopOpacity="0.32" />
+              <stop offset="100%" stopColor={s.color} stopOpacity="0" />
+            </linearGradient>
+          ))}
+        </defs>
+        {[0.25, 0.5, 0.75].map((f) => (
+          <line
+            key={f}
+            x1={PAD.l} y1={PAD.t + f * (H - PAD.t - PAD.b)}
+            x2={W - PAD.r} y2={PAD.t + f * (H - PAD.t - PAD.b)}
+            stroke="rgba(255,255,255,.08)" strokeDasharray="3 6"
+          />
+        ))}
         <line x1={PAD.l} y1={H - PAD.b} x2={W - PAD.r} y2={H - PAD.b} stroke="rgba(255,255,255,.18)" />
-        {series.map((s) => {
+        {series.map((s, si) => {
           const step = Math.ceil(s.points.length / 90);
           const pts = s.points.filter((_, i) => i % step === 0 || i === s.points.length - 1);
           const line = pts.map((p, i) => `${i ? 'L' : 'M'}${X(p.x).toFixed(1)},${Y(p.y).toFixed(1)}`).join(' ');
           const area = `${line} L${X(pts[pts.length - 1].x).toFixed(1)},${H - PAD.b} L${X(pts[0].x).toFixed(1)},${H - PAD.b} Z`;
+          const last = pts[pts.length - 1];
           return (
             <g key={s.label}>
-              <path d={area} fill={s.color} opacity="0.14" />
-              <path d={line} fill="none" stroke={s.color} strokeWidth="2.6" strokeLinejoin="round" strokeLinecap="round" />
+              <path d={area} fill={`url(#chart-fill-${si})`} />
+              <path
+                className="chart-line" pathLength={1} d={line} fill="none" stroke={s.color}
+                strokeWidth="2.8" strokeLinejoin="round" strokeLinecap="round"
+              />
+              <circle cx={X(last.x)} cy={Y(last.y)} r="4.5" fill={s.color} stroke="#0d1f3a" strokeWidth="2" />
             </g>
           );
         })}

@@ -12,9 +12,10 @@ export const metadata: Metadata = pageMetadata({
 export default function NotFound() {
   return (
     <section>
-      <div className="wrap" style={{ textAlign: 'center', padding: '40px 0' }}>
+      <div className="wrap notfound">
+        <div className="code" aria-hidden="true">404</div>
         <h1>That page took a wrong turn</h1>
-        <p className="lead" style={{ margin: '16px auto 28px' }}>
+        <p className="lead">
           The page does not exist — but your fastest way out of debt is right here.
         </p>
         <Link className="btn" href="/#calculators">Browse calculators</Link>

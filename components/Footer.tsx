@@ -17,6 +17,7 @@ export default function Footer() {
               Free, accurate loan and debt payoff calculators. No sign-up, no sales pitch —
               just the math, shown openly.
             </p>
+            <span className="footer-note">Runs in your browser — nothing is uploaded</span>
           </div>
           <div>
             <h3>Popular</h3>

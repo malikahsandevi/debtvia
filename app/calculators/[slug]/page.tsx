@@ -116,7 +116,7 @@ export default async function CalculatorPage({
         </section>
 
         <section style={{ padding: '44px 0 0' }}>
-          <div className="section-head"><h2>Related calculators</h2></div>
+          <div className="section-head"><span className="kicker">Keep going</span><h2>Related calculators</h2></div>
           <div className="related-grid">
             {related.map((c) => (
               <CalcCard key={c.slug} calc={c} />

@@ -19,7 +19,7 @@ export default function StaticPage({
       </div>
       <section style={{ paddingTop: 44 }}>
         <div className="wrap">
-          <div className="content">{children}</div>
+          <div className="content content-card">{children}</div>
         </div>
       </section>
     </>
