@@ -275,119 +275,135 @@ export default function ProfileClient() {
       </div>
 
       <div className="profile-grid">
-        {/* Saved calculations summary */}
-        <div className="profile-card">
-          <h3><Bookmark size={18} strokeWidth={2} aria-hidden="true" /> Saved calculations</h3>
-          {countFailed ? (
-            <>
-              <p className="profile-card-text">Could not load your saved count.</p>
-              <button type="button" className="btn btn-ghost btn-sm" onClick={loadCount}>Try again</button>
-            </>
-          ) : savedCount === null ? (
-            <p className="profile-card-text" role="status">
-              <LoaderCircle className="spin" size={17} strokeWidth={2} aria-hidden="true" /> Loading…
-            </p>
-          ) : (
-            <>
-              <p className="profile-count">{savedCount}</p>
-              <p className="profile-card-text">
-                {savedCount === 1 ? 'calculation saved to your account.' : 'calculations saved to your account.'}
+        <div className="profile-col">
+          {/* Password */}
+          <div className="profile-card profile-card-password">
+            <h3><KeyRound size={18} strokeWidth={2} aria-hidden="true" /> Password</h3>
+            {isPassword ? (
+              <form className="profile-card-form" onSubmit={changePassword} noValidate>
+                {pwField('Current password', currentPw, setCurrentPw, 'current-password')}
+                {pwField('New password', newPw, setNewPw, 'new-password')}
+                {pwField('Confirm new password', confirmPw, setConfirmPw, 'new-password')}
+                {pwMsg && (
+                  <p className={pwMsg.ok ? 'form-ok' : 'auth-error'} role="alert">{pwMsg.text}</p>
+                )}
+                <div className="profile-card-foot">
+                  <button type="submit" className="btn btn-sm" disabled={pwBusy}>
+                    {pwBusy ? 'Changing…' : 'Change password'}
+                  </button>
+                </div>
+              </form>
+            ) : (
+              <>
+                <p className="profile-card-text">
+                  You sign in with Google, so your password is managed by Google — there is
+                  no Debtvia password to change.
+                </p>
+                <p className="profile-card-note">To change it, update your Google account password. Debtvia never sees it.</p>
+              </>
+            )}
+          </div>
+          {/* Saved calculations summary */}
+          <div className="profile-card profile-card-saved">
+            <h3><Bookmark size={18} strokeWidth={2} aria-hidden="true" /> Saved calculations</h3>
+            {countFailed ? (
+              <>
+                <p className="profile-card-text">Could not load your saved count.</p>
+                <div className="profile-card-foot"><button type="button" className="btn btn-ghost btn-sm" onClick={loadCount}>Try again</button></div>
+              </>
+            ) : savedCount === null ? (
+              <p className="profile-card-text" role="status">
+                <LoaderCircle className="spin" size={17} strokeWidth={2} aria-hidden="true" /> Loading…
               </p>
-              <Link className="btn btn-sm" href="/saved/">View saved calculations</Link>
-            </>
-          )}
+            ) : (
+              <>
+                <p className="profile-count">{savedCount}</p>
+                <p className="profile-card-text">
+                  {savedCount === 1 ? 'calculation saved to your account.' : 'calculations saved to your account.'}
+                </p>
+                <p className="profile-card-note">Open a saved result any time, rename it, or delete it from the Saved page.</p>
+                <div className="profile-card-foot"><Link className="btn btn-sm" href="/saved/">View saved calculations</Link></div>
+              </>
+            )}
+          </div>
         </div>
-
-        {/* Display name */}
-        <div className="profile-card">
-          <h3><UserRound size={18} strokeWidth={2} aria-hidden="true" /> Display name</h3>
-          {editingName ? (
-            <form onSubmit={saveName} noValidate>
-              <label className="auth-label">
-                Full name
-                <input
-                  type="text"
-                  autoComplete="name"
-                  maxLength={22}
-                  value={nameDraft}
-                  onChange={(e) => setNameDraft(e.target.value)}
-                  autoFocus
-                />
-                <span className="char-count">{nameDraft.length}/22</span>
-              </label>
-              {nameMsg && (
-                <p className={nameMsg.ok ? 'form-ok' : 'auth-error'} role="alert">{nameMsg.text}</p>
-              )}
-              <div className="profile-actions">
-                <button type="submit" className="btn btn-sm" disabled={nameBusy}>
-                  {nameBusy ? 'Saving…' : 'Save name'}
-                </button>
-                <button
-                  type="button"
-                  className="btn btn-ghost btn-sm"
-                  disabled={nameBusy}
-                  onClick={() => { setEditingName(false); setNameMsg(null); }}
-                >
-                  Cancel
-                </button>
-              </div>
-            </form>
-          ) : (
-            <>
-              <p className="profile-card-text">
-                {displayName || 'No name set yet — add one so your account feels like yours.'}
-              </p>
-              {nameMsg && (
-                <p className={nameMsg.ok ? 'form-ok' : 'auth-error'} role="alert">{nameMsg.text}</p>
-              )}
+        <div className="profile-col">
+          {/* Display name */}
+          <div className="profile-card profile-card-display">
+            <h3><UserRound size={18} strokeWidth={2} aria-hidden="true" /> Display name</h3>
+            {editingName ? (
+              <form className="profile-card-form" onSubmit={saveName} noValidate>
+                <label className="auth-label">
+                  Full name
+                  <input
+                    type="text"
+                    autoComplete="name"
+                    maxLength={22}
+                    value={nameDraft}
+                    onChange={(e) => setNameDraft(e.target.value)}
+                    autoFocus
+                  />
+                  <span className="char-count">{nameDraft.length}/22</span>
+                </label>
+                {nameMsg && (
+                  <p className={nameMsg.ok ? 'form-ok' : 'auth-error'} role="alert">{nameMsg.text}</p>
+                )}
+                <div className="profile-actions">
+                  <button type="submit" className="btn btn-sm" disabled={nameBusy}>
+                    {nameBusy ? 'Saving…' : 'Save name'}
+                  </button>
+                  <button
+                    type="button"
+                    className="btn btn-ghost btn-sm"
+                    disabled={nameBusy}
+                    onClick={() => { setEditingName(false); setNameMsg(null); }}
+                  >
+                    Cancel
+                  </button>
+                </div>
+              </form>
+            ) : (
+              <>
+                <p className="profile-card-text">
+                  {displayName || 'No name set yet — add one so your account feels like yours.'}
+                </p>
+                <p className="profile-card-note">This name appears in the header and on your profile. Up to 22 characters.</p>
+                {nameMsg && (
+                  <p className={nameMsg.ok ? 'form-ok' : 'auth-error'} role="alert">{nameMsg.text}</p>
+                )}
+                <div className="profile-card-foot">
+                  <button
+                    type="button"
+                    className="btn btn-ghost btn-sm"
+                    onClick={() => { setNameDraft(displayName); setNameMsg(null); setEditingName(true); }}
+                  >
+                    <Pencil size={15} strokeWidth={2} aria-hidden="true" /> {displayName ? 'Edit name' : 'Add your name'}
+                  </button>
+                </div>
+              </>
+            )}
+          </div>
+          {/* Danger zone */}
+          <div className="profile-card profile-danger profile-card-danger">
+            <h3><TriangleAlert size={18} strokeWidth={2} aria-hidden="true" /> Danger zone</h3>
+            <p className="profile-card-text">
+              Deleting your account is permanent. It cannot be undone.
+            </p>
+            <ul className="profile-danger-list">
+              <li><X size={15} strokeWidth={2.2} aria-hidden="true" /> Your login and profile</li>
+              <li><X size={15} strokeWidth={2.2} aria-hidden="true" /> Every saved calculation</li>
+              <li><X size={15} strokeWidth={2.2} aria-hidden="true" /> No way to recover them afterwards</li>
+            </ul>
+            <div className="profile-card-foot">
               <button
                 type="button"
-                className="btn btn-ghost btn-sm"
-                onClick={() => { setNameDraft(displayName); setNameMsg(null); setEditingName(true); }}
+                className="btn btn-sm btn-danger"
+                onClick={() => { setDeleteError(''); setDeletePw(''); setDeleteOpen(true); }}
               >
-                <Pencil size={15} strokeWidth={2} aria-hidden="true" /> {displayName ? 'Edit name' : 'Add your name'}
+                <Trash2 size={15} strokeWidth={2} aria-hidden="true" /> Delete account
               </button>
-            </>
-          )}
-        </div>
-
-        {/* Password */}
-        <div className="profile-card">
-          <h3><KeyRound size={18} strokeWidth={2} aria-hidden="true" /> Password</h3>
-          {isPassword ? (
-            <form onSubmit={changePassword} noValidate>
-              {pwField('Current password', currentPw, setCurrentPw, 'current-password')}
-              {pwField('New password', newPw, setNewPw, 'new-password')}
-              {pwField('Confirm new password', confirmPw, setConfirmPw, 'new-password')}
-              {pwMsg && (
-                <p className={pwMsg.ok ? 'form-ok' : 'auth-error'} role="alert">{pwMsg.text}</p>
-              )}
-              <button type="submit" className="btn btn-sm" disabled={pwBusy}>
-                {pwBusy ? 'Changing…' : 'Change password'}
-              </button>
-            </form>
-          ) : (
-            <p className="profile-card-text">
-              You sign in with Google, so your password is managed by Google — there is
-              no Debtvia password to change.
-            </p>
-          )}
-        </div>
-
-        {/* Danger zone */}
-        <div className="profile-card profile-danger">
-          <h3><TriangleAlert size={18} strokeWidth={2} aria-hidden="true" /> Danger zone</h3>
-          <p className="profile-card-text">
-            Deleting your account permanently removes your login and every saved
-            calculation. This cannot be undone.
-          </p>
-          <button
-            type="button"
-            className="btn btn-sm btn-danger"
-            onClick={() => { setDeleteError(''); setDeletePw(''); setDeleteOpen(true); }}
-          >
-            <Trash2 size={15} strokeWidth={2} aria-hidden="true" /> Delete account
-          </button>
+            </div>
+          </div>
         </div>
       </div>
 
