@@ -1,0 +1,353 @@
+'use client';
+
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
+import { Check, Trash2, TriangleAlert } from 'lucide-react';
+import type { Calculator as CalculatorDef } from '@/lib/content';
+import { COMPUTE, type ChartSeries } from '@/lib/compute';
+import { money, type Debt } from '@/lib/finance';
+import { useAuth } from './AuthProvider';
+
+export default function Calculator({
+  calc,
+  defaultDebts,
+}: {
+  calc: CalculatorDef;
+  defaultDebts?: Debt[];
+}) {
+  const { registerCurrent, saveCurrent } = useAuth();
+  const [values, setValues] = useState<Record<string, string>>(() =>
+    Object.fromEntries(calc.fields.map((f) => [f.id, String(f.def)])),
+  );
+  const [debts, setDebts] = useState<Debt[] | null>(() =>
+    defaultDebts ? structuredClone(defaultDebts) : null,
+  );
+  const [copyLabel, setCopyLabel] = useState('Copy share link');
+  const hydrated = useRef(false);
+
+  // Restore shared-link params and saved debts after mount (keeps the
+  // statically generated HTML identical for every visitor).
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    setValues((prev) => {
+      const next = { ...prev };
+      for (const f of calc.fields) {
+        const fromUrl = parseFloat(params.get(f.id) ?? '');
+        if (Number.isFinite(fromUrl)) next[f.id] = String(fromUrl);
+      }
+      return next;
+    });
+    if (defaultDebts) {
+      try {
+        const restored = JSON.parse(localStorage.getItem('debtvia-restore-debts') || 'null');
+        if (Array.isArray(restored) && restored.length) setDebts(restored);
+        localStorage.removeItem('debtvia-restore-debts');
+      } catch { /* ignore */ }
+    }
+    hydrated.current = true;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const numeric = useMemo(
+    () => Object.fromEntries(calc.fields.map((f) => [f.id, parseFloat(values[f.id])])),
+    [calc.fields, values],
+  );
+
+  const result = useMemo(
+    () => COMPUTE[calc.slug](numeric, debts),
+    [calc.slug, numeric, debts],
+  );
+
+  // Shareable URL + current calculation for the Save button.
+  useEffect(() => {
+    if (!hydrated.current) return;
+    const qs = new URLSearchParams();
+    for (const f of calc.fields) {
+      if (numeric[f.id] !== f.def && Number.isFinite(numeric[f.id])) {
+        qs.set(f.id, String(numeric[f.id]));
+      }
+    }
+    const query = qs.toString();
+    window.history.replaceState(null, '', query ? `?${query}` : window.location.pathname);
+    if (result.ok) {
+      registerCurrent({
+        slug: calc.slug,
+        calculatorName: calc.name,
+        inputs: numeric,
+        debts: debts ? structuredClone(debts) : null,
+        headline: result.headline,
+        headlineSub: result.headlineSub || '',
+        url: window.location.pathname + (query ? `?${query}` : ''),
+      });
+    }
+  }, [calc, numeric, debts, result, registerCurrent]);
+
+  const copyLink = async () => {
+    try {
+      await navigator.clipboard.writeText(window.location.href);
+      setCopyLabel('Link copied');
+    } catch {
+      setCopyLabel('Copy the URL from your browser');
+    }
+    setTimeout(() => setCopyLabel('Copy share link'), 2200);
+  };
+
+  const downloadCsv = () => {
+    if (!result.ok || !result.table?.csv) return;
+    const blob = new Blob([result.table.csv], { type: 'text/csv' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = result.table.csvName || 'debtvia-schedule.csv';
+    a.click();
+    URL.revokeObjectURL(a.href);
+  };
+
+  return (
+    <>
+      <div className="calc-layout">
+        <div className="panel">
+          <h2>Your numbers</h2>
+          <p className="panel-sub">Results update instantly as you type or drag.</p>
+          <div>
+            {calc.fields.map((f) => {
+              const value = numeric[f.id];
+              const clamped = Math.min(f.max, Math.max(f.min, Number.isFinite(value) ? value : f.min));
+              const fill = ((clamped - f.min) / (f.max - f.min)) * 100;
+              const prefix = f.format === 'money' ? '$' : '';
+              const suffix = f.format === 'percent' ? '%' : f.suffix || '';
+              return (
+                <div className="field" key={f.id}>
+                  <div className="field-head">
+                    <label htmlFor={`in-${f.id}`}>{f.label}</label>
+                    <div className="input-wrap">
+                      {prefix && <span className="prefix">{prefix}</span>}
+                      <input
+                        id={`in-${f.id}`}
+                        type="number"
+                        inputMode="decimal"
+                        step={f.step}
+                        value={values[f.id]}
+                        onChange={(e) => setValues((v) => ({ ...v, [f.id]: e.target.value }))}
+                      />
+                      {suffix && <span className="suffix">{suffix}</span>}
+                    </div>
+                  </div>
+                  <input
+                    type="range"
+                    min={f.min}
+                    max={f.max}
+                    step={f.step}
+                    value={clamped}
+                    aria-label={`${f.label} slider`}
+                    style={{ '--fill': `${fill}%` } as CSSProperties}
+                    onChange={(e) => setValues((v) => ({ ...v, [f.id]: e.target.value }))}
+                  />
+                  {f.hint && <div className="hint">{f.hint}</div>}
+                </div>
+              );
+            })}
+
+            {debts && (
+              <>
+                <div>
+                  {debts.map((d, i) => (
+                    <div className="debt-row" key={i}>
+                      <div className="debt-row-head">
+                        <input
+                          type="text"
+                          value={d.name}
+                          aria-label="Debt name"
+                          onChange={(e) =>
+                            setDebts((prev) => prev!.map((x, j) => (j === i ? { ...x, name: e.target.value } : x)))
+                          }
+                        />
+                        <button
+                          type="button"
+                          className="icon-btn"
+                          aria-label={`Remove ${d.name}`}
+                          title="Remove debt"
+                          onClick={() => setDebts((prev) => prev!.filter((_, j) => j !== i))}
+                        >
+                          <Trash2 size={16} aria-hidden="true" />
+                        </button>
+                      </div>
+                      <div className="debt-fields">
+                        <div>
+                          <label>Balance</label>
+                          <div className="input-wrap">
+                            <span className="prefix">$</span>
+                            <input
+                              type="number"
+                              inputMode="decimal"
+                              value={d.balance}
+                              onChange={(e) =>
+                                setDebts((prev) => prev!.map((x, j) => (j === i ? { ...x, balance: parseFloat(e.target.value) || 0 } : x)))
+                              }
+                            />
+                          </div>
+                        </div>
+                        <div>
+                          <label>APR</label>
+                          <div className="input-wrap">
+                            <input
+                              type="number"
+                              inputMode="decimal"
+                              step="0.1"
+                              value={d.apr}
+                              onChange={(e) =>
+                                setDebts((prev) => prev!.map((x, j) => (j === i ? { ...x, apr: parseFloat(e.target.value) || 0 } : x)))
+                              }
+                            />
+                            <span className="suffix">%</span>
+                          </div>
+                        </div>
+                        <div>
+                          <label>Minimum / mo</label>
+                          <div className="input-wrap">
+                            <span className="prefix">$</span>
+                            <input
+                              type="number"
+                              inputMode="decimal"
+                              value={d.minPayment}
+                              onChange={(e) =>
+                                setDebts((prev) => prev!.map((x, j) => (j === i ? { ...x, minPayment: parseFloat(e.target.value) || 0 } : x)))
+                              }
+                            />
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+                <button
+                  type="button"
+                  className="btn btn-ghost btn-sm"
+                  onClick={() =>
+                    setDebts((prev) => [
+                      ...(prev ?? []),
+                      { name: `Debt ${(prev?.length ?? 0) + 1}`, balance: 1000, apr: 19.99, minPayment: 40 },
+                    ])
+                  }
+                >
+                  + Add a debt
+                </button>
+              </>
+            )}
+
+            {!result.ok && (
+              <div className="error-box show" role="alert">{result.error}</div>
+            )}
+          </div>
+        </div>
+
+        <div className="panel results-panel" aria-live="polite">
+          <h2>Your result</h2>
+          <p className="panel-sub">Estimate based on the numbers on the left.</p>
+          <div className="headline-label">{result.ok ? result.headlineLabel : 'Result'}</div>
+          <div className="headline-num">{result.ok ? result.headline : '—'}</div>
+          <div className="headline-sub">{result.ok ? result.headlineSub : ''}</div>
+          {result.ok && (
+            <>
+              <div className="result-grid">
+                {result.boxes.map((b) => (
+                  <div className={`result-box ${b.cls || ''}`} key={b.k}>
+                    <div className="k">{b.k}</div>
+                    <div className="v">{b.v}</div>
+                    {b.s && <div className="s">{b.s}</div>}
+                  </div>
+                ))}
+              </div>
+              {result.verdict && (
+                <div className={`verdict ${result.verdict.type}`}>
+                  {result.verdict.type === 'good'
+                    ? <Check size={19} strokeWidth={2.2} aria-hidden="true" />
+                    : <TriangleAlert size={19} strokeWidth={2.2} aria-hidden="true" />}
+                  <span>{result.verdict.text}</span>
+                </div>
+              )}
+              {result.chart && <Chart title={result.chart.title} series={result.chart.series} />}
+            </>
+          )}
+          <div className="result-actions">
+            <button type="button" className="btn btn-sm" onClick={saveCurrent}>
+              Save calculation
+            </button>
+            <button type="button" className="btn btn-sm btn-dark" onClick={copyLink}>
+              {copyLabel}
+            </button>
+            <button type="button" className="btn btn-sm btn-dark" onClick={downloadCsv}>
+              Download CSV
+            </button>
+            <button type="button" className="btn btn-sm btn-dark" onClick={() => window.print()}>
+              Print
+            </button>
+          </div>
+        </div>
+      </div>
+
+      {result.ok && result.table && (
+        <div className="panel" style={{ marginTop: 22 }}>
+          <h2>{result.table.title}</h2>
+          <p className="panel-sub">{result.table.sub || ''}</p>
+          <div className="table-wrap">
+            <table>
+              <thead>
+                <tr>{result.table.head.map((h) => <th key={h}>{h}</th>)}</tr>
+              </thead>
+              <tbody>
+                {result.table.rows.map((r, i) => (
+                  <tr key={i}>{r.map((c, j) => <td key={j}>{c}</td>)}</tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      )}
+    </>
+  );
+}
+
+function Chart({ title, series }: { title: string; series: ChartSeries[] }) {
+  const W = 560;
+  const H = 210;
+  const PAD = { l: 8, r: 8, t: 14, b: 26 };
+  const all = series.flatMap((s) => s.points);
+  const maxX = Math.max(...all.map((p) => p.x), 1);
+  const maxY = Math.max(...all.map((p) => p.y), 1);
+  const X = (x: number) => PAD.l + (x / maxX) * (W - PAD.l - PAD.r);
+  const Y = (y: number) => H - PAD.b - (y / maxY) * (H - PAD.t - PAD.b);
+  const years = Math.max(1, Math.round(maxX / 12));
+
+  return (
+    <div className="chart-box">
+      <div className="k">{title}</div>
+      <svg viewBox={`0 0 ${W} ${H}`} width="100%" role="img" aria-label={title}>
+        <line x1={PAD.l} y1={H - PAD.b} x2={W - PAD.r} y2={H - PAD.b} stroke="rgba(255,255,255,.18)" />
+        {series.map((s) => {
+          const step = Math.ceil(s.points.length / 90);
+          const pts = s.points.filter((_, i) => i % step === 0 || i === s.points.length - 1);
+          const line = pts.map((p, i) => `${i ? 'L' : 'M'}${X(p.x).toFixed(1)},${Y(p.y).toFixed(1)}`).join(' ');
+          const area = `${line} L${X(pts[pts.length - 1].x).toFixed(1)},${H - PAD.b} L${X(pts[0].x).toFixed(1)},${H - PAD.b} Z`;
+          return (
+            <g key={s.label}>
+              <path d={area} fill={s.color} opacity="0.14" />
+              <path d={line} fill="none" stroke={s.color} strokeWidth="2.6" strokeLinejoin="round" strokeLinecap="round" />
+            </g>
+          );
+        })}
+        <text x={PAD.l} y={H - 6} fill="#93a8c2" fontSize="12">Now</text>
+        <text x={W - PAD.r} y={H - 6} fill="#93a8c2" fontSize="12" textAnchor="end">
+          {years} year{years === 1 ? '' : 's'}
+        </text>
+        <text x={PAD.l} y="12" fill="#93a8c2" fontSize="12">{money(maxY)}</text>
+      </svg>
+      <div className="legend">
+        {series.map((s) => (
+          <span key={s.label}>
+            <i style={{ background: s.color }} />
+            {s.label}
+          </span>
+        ))}
+      </div>
+    </div>
+  );
+}

@@ -1,0 +1,45 @@
+import type { Metadata } from 'next';
+import { Inter } from 'next/font/google';
+import type { ReactNode } from 'react';
+import { BRAND, SITE_URL, TAGLINE } from '@/lib/site';
+import AuthProvider from '@/components/AuthProvider';
+import Header from '@/components/Header';
+import Footer from '@/components/Footer';
+import './globals.css';
+
+const inter = Inter({
+  subsets: ['latin'],
+  display: 'swap',
+  variable: '--font-inter',
+});
+
+export const metadata: Metadata = {
+  metadataBase: new URL(SITE_URL),
+  title: `${BRAND} — Loan & Debt Payoff Calculators`,
+  description:
+    'Free loan and debt payoff calculators: credit card payoff, debt snowball & avalanche, mortgage extra payment, refinance break-even, amortization and more. Instant, private, no sign-up.',
+  icons: { icon: [{ url: '/assets/favicon.svg', type: 'image/svg+xml' }] },
+  openGraph: {
+    type: 'website',
+    siteName: BRAND,
+    title: `${BRAND} — Loan & Debt Payoff Calculators`,
+    description: TAGLINE,
+    url: `${SITE_URL}/`,
+    images: [{ url: `${SITE_URL}/assets/og.png` }],
+  },
+  twitter: { card: 'summary_large_image' },
+};
+
+export default function RootLayout({ children }: { children: ReactNode }) {
+  return (
+    <html lang="en" className={inter.variable}>
+      <body>
+        <AuthProvider>
+          <Header />
+          <main>{children}</main>
+          <Footer />
+        </AuthProvider>
+      </body>
+    </html>
+  );
+}

@@ -1,0 +1,360 @@
+'use client';
+
+// Debtvia accounts: Firebase Auth (Google + email/password) and Firestore
+// saved calculations. Optional — calculators work fully without login.
+// With placeholder config the Firebase SDK is never loaded and the login
+// button shows a clean "accounts coming soon" modal (no console errors).
+import {
+  createContext, useCallback, useContext, useEffect, useRef, useState,
+  type FormEvent, type ReactNode,
+} from 'react';
+import Link from 'next/link';
+import { Eye, Lock, X } from 'lucide-react';
+import type { Auth, User } from 'firebase/auth';
+import type { Firestore } from 'firebase/firestore';
+import { FIREBASE_CONFIG, isFirebaseConfigured } from '@/lib/firebase-config';
+import type { Debt } from '@/lib/finance';
+
+export interface CurrentCalculation {
+  slug: string;
+  calculatorName: string;
+  inputs: Record<string, number>;
+  debts: Debt[] | null;
+  headline: string;
+  headlineSub: string;
+  url: string;
+}
+
+interface FirebaseBundle {
+  auth: Auth;
+  db: Firestore;
+  authMod: typeof import('firebase/auth');
+  fsMod: typeof import('firebase/firestore');
+}
+
+interface AuthContextValue {
+  user: User | null;
+  configured: boolean;
+  openAuth: () => void;
+  toast: (msg: string) => void;
+  registerCurrent: (calc: CurrentCalculation | null) => void;
+  saveCurrent: () => Promise<void>;
+  getFirebase: () => Promise<FirebaseBundle>;
+}
+
+const AuthContext = createContext<AuthContextValue | null>(null);
+
+export function useAuth(): AuthContextValue {
+  const ctx = useContext(AuthContext);
+  if (!ctx) throw new Error('useAuth must be used inside AuthProvider');
+  return ctx;
+}
+
+const ERRORS: Record<string, string> = {
+  'auth/invalid-email': 'That email address does not look valid.',
+  'auth/user-not-found': 'No account exists with that email. Try signing up instead.',
+  'auth/wrong-password': 'Incorrect password. Try again or reset it below.',
+  'auth/invalid-credential': 'Email or password is incorrect.',
+  'auth/email-already-in-use': 'An account with that email already exists. Sign in instead.',
+  'auth/weak-password': 'Password is too weak — use at least 6 characters.',
+  'auth/popup-closed-by-user': 'The Google sign-in window was closed before finishing.',
+  'auth/network-request-failed': 'Network problem. Check your connection and try again.',
+  'auth/too-many-requests': 'Too many attempts. Wait a few minutes and try again.',
+};
+const humanError = (e: unknown): string =>
+  ERRORS[(e as { code?: string })?.code ?? ''] || 'Something went wrong. Please try again.';
+
+type ModalState =
+  | { kind: 'closed' }
+  | { kind: 'coming-soon' }
+  | { kind: 'form'; mode: 'signin' | 'signup' }
+  | { kind: 'account' };
+
+export default function AuthProvider({ children }: { children: ReactNode }) {
+  const configured = isFirebaseConfigured();
+  const [user, setUser] = useState<User | null>(null);
+  const [modal, setModal] = useState<ModalState>({ kind: 'closed' });
+  const [toastMsg, setToastMsg] = useState<string | null>(null);
+  const [toastShown, setToastShown] = useState(false);
+  const firebaseRef = useRef<Promise<FirebaseBundle> | null>(null);
+  const currentRef = useRef<CurrentCalculation | null>(null);
+  const toastTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const toast = useCallback((msg: string) => {
+    if (toastTimer.current) clearTimeout(toastTimer.current);
+    setToastMsg(msg);
+    requestAnimationFrame(() => setToastShown(true));
+    toastTimer.current = setTimeout(() => {
+      setToastShown(false);
+      setTimeout(() => setToastMsg(null), 350);
+    }, 3400);
+  }, []);
+
+  const getFirebase = useCallback((): Promise<FirebaseBundle> => {
+    if (!firebaseRef.current) {
+      firebaseRef.current = (async () => {
+        const [appMod, authMod, fsMod] = await Promise.all([
+          import('firebase/app'),
+          import('firebase/auth'),
+          import('firebase/firestore'),
+        ]);
+        const app = appMod.initializeApp(FIREBASE_CONFIG);
+        const auth = authMod.getAuth(app);
+        const db = fsMod.getFirestore(app);
+        authMod.onAuthStateChanged(auth, (u) => setUser(u));
+        return { auth, db, authMod, fsMod };
+      })();
+    }
+    return firebaseRef.current;
+  }, []);
+
+  // Warm up auth state on load only when real config exists.
+  useEffect(() => {
+    if (configured) getFirebase().catch(() => { /* login click retries */ });
+  }, [configured, getFirebase]);
+
+  const closeModal = useCallback(() => setModal({ kind: 'closed' }), []);
+
+  useEffect(() => {
+    if (modal.kind === 'closed') return;
+    document.body.style.overflow = 'hidden';
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') closeModal(); };
+    document.addEventListener('keydown', onKey);
+    return () => {
+      document.body.style.overflow = '';
+      document.removeEventListener('keydown', onKey);
+    };
+  }, [modal.kind, closeModal]);
+
+  const openAuth = useCallback(() => {
+    if (!configured) setModal({ kind: 'coming-soon' });
+    else if (user) setModal({ kind: 'account' });
+    else setModal({ kind: 'form', mode: 'signin' });
+  }, [configured, user]);
+
+  const registerCurrent = useCallback((calc: CurrentCalculation | null) => {
+    currentRef.current = calc;
+  }, []);
+
+  const saveCurrent = useCallback(async () => {
+    if (!configured) { setModal({ kind: 'coming-soon' }); return; }
+    if (!user) {
+      setModal({ kind: 'form', mode: 'signin' });
+      toast('Log in to save this calculation.');
+      return;
+    }
+    const cur = currentRef.current;
+    if (!cur) { toast('Run a calculation first.'); return; }
+    const name = window.prompt('Name this calculation:', `${cur.calculatorName} — ${cur.headline}`);
+    if (name === null) return;
+    try {
+      const { db, fsMod } = await getFirebase();
+      await fsMod.addDoc(fsMod.collection(db, 'users', user.uid, 'calculations'), {
+        calculatorSlug: cur.slug,
+        calculatorName: cur.calculatorName,
+        name: name.trim() || cur.calculatorName,
+        inputs: cur.inputs,
+        debts: cur.debts || null,
+        headline: cur.headline,
+        headlineSub: cur.headlineSub,
+        url: cur.url,
+        createdAt: fsMod.serverTimestamp(),
+      });
+      toast('Calculation saved to your account.');
+    } catch {
+      toast('Could not save. Check your connection and try again.');
+    }
+  }, [configured, user, getFirebase, toast]);
+
+  const value: AuthContextValue = {
+    user, configured, openAuth, toast, registerCurrent, saveCurrent, getFirebase,
+  };
+
+  return (
+    <AuthContext.Provider value={value}>
+      {children}
+      {modal.kind !== 'closed' && (
+        <div
+          className="auth-overlay"
+          onClick={(e) => { if (e.target === e.currentTarget) closeModal(); }}
+        >
+          <div className="auth-modal" role="dialog" aria-modal="true" aria-labelledby="auth-title">
+            <button type="button" className="auth-close" aria-label="Close" onClick={closeModal}>
+              <X size={16} aria-hidden="true" />
+            </button>
+            {modal.kind === 'coming-soon' && (
+              <>
+                <div className="auth-icon"><Lock size={26} strokeWidth={1.9} aria-hidden="true" /></div>
+                <h2 id="auth-title">Accounts coming soon</h2>
+                <p className="auth-sub">
+                  Saving calculations to your own account is on the way. Every calculator is fully
+                  free to use right now — no account needed. Use “Copy share link” to keep any calculation.
+                </p>
+                <button type="button" className="btn w-full justify-center" onClick={closeModal}>
+                  Keep calculating
+                </button>
+              </>
+            )}
+            {modal.kind === 'account' && user && (
+              <>
+                <h2 id="auth-title">Your account</h2>
+                <p className="auth-sub">Signed in as <strong>{user.email || ''}</strong></p>
+                <Link
+                  className="btn w-full justify-center"
+                  style={{ marginBottom: 11 }}
+                  href="/saved/"
+                  onClick={closeModal}
+                >
+                  My saved calculations
+                </Link>
+                <button
+                  type="button"
+                  className="btn btn-ghost w-full justify-center"
+                  onClick={async () => {
+                    const { auth, authMod } = await getFirebase();
+                    await authMod.signOut(auth);
+                    closeModal();
+                    toast('Signed out.');
+                  }}
+                >
+                  Sign out
+                </button>
+              </>
+            )}
+            {modal.kind === 'form' && (
+              <AuthForm
+                mode={modal.mode}
+                setMode={(mode) => setModal({ kind: 'form', mode })}
+                getFirebase={getFirebase}
+                closeModal={closeModal}
+                toast={toast}
+              />
+            )}
+          </div>
+        </div>
+      )}
+      {toastMsg && <div className={`toast${toastShown ? ' show' : ''}`}>{toastMsg}</div>}
+    </AuthContext.Provider>
+  );
+}
+
+function AuthForm({
+  mode, setMode, getFirebase, closeModal, toast,
+}: {
+  mode: 'signin' | 'signup';
+  setMode: (mode: 'signin' | 'signup') => void;
+  getFirebase: () => Promise<FirebaseBundle>;
+  closeModal: () => void;
+  toast: (msg: string) => void;
+}) {
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
+  const [error, setError] = useState('');
+
+  const google = async () => {
+    try {
+      const { auth, authMod } = await getFirebase();
+      await authMod.signInWithPopup(auth, new authMod.GoogleAuthProvider());
+      closeModal();
+      toast('Signed in. Your calculations can now be saved.');
+    } catch (e) { setError(humanError(e)); }
+  };
+
+  const submit = async (e: FormEvent) => {
+    e.preventDefault();
+    if (!email.trim() || !password) { setError('Enter your email and password.'); return; }
+    try {
+      const { auth, authMod } = await getFirebase();
+      if (mode === 'signin') await authMod.signInWithEmailAndPassword(auth, email.trim(), password);
+      else await authMod.createUserWithEmailAndPassword(auth, email.trim(), password);
+      closeModal();
+      toast(mode === 'signin' ? 'Welcome back!' : 'Account created. Happy calculating!');
+    } catch (ex) { setError(humanError(ex)); }
+  };
+
+  const reset = async () => {
+    if (!email.trim()) { setError('Enter your email above first, then tap “Forgot password?”.'); return; }
+    try {
+      const { auth, authMod } = await getFirebase();
+      await authMod.sendPasswordResetEmail(auth, email.trim());
+      setError('');
+      toast('Password reset email sent. Check your inbox.');
+    } catch (ex) { setError(humanError(ex)); }
+  };
+
+  return (
+    <>
+      <h2 id="auth-title">{mode === 'signin' ? 'Welcome back' : 'Create your account'}</h2>
+      <p className="auth-sub">Save calculations and reopen them anytime. Calculators stay free without an account.</p>
+      <button type="button" className="btn btn-ghost auth-google" onClick={google}>
+        <svg width="19" height="19" viewBox="0 0 48 48" aria-hidden="true">
+          <path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 13 4 4 13 4 24s9 20 20 20 20-9 20-20c0-1.3-.1-2.7-.4-3.9z" />
+          <path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z" />
+          <path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z" />
+          <path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C36.9 39.2 44 34 44 24c0-1.3-.1-2.7-.4-3.9z" />
+        </svg>
+        Continue with Google
+      </button>
+      <div className="auth-divider"><span>or with email</span></div>
+      <form onSubmit={submit} noValidate>
+        <label className="auth-label">
+          Email
+          <input
+            type="email"
+            autoComplete="email"
+            required
+            placeholder="you@example.com"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+          />
+        </label>
+        <label className="auth-label">
+          Password
+          <span className="auth-pass">
+            <input
+              type={showPassword ? 'text' : 'password'}
+              autoComplete={mode === 'signin' ? 'current-password' : 'new-password'}
+              required
+              placeholder="••••••••"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+            />
+            <button
+              type="button"
+              className="auth-eye"
+              aria-label="Show password"
+              onClick={() => setShowPassword((v) => !v)}
+            >
+              <Eye size={19} strokeWidth={1.9} aria-hidden="true" />
+            </button>
+          </span>
+        </label>
+        <div className="auth-error" role="alert">{error}</div>
+        <button type="submit" className="btn w-full justify-center">
+          {mode === 'signin' ? 'Sign in' : 'Create account'}
+        </button>
+      </form>
+      {mode === 'signin' && (
+        <button type="button" className="auth-link" id="auth-reset" onClick={reset}>
+          Forgot password?
+        </button>
+      )}
+      <p className="auth-switch">
+        {mode === 'signin' ? (
+          <>New to Debtvia?{' '}
+            <button type="button" className="auth-link" onClick={() => setMode('signup')}>
+              Create an account
+            </button>
+          </>
+        ) : (
+          <>Already have an account?{' '}
+            <button type="button" className="auth-link" onClick={() => setMode('signin')}>
+              Sign in
+            </button>
+          </>
+        )}
+      </p>
+    </>
+  );
+}

@@ -30,16 +30,31 @@ Login is **optional**. Calculators work fully without an account (important
 for SEO and AdSense). Logged-in users can save calculations to Firestore
 under their own user ID and reopen / rename / delete them.
 
+## Stack
+
+**Next.js (App Router) + React + TypeScript + Tailwind CSS + Lucide icons.**
+Every page is statically generated at build time (`output: 'export'` in
+`next.config.ts`), so the deployed site is plain HTML/CSS/JS — fast first
+paint, each calculator its own indexable page, zero server cost. Server
+components by default; client components only for calculator interactivity,
+home search/filter, FAQ accordions and Firebase auth. No API routes, no
+server actions, no backend of ours.
+
 ## Project structure
 
 ```
-assets/            style.css, app.js (UI), finance.js (math engine),
-                   auth.js (Firebase login + saved), firebase-config.js,
-                   og.png
-src/content.mjs    calculator catalogue: fields, copy, FAQs
-src/build.mjs      static site generator (SITE_URL lives here)
+app/               routes: home, calculators/[slug], trust pages, saved,
+                   not-found, sitemap.ts, robots.ts, globals.css (Tailwind)
+components/        Header, Footer, Calculator, HomeExplorer, AuthProvider,
+                   SavedList, Faq, CalcCard, icons
+lib/content.ts     calculator catalogue: fields, copy, FAQs
+lib/finance.ts     math engine (pure, tested)
+lib/compute.ts     per-calculator result builders
+lib/firebase-config.ts  Firebase web config (paste real values here)
+lib/site.ts        SITE_URL + brand constants (change domain here)
+public/assets/     og.png, favicon.svg
 tests/             automated math tests (node --test)
-dist/              generated deployable site (what gets hosted)
+out/               static export (generated, what gets hosted; not in git)
 firestore.rules    owner-only Firestore security rules
 firebase.json      Firebase Hosting + Firestore config
 screenshots/       verification screenshots (not deployed, not in git)
@@ -48,18 +63,19 @@ screenshots/       verification screenshots (not deployed, not in git)
 ## Run locally
 
 ```bash
-node src/build.mjs                      # generate dist/
-node --test tests/finance.test.mjs      # math tests (17 tests)
-python3 -m http.server 8931 --directory dist
-# open http://localhost:8931
+npm install
+npm run dev                             # http://localhost:3000
+npm test                                # math tests (17 tests)
+npm run build                           # static export → out/
+npm run preview                         # serve out/ on :8931
 ```
 
-No dependencies to install. Node 18+ is enough for build + tests.
+Node 20+ recommended.
 
 ## Before going live (owner steps)
 
 1. **Buy the domain** (candidates above). Then set `SITE_URL` in
-   `src/build.mjs` to the real domain and rebuild — canonicals, Open Graph,
+   `lib/site.ts` to the real domain and rebuild (`npm run build`) — canonicals, Open Graph,
    sitemap and robots all update from that one line. The current value
    `https://www.debtvia.com` is a placeholder.
 2. **Create the mailbox** `hello@<domain>` (or a forwarding alias) — the
@@ -76,8 +92,8 @@ The code is already wired. Only console steps remain:
    `debtvia` (Analytics optional).
 2. In the project, click the **Web** icon (`</>`) → register app
    `debtvia-web`. Copy the `firebaseConfig` object shown.
-3. Paste those values into `assets/firebase-config.js`, replacing every
-   `YOUR_...` placeholder. Rebuild (`node src/build.mjs`).
+3. Paste those values into `lib/firebase-config.ts`, replacing every
+   `YOUR_...` placeholder. Rebuild (`npm run build`) and redeploy.
    - The Firebase web `apiKey` is a **public identifier, not a secret**.
      Security comes from Firestore rules + authorized domains.
 4. **Authentication** → Get started → enable **Google** and
@@ -99,18 +115,19 @@ will see.
 
 ## Deploy (static hosting — pick one)
 
-The deployable output is `dist/`. Build command everywhere:
-`node src/build.mjs` · Output directory: `dist`.
+The deployable output is `out/` (Next.js static export). Build command
+everywhere: `npm run build` · Output directory: `out`.
 
-- **Cloudflare Pages** (recommended, free, fast): Workers & Pages →
-  Create → Pages → Connect the GitHub repo → build command
-  `node src/build.mjs`, output `dist` → add custom domain.
-- **Vercel:** Add New Project → import the GitHub repo → Framework preset
-  "Other" → build command `node src/build.mjs`, output directory `dist`
-  → add custom domain.
+- **Vercel:** Add New Project → import the GitHub repo → framework preset
+  "Next.js" is detected automatically → add custom domain. (The static
+  export also works with preset "Other", output directory `out`.)
+- **Cloudflare Pages** (free, fast): Workers & Pages → Create → Pages →
+  Connect the GitHub repo → framework preset "Next.js (Static HTML
+  Export)" or build command `npm run build`, output `out` → add custom
+  domain.
 - **Firebase Hosting:** `npm i -g firebase-tools`, `firebase login`,
-  `firebase use <project-id>`, then `node src/build.mjs && firebase deploy`.
-  (`firebase.json` is already configured for `dist/`.)
+  `firebase use <project-id>`, then `npm run build && firebase deploy`.
+  (`firebase.json` is already configured for `out/`.)
 
 After the domain is connected, force HTTPS and redirect the non-www /
 www variant to one canonical host.

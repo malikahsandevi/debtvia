@@ -1,0 +1,50 @@
+import Link from 'next/link';
+import { CALCULATORS } from '@/lib/content';
+import { BRAND, UPDATED } from '@/lib/site';
+import { LogoMark } from './icons';
+
+export default function Footer() {
+  return (
+    <footer className="site-footer">
+      <div className="wrap">
+        <div className="footer-grid">
+          <div className="footer-brand">
+            <Link className="logo" href="/" style={{ marginBottom: 14 }}>
+              <LogoMark />
+              <span>{BRAND}</span>
+            </Link>
+            <p>
+              Free, accurate loan and debt payoff calculators. No sign-up, no sales pitch —
+              just the math, shown openly.
+            </p>
+          </div>
+          <div>
+            <h3>Popular</h3>
+            {CALCULATORS.filter((c) => c.popular).slice(0, 5).map((c) => (
+              <Link key={c.slug} href={`/calculators/${c.slug}/`}>{c.name}</Link>
+            ))}
+          </div>
+          <div>
+            <h3>All calculators</h3>
+            {CALCULATORS.slice(5, 12).map((c) => (
+              <Link key={c.slug} href={`/calculators/${c.slug}/`}>{c.name}</Link>
+            ))}
+          </div>
+          <div>
+            <h3>Company</h3>
+            <Link href="/about/">About</Link>
+            <Link href="/contact/">Contact</Link>
+            <Link href="/methodology/">Methodology</Link>
+            <Link href="/privacy-policy/">Privacy Policy</Link>
+            <Link href="/terms/">Terms of Use</Link>
+            <Link href="/disclaimer/">Disclaimer</Link>
+          </div>
+        </div>
+        <div className="footer-bottom">
+          <span>© 2026 {BRAND}. Calculators are educational estimates, not financial advice.</span>
+          <span>Last updated {UPDATED}</span>
+        </div>
+      </div>
+    </footer>
+  );
+}

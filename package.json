@@ -1,12 +1,1 @@
-{
-  "name": "debtvia",
-  "version": "1.0.0",
-  "private": true,
-  "description": "Debtvia — loan & debt payoff calculators. Frontend only, Firebase for optional accounts.",
-  "type": "module",
-  "scripts": {
-    "build": "node src/build.mjs",
-    "test": "node --test tests/finance.test.mjs",
-    "serve": "python3 -m http.server 8931 --directory dist"
-  }
-}
+{"description":"Debtvia — loan & debt payoff calculators. Next.js frontend only, Firebase for optional accounts.","name":"debtvia","private":true,"scripts":{"build":"next build","dev":"next dev","preview":"python3 -m http.server 8931 --directory out","test":"node --test tests/finance.test.mjs","typecheck":"tsc --noEmit"},"version":"2.0.0","dependencies":{"firebase":"^13.5.1","lucide-react":"^1.96.0","next":"^16.5.3","react":"^19.3.1","react-dom":"^19.3.1"},"devDependencies":{"@tailwindcss/postcss":"^4.3.5","@types/node":"^26.6.12","@types/react":"^19.3.4","@types/react-dom":"^19.3.0","tailwindcss":"^4.3.5","typescript":"^7.1.2"}}

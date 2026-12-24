@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { pmt, amortize, yearlySummary, simulateDebts, refinance, biweekly, durationText, money } from '../assets/finance.js';
+import { pmt, amortize, yearlySummary, simulateDebts, refinance, biweekly, durationText, money } from '../lib/finance.ts';
 
 const near = (a, b, tol = 1) => assert.ok(Math.abs(a - b) <= tol, `${a} not within ${tol} of ${b}`);
 
