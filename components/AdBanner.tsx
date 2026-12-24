@@ -15,6 +15,14 @@ import { usePathname } from 'next/navigation';
  * once when the slot nears the viewport. One native slot per page.
  * Banners: each unit runs inside its own srcdoc iframe so the global
  * `atOptions` of one unit can never clash with another on the page.
+ *
+ * Owner rule (2026-12-25): ad blocks stay simple and invisible — no
+ * background, border, label or placeholder, and NO reserved space.
+ * Every slot is collapsed to height 0 until an ad actually fills it,
+ * then it expands smoothly to the ad's size. Fill is detected by
+ * watching the native container's height and by inspecting the banner
+ * iframe's document for a real ad element (sized iframe/img/link);
+ * if nothing fills within the watch window the slot stays collapsed.
  */
 type BannerUnit = { id: number; key: string; width: number; height: number };
 type AdSet = {
@@ -91,6 +99,7 @@ function useLazyLoad(
 function NativeSlot() {
   const boxRef = useRef<HTMLDivElement>(null);
   const [containerId, setContainerId] = useState<string | null>(null);
+  const [filledHeight, setFilledHeight] = useState(0);
   useLazyLoad(boxRef, () => {
     const box = boxRef.current;
     if (!box) return;
@@ -104,8 +113,43 @@ function NativeSlot() {
     // Keep Adsterra's issued order: script immediately before its container.
     requestAnimationFrame(() => box.insertBefore(script, box.firstChild));
   });
+  // Collapsed until the native container actually gains height.
+  useEffect(() => {
+    if (!containerId) return;
+    const container = document.getElementById(containerId);
+    if (!container) return;
+    let stopped = false;
+    const check = () => {
+      const h = container.offsetHeight;
+      if (h > 10) setFilledHeight(h);
+    };
+    check();
+    const mo = new MutationObserver(check);
+    mo.observe(container, { childList: true, subtree: true, attributes: true });
+    let ro: ResizeObserver | null = null;
+    if ('ResizeObserver' in window) {
+      ro = new ResizeObserver(check);
+      ro.observe(container);
+    }
+    const poll = window.setInterval(check, 500);
+    const stop = window.setTimeout(() => {
+      stopped = true;
+      mo.disconnect();
+      ro?.disconnect();
+      window.clearInterval(poll);
+    }, 30000);
+    return () => {
+      if (!stopped) { mo.disconnect(); ro?.disconnect(); }
+      window.clearInterval(poll);
+      window.clearTimeout(stop);
+    };
+  }, [containerId]);
   return (
-    <aside className="ad-slot" aria-label="Advertisement">
+    <aside
+      className={`ad-slot${filledHeight ? ' ad-filled' : ''}`}
+      aria-label="Advertisement"
+      style={{ height: filledHeight }}
+    >
       <div className="ad-slot-box" ref={boxRef}>
         {containerId && <div id={containerId} />}
       </div>
@@ -115,8 +159,10 @@ function NativeSlot() {
 
 function BannerSlot({ unit, className }: { unit: keyof Omit<AdSet, 'native'>; className: string }) {
   const boxRef = useRef<HTMLDivElement>(null);
+  const frameRef = useRef<HTMLIFrameElement>(null);
   const [srcDoc, setSrcDoc] = useState<string | null>(null);
   const [size, setSize] = useState<{ width: number; height: number } | null>(null);
+  const [filled, setFilled] = useState(false);
   // Leaderboard (728 wide) never loads on small screens — the native and
   // box slots already cover mobile, and a second 300x250 would duplicate
   // the box unit on the same page.
@@ -132,11 +178,56 @@ function BannerSlot({ unit, className }: { unit: keyof Omit<AdSet, 'native'>; cl
       '</body></html>',
     );
   }, media);
+  // Collapsed until a real ad element appears inside the banner
+  // iframe. The srcdoc document is same-origin, so its DOM can be
+  // inspected: a fill means a sized iframe/img/link with a real src
+  // (Adsterra writes its ad iframe there). An empty/no-fill response
+  // leaves nothing sized, and the slot simply never expands.
+  useEffect(() => {
+    if (!srcDoc || filled) return;
+    let tries = 0;
+    const check = () => {
+      tries += 1;
+      try {
+        const doc = frameRef.current?.contentDocument;
+        const els = doc?.body?.querySelectorAll('iframe, img, a, div, ins');
+        if (els) {
+          for (const el of Array.from(els)) {
+            const h = (el as HTMLElement).offsetHeight;
+            const src = el.getAttribute('src') || el.getAttribute('href') || '';
+            const realSrc = src !== '' && src !== 'about:blank';
+            const hasContent = !!el.querySelector('iframe, img, a')
+              || (el.textContent ?? '').trim().length > 0;
+            if (h > 10 && (realSrc || ((el.tagName === 'DIV' || el.tagName === 'INS') && hasContent))) {
+              setFilled(true);
+              return true;
+            }
+          }
+        }
+      } catch {
+        // Document became cross-origin — that only happens when a real
+        // ad navigated the frame, which is itself a fill.
+        setFilled(true);
+        return true;
+      }
+      return false;
+    };
+    if (check()) return;
+    const poll = window.setInterval(() => {
+      if (check() || tries >= 60) window.clearInterval(poll);
+    }, 500);
+    return () => window.clearInterval(poll);
+  }, [srcDoc, filled]);
   return (
-    <aside className={`ad-slot ${className}`} aria-label="Advertisement">
+    <aside
+      className={`ad-slot ${className}${filled ? ' ad-filled' : ''}`}
+      aria-label="Advertisement"
+      style={{ height: filled && size ? size.height : 0 }}
+    >
       <div className="ad-slot-box ad-banner-box" ref={boxRef}>
         {srcDoc && size && (
           <iframe
+            ref={frameRef}
             title="Advertisement"
             srcDoc={srcDoc}
             width={size.width}
