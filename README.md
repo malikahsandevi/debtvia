@@ -344,7 +344,7 @@ global `atOptions` never clashes between units on the same page):
   shows an "Advertisement" label, and is hidden in print / never in
   the print report. The same unit never appears twice on one page.
 - **Placements:** left rail 160x600 + right rail 160x300 in the
-  side margins on wide desktop only (>=1580px viewport, so the
+  side margins on wide desktop only (>=1550px viewport, so the
   1200px container is never overlapped; below that they do not load)
   on every page. Rails start below the page hero section entirely
   (never beside the header or hero), stick 220px below the viewport

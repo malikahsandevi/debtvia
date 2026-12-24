@@ -322,12 +322,21 @@ export default function Calculator({
         </div>
       </div>
 
-      <div style={{ marginTop: 28 }}>
-        <AdSlot kind="leaderboard" />
-      </div>
+      {/* Leaderboard sits directly above the payoff schedule heading
+          (inside the schedule panel) on calculators that have a
+          schedule; on the refinance calculators, which have no
+          schedule, it stays right after the result block. */}
+      {!(result.ok && result.table) && (
+        <div style={{ marginTop: 28 }}>
+          <AdSlot kind="leaderboard" />
+        </div>
+      )}
 
       {result.ok && result.table && (
         <div className="panel" style={{ marginTop: 22 }}>
+          <div style={{ marginBottom: 18 }}>
+            <AdSlot kind="leaderboard" />
+          </div>
           <h2>{result.table.title}</h2>
           <p className="panel-sub">{result.table.sub || ''}</p>
           <div className="table-wrap schedule-scroll" tabIndex={0} aria-label={`${result.table.title} — scrollable table`}>

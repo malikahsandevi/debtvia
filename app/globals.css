@@ -413,6 +413,10 @@ section{padding:72px 0}
    Wrapper spacing around an unfilled slot collapses too, so an
    empty ad leaves no gap anywhere on the page. */
 .ad-slot{
+  /* position:relative contains absolutely-positioned creatives
+     (the native widget's are) inside the slot instead of letting
+     them size against the page and overflow it. */
+  position:relative;
   width:100%;margin:0;overflow:hidden;background:transparent;border:0;
   transition:height .45s var(--ease),margin .45s var(--ease);
 }
@@ -426,7 +430,9 @@ section:has(> .wrap > .ad-slot:not(.ad-filled):not(.ad-loading):only-child){padd
 div:has(> .ad-slot:not(.ad-filled):not(.ad-loading)){margin-top:0!important;margin-bottom:0!important}
 @media(max-width:759px){.ad-leaderboard{display:none}}
 /* Desktop side rails: only where the side margins truly fit a 160px
-   rail beside the 1200px container (>=1580px viewport). The rail
+   rail beside the 1200px container (>=1550px viewport: rail inner
+   edge 4px clear of the container, outer edge still on-screen even
+   with a classic scrollbar). The rail
    columns are absolute inside .content-shell, which spans only the
    content zone between header and footer; the ad inside is sticky.
    Owner rule (2026-12-25): rails must never sit beside the header or
@@ -439,10 +445,10 @@ div:has(> .ad-slot:not(.ad-filled):not(.ad-loading)){margin-top:0!important;marg
    the content, so a rail also stops before the footer. */
 .content-shell{position:relative}
 .ad-rail{display:none}
-@media(min-width:1580px){
+@media(min-width:1550px){
   .ad-rail{display:block;position:absolute;top:760px;bottom:0;z-index:40;width:160px}
-  .ad-rail-left{left:calc(50% - 776px)}
-  .ad-rail-right{right:calc(50% - 776px)}
+  .ad-rail-left{left:calc(50% - 764px)}
+  .ad-rail-right{right:calc(50% - 764px)}
   .ad-rail .ad-slot{position:sticky;top:220px;margin:0}
   .ad-rail .ad-slot.ad-filled{margin:0}
 }

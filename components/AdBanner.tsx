@@ -253,7 +253,18 @@ function BannerSlot({ unit, className }: { unit: keyof Omit<AdSet, 'native'>; cl
             // (iframes/links) while every slot stayed collapsed —
             // the ad element's own offset size can be 0 (absolutely
             // positioned / %-sized), so a real src alone is a fill.
-            if (realSrc || ((h > 10 || w > 10) && hasContent)) {
+            // The 300x250 box stayed collapsed even after that fix:
+            // its creative arrives as nested absolutely-positioned
+            // divs with no src/href/text at all. The srcdoc body
+            // starts with only the two ad scripts, so any inserted
+            // element with real structure (nested elements, inline
+            // size/background styling) is the network serving a
+            // creative — count it as a fill too. A bare empty
+            // placeholder div (no children, no styling) does not.
+            const style = el.getAttribute('style') ?? '';
+            const structured = el.children.length > 0
+              || /width|height|background|position/.test(style);
+            if (realSrc || ((h > 10 || w > 10) && hasContent) || structured) {
               setPhase('filled');
               return true;
             }
@@ -310,9 +321,10 @@ export function AdSlot({ kind }: { kind: AdKind }) {
 }
 
 /** Desktop side rails: sticky in the side margins of very wide screens
- *  only (>=1580px, so the 1200px container is never touched or
+ *  only (>=1550px, so the 1200px container is never touched or
  *  overlapped), confined to the content shell between header and
- *  footer. They start below the page hero section entirely (home
+ *  footer, on every route (rendered once in the root layout).
+ *  They start below the page hero section entirely (home
  *  .hero, other pages .page-hero) and stick 220px below the viewport
  *  top, so they never appear beside the header or hero. Below that
  *  width they render nothing and never load. */
@@ -326,10 +338,13 @@ export function AdRails() {
     const update = () => {
       raf = 0;
       const shell = document.querySelector<HTMLElement>('.content-shell');
-      const hero = document.querySelector<HTMLElement>('main .hero, main .page-hero')
-        ?? (document.querySelector<HTMLElement>('main')?.firstElementChild as HTMLElement | null);
-      if (shell && hero) {
-        const top = Math.round(hero.getBoundingClientRect().bottom - shell.getBoundingClientRect().top + 24);
+      const hero = document.querySelector<HTMLElement>('main .hero, main .page-hero');
+      if (shell) {
+        // No hero on the page (404): start just below the header,
+        // inside the content shell, so the rails still show.
+        const top = hero
+          ? Math.round(hero.getBoundingClientRect().bottom - shell.getBoundingClientRect().top + 24)
+          : 24;
         document.querySelectorAll<HTMLElement>('.ad-rail').forEach((rail) => {
           rail.style.top = `${Math.max(0, top)}px`;
         });
