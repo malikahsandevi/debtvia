@@ -67,10 +67,16 @@ small,.small{font-size:.85rem;color:var(--muted)}
 /* ---------- Header: floating glass ---------- */
 .site-header{
   position:sticky;top:0;z-index:60;
-  background:linear-gradient(180deg,rgba(7,18,34,.92),rgba(7,18,34,.86));
-  backdrop-filter:blur(16px) saturate(1.4);-webkit-backdrop-filter:blur(16px) saturate(1.4);
+  /* Solid background fixed to the header itself: page content never shows
+     through or moves behind it. Scrolling only changes the colour/shadow. */
+  background-color:#0a1c34;
   border-bottom:1px solid rgba(255,255,255,.09);
-  box-shadow:0 12px 34px -18px rgba(7,18,34,.65);
+  transition:background-color .25s ease,border-color .25s ease,box-shadow .25s ease;
+}
+.site-header.scrolled{
+  background-color:#050f1f;
+  border-bottom-color:rgba(255,255,255,.14);
+  box-shadow:0 14px 36px -16px rgba(0,0,0,.7);
 }
 .header-in{display:flex;align-items:center;gap:16px;height:70px}
 .logo{display:flex;align-items:center;gap:11px;color:#fff;font-family:var(--display);font-weight:700;font-size:1.38rem;letter-spacing:-.02em;white-space:nowrap}
@@ -117,6 +123,9 @@ small,.small{font-size:.85rem;color:var(--muted)}
   transform:translate(-50%,8px);transition:opacity .18s var(--ease),transform .18s var(--ease),visibility .18s;
 }
 .nav-drop.open .nav-drop-panel{opacity:1;visibility:visible;pointer-events:auto;transform:translate(-50%,0)}
+/* Invisible bridge over the 12px visual gap between button and panel, so
+   the pointer never leaves the hover area while travelling between them. */
+.nav-drop-panel::before{content:"";position:absolute;top:-12px;left:0;right:0;height:12px}
 .nav-drop-cat{
   display:block;font-size:.68rem;font-weight:750;letter-spacing:.14em;text-transform:uppercase;
   color:#8fd8b8;margin:8px 0 6px;
@@ -667,7 +676,7 @@ tbody tr:hover{background:#eef7f0}
   .main-nav{
     display:none;position:absolute;top:70px;left:0;right:0;flex-direction:column;align-items:stretch;
     padding:16px 22px 22px;gap:2px;border-bottom:1px solid rgba(255,255,255,.1);
-    background:rgba(7,18,34,.97);backdrop-filter:blur(16px);
+    background:#050f1f;
   }
   .main-nav.open{display:flex;animation:fade-up .35s var(--ease) both;max-height:calc(100dvh - 70px);overflow-y:auto}
   .main-nav a{padding:13px 14px}
@@ -678,6 +687,7 @@ tbody tr:hover{background:#eef7f0}
     display:none;opacity:1;visibility:visible;pointer-events:auto;
   }
   .nav-drop.open .nav-drop-panel{display:grid;transform:none}
+  .nav-drop-panel::before{display:none}
   .nav-drop-group a{padding:9px 10px}
   .menu-btn{display:grid}
   .auth-btn{margin-left:auto}
