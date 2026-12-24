@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Auto Loan Calculator — Car Payment With Tax &amp; Trade-In | Debtvia</title>
+<meta name="description" content="Free auto loan calculator. Enter car price, down payment, trade-in, APR, term and sales tax to see your monthly payment and total interest.">
+<link rel="canonical" href="https://www.debtvia.com/calculators/auto-loan-calculator/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Debtvia">
+<meta property="og:title" content="Auto Loan Calculator — Car Payment With Tax &amp; Trade-In | Debtvia">
+<meta property="og:description" content="Free auto loan calculator. Enter car price, down payment, trade-in, APR, term and sales tax to see your monthly payment and total interest.">
+<meta property="og:url" content="https://www.debtvia.com/calculators/auto-loan-calculator/">
+<meta property="og:image" content="https://www.debtvia.com/assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Auto Loan Calculator — Car Payment With Tax &amp; Trade-In | Debtvia">
+<meta name="twitter:description" content="Free auto loan calculator. Enter car price, down payment, trade-in, APR, term and sales tax to see your monthly payment and total interest.">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/style.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Auto Loan Calculator","url":"https://www.debtvia.com/calculators/auto-loan-calculator/","applicationCategory":"FinanceApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"description":"Free auto loan calculator. Enter car price, down payment, trade-in, APR, term and sales tax to see your monthly payment and total interest."}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How much down payment should I make?","acceptedAnswer":{"@type":"Answer","text":"A common guideline is 20% on a new car and 10% on used, with a term of 60 months or less — mainly to avoid owing more than the car is worth."}},{"@type":"Question","name":"Is a 72- or 84-month loan a bad idea?","acceptedAnswer":{"@type":"Answer","text":"It lowers the payment but adds substantial interest and keeps you “upside down” longer. Compare total interest at 60 vs 84 months in this calculator."}},{"@type":"Question","name":"Does the trade-in reduce sales tax?","acceptedAnswer":{"@type":"Answer","text":"In most states yes — tax applies to price minus trade-in. A handful of states tax the full price regardless."}},{"@type":"Question","name":"Should I get pre-approved before the dealer?","acceptedAnswer":{"@type":"Answer","text":"A bank or credit-union pre-approval gives you a rate to compare against dealer financing, which is often marked up."}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://www.debtvia.com/"},{"@type":"ListItem","position":2,"name":"Calculators","item":"https://www.debtvia.com/#calculators"},{"@type":"ListItem","position":3,"name":"Auto Loan Calculator","item":"https://www.debtvia.com/calculators/auto-loan-calculator/"}]}</script>
+</head>
+<body class="">
+<header class="site-header">
+  <div class="wrap header-in">
+    <a class="logo" href="/"><span class="logo-mark"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="19" r="2.4"/><circle cx="19" cy="5" r="2.4"/><path d="M7.2 17.5C11 14 13 10 16.8 6.5" stroke-dasharray="1 4.2"/></svg></span><span>Debtvia<small>Loan & debt payoff calculators</small></span></a>
+    <button class="menu-btn" aria-label="Open menu"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    <nav class="main-nav" aria-label="Main">
+      <a href="/#calculators">Calculators</a>
+      <a href="/calculators/debt-snowball-calculator/">Snowball</a>
+      <a href="/calculators/mortgage-extra-payment-calculator/">Mortgage</a>
+      <a href="/methodology/">Methodology</a>
+      <a href="/about/">About</a>
+      <a href="/saved/">Saved</a>
+      <a class="nav-cta" href="/#calculators">Start calculating</a>
+    </nav>
+    <button class="auth-btn" id="auth-btn" type="button">Log in</button>
+  </div>
+</header>
+<main>
+  <div class="page-hero"><div class="wrap">
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a> <span>/</span> <a href="/#calculators">Calculators</a> <span>/</span> <span>Auto Loan Calculator</span></nav>
+    <h1>Auto Loan Calculator</h1>
+    <p class="lead">The sticker price is not what you finance. Sales tax, fees, your down payment and trade-in all change the loan. This calculator builds the real amount financed and the real monthly payment.</p>
+  </div></div>
+  <div class="wrap calc-shell">
+    <div class="calc-layout">
+      <div class="panel">
+        <h2>Your numbers</h2>
+        <p class="panel-sub">Results update instantly as you type or drag.</p>
+        <div id="fields"></div>
+        <div class="error-box" id="calc-error" role="alert"></div>
+      </div>
+      <div class="panel results-panel" aria-live="polite">
+        <h2>Your result</h2>
+        <p class="panel-sub">Estimate based on the numbers on the left.</p>
+        <div class="headline-label" id="headline-label">Result</div>
+        <div class="headline-num" id="headline">—</div>
+        <div class="headline-sub" id="headline-sub"></div>
+        <div class="result-grid" id="result-grid"></div>
+        <div id="verdict"></div>
+        <div id="chart-slot"></div>
+        <div class="result-actions">
+          <button class="btn btn-sm" id="save-calc" type="button">Save calculation</button>
+          <button class="btn btn-sm btn-dark" id="copy-link" type="button">Copy share link</button>
+          <button class="btn btn-sm btn-dark" id="download-csv" type="button">Download CSV</button>
+          <button class="btn btn-sm btn-dark" id="print-btn" type="button">Print</button>
+        </div>
+      </div>
+    </div>
+    <div id="table-slot"></div>
+
+    <section style="padding:52px 0 0"><div class="content">
+      <h2>How this calculator works</h2>
+      <p>Amount financed = price + sales tax + fees − down payment − trade-in. In most states sales tax is charged on the price after trade-in credit; a few states tax the full price, so treat the result as a close estimate.</p><p>Dealers often negotiate on monthly payment by stretching the term to 72 or 84 months. That lowers the payment while raising total interest and the risk of owing more than the car is worth.</p>
+      <div class="formula">Financed = Price + Tax + Fees − Down payment − Trade-in
+Payment = Financed × r ÷ (1 − (1 + r)^−n)</div>
+      <div class="example"><h3>Worked example</h3><p>A $35,000 car with $5,000 down, 7% tax and $400 fees finances about $32,850. At 7.9% APR over 60 months the payment is roughly $664, with about $7,000 of interest over the loan.</p></div>
+      <h2>Frequently asked questions</h2>
+      
+  <div class="faq"><button aria-expanded="false">How much down payment should I make?<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+  <div class="faq-a"><p>A common guideline is 20% on a new car and 10% on used, with a term of 60 months or less — mainly to avoid owing more than the car is worth.</p></div></div>
+  <div class="faq"><button aria-expanded="false">Is a 72- or 84-month loan a bad idea?<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+  <div class="faq-a"><p>It lowers the payment but adds substantial interest and keeps you “upside down” longer. Compare total interest at 60 vs 84 months in this calculator.</p></div></div>
+  <div class="faq"><button aria-expanded="false">Does the trade-in reduce sales tax?<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+  <div class="faq-a"><p>In most states yes — tax applies to price minus trade-in. A handful of states tax the full price regardless.</p></div></div>
+  <div class="faq"><button aria-expanded="false">Should I get pre-approved before the dealer?<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+  <div class="faq-a"><p>A bank or credit-union pre-approval gives you a rate to compare against dealer financing, which is often marked up.</p></div></div>
+      <div class="disclaimer-note"><strong>Important:</strong> This calculator provides educational estimates using standard amortization formulas. It is not financial advice, and actual lender figures may differ due to fees, taxes, variable rates and payment timing. See our <a href="/methodology/">methodology</a> and <a href="/disclaimer/">disclaimer</a>.</div>
+      <p class="updated">Last updated December 24, 2026 · Formula and assumptions reviewed against standard amortization practice.</p>
+    </div></section>
+
+    <section style="padding:44px 0 0">
+      <div class="section-head"><h2>Related calculators</h2></div>
+      <div class="related-grid">
+  <a class="calc-card" href="/calculators/car-loan-refinance-calculator/" data-name="Car Loan Refinance Calculator See if refinancing your auto loan really saves money." data-cat="Auto">
+    <span class="tag">Auto</span>
+    <span class="icon"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 16 6.6 9.5A2 2 0 0 1 8.5 8h7a2 2 0 0 1 1.9 1.5L19 16"/><path d="M3 16h18v4h-2.5M3 20h2.5"/><circle cx="7.5" cy="18" r="1.6"/><circle cx="16.5" cy="18" r="1.6"/></svg></span>
+    <h3>Car Loan Refinance Calculator</h3><p>See if refinancing your auto loan really saves money.</p>
+    <span class="go">Calculate <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></span>
+  </a>
+  <a class="calc-card" href="/calculators/loan-payoff-calculator/" data-name="Loan Payoff Calculator See exactly when a loan ends and what it costs in interest." data-cat="Debt Payoff">
+    <span class="tag amber">Popular</span>
+    <span class="icon"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.4" fill="currentColor"/></svg></span>
+    <h3>Loan Payoff Calculator</h3><p>See exactly when a loan ends and what it costs in interest.</p>
+    <span class="go">Calculate <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></span>
+  </a>
+  <a class="calc-card" href="/calculators/extra-payment-calculator/" data-name="Extra Payment Calculator How much time and interest an extra monthly amount saves you." data-cat="Debt Payoff">
+    <span class="tag amber">Popular</span>
+    <span class="icon"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m22 17-8.5-8.5-5 5L2 7"/><path d="M16 17h6v-6"/></svg></span>
+    <h3>Extra Payment Calculator</h3><p>How much time and interest an extra monthly amount saves you.</p>
+    <span class="go">Calculate <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></span>
+  </a></div>
+    </section>
+  </div>
+  <script type="application/json" id="calc-config">{"slug":"auto-loan-calculator","fields":[{"id":"price","label":"Car price","format":"money","def":35000,"min":500,"max":250000,"step":250},{"id":"down","label":"Down payment","format":"money","def":5000,"min":0,"max":100000,"step":250},{"id":"trade","label":"Trade-in value","format":"money","def":0,"min":0,"max":100000,"step":250},{"id":"apr","label":"Loan APR","format":"percent","def":7.9,"min":0,"max":35,"step":0.1},{"id":"months","label":"Loan term","format":"number","def":60,"min":12,"max":96,"step":1,"suffix":"months"},{"id":"tax","label":"Sales tax","format":"percent","def":7,"min":0,"max":15,"step":0.25,"hint":"Applied to price minus trade-in in most states."},{"id":"fees","label":"Fees (title, doc, etc.)","format":"money","def":400,"min":0,"max":5000,"step":25}]}</script></main>
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <a class="logo" href="/" style="margin-bottom:14px"><span class="logo-mark"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="19" r="2.4"/><circle cx="19" cy="5" r="2.4"/><path d="M7.2 17.5C11 14 13 10 16.8 6.5" stroke-dasharray="1 4.2"/></svg></span><span>Debtvia</span></a>
+        <p>Free, accurate loan and debt payoff calculators. No sign-up, no sales pitch — just the math, shown openly.</p>
+      </div>
+      <div><h3>Popular</h3>
+        <a href="/calculators/loan-payoff-calculator/">Loan Payoff Calculator</a><a href="/calculators/extra-payment-calculator/">Extra Payment Calculator</a><a href="/calculators/credit-card-payoff-calculator/">Credit Card Payoff Calculator</a><a href="/calculators/debt-snowball-calculator/">Debt Snowball Calculator</a><a href="/calculators/refinance-break-even-calculator/">Refinance Break-Even Calculator</a>
+      </div>
+      <div><h3>All calculators</h3>
+        <a href="/calculators/refinance-break-even-calculator/">Refinance Break-Even Calculator</a><a href="/calculators/car-loan-refinance-calculator/">Car Loan Refinance Calculator</a><a href="/calculators/mortgage-extra-payment-calculator/">Mortgage Extra Payment Calculator</a><a href="/calculators/biweekly-mortgage-calculator/">Biweekly Mortgage Calculator</a><a href="/calculators/amortization-calculator/">Amortization Calculator</a><a href="/calculators/personal-loan-calculator/">Personal Loan Calculator</a><a href="/calculators/auto-loan-calculator/">Auto Loan Calculator</a>
+      </div>
+      <div><h3>Company</h3>
+        <a href="/about/">About</a><a href="/contact/">Contact</a><a href="/methodology/">Methodology</a>
+        <a href="/privacy-policy/">Privacy Policy</a><a href="/terms/">Terms of Use</a><a href="/disclaimer/">Disclaimer</a>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© 2026 Debtvia. Calculators are educational estimates, not financial advice.</span>
+      <span>Last updated December 24, 2026</span>
+    </div>
+  </div>
+</footer>
+<script type="module" src="/assets/app.js"></script>
+<script type="module" src="/assets/auth.js"></script>
+</body>
+</html>

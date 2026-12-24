@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Personal Loan Calculator — Payment, Fees &amp; Total Cost | Debtvia</title>
+<meta name="description" content="Free personal loan calculator. Enter amount, APR, term and origination fee to see your monthly payment, total interest and the amount you actually receive.">
+<link rel="canonical" href="https://www.debtvia.com/calculators/personal-loan-calculator/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Debtvia">
+<meta property="og:title" content="Personal Loan Calculator — Payment, Fees &amp; Total Cost | Debtvia">
+<meta property="og:description" content="Free personal loan calculator. Enter amount, APR, term and origination fee to see your monthly payment, total interest and the amount you actually receive.">
+<meta property="og:url" content="https://www.debtvia.com/calculators/personal-loan-calculator/">
+<meta property="og:image" content="https://www.debtvia.com/assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Personal Loan Calculator — Payment, Fees &amp; Total Cost | Debtvia">
+<meta name="twitter:description" content="Free personal loan calculator. Enter amount, APR, term and origination fee to see your monthly payment, total interest and the amount you actually receive.">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/style.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Personal Loan Calculator","url":"https://www.debtvia.com/calculators/personal-loan-calculator/","applicationCategory":"FinanceApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"description":"Free personal loan calculator. Enter amount, APR, term and origination fee to see your monthly payment, total interest and the amount you actually receive."}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"APR vs interest rate — what is the difference?","acceptedAnswer":{"@type":"Answer","text":"APR includes certain fees on top of the interest rate, so it is the better number for comparing loan offers."}},{"@type":"Question","name":"Is a longer term ever a good idea?","acceptedAnswer":{"@type":"Answer","text":"It can help cash flow, but you pay more interest overall. If you take a longer term, paying extra when you can keeps the cost down."}},{"@type":"Question","name":"Do personal loans have prepayment penalties?","acceptedAnswer":{"@type":"Answer","text":"Most do not, but some do. Confirm before signing, especially if you plan to pay early."}},{"@type":"Question","name":"How much can I afford to borrow?","acceptedAnswer":{"@type":"Answer","text":"Lenders look at your debt-to-income ratio. As a rough guide, total monthly debt payments under 36% of gross income is a common benchmark."}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://www.debtvia.com/"},{"@type":"ListItem","position":2,"name":"Calculators","item":"https://www.debtvia.com/#calculators"},{"@type":"ListItem","position":3,"name":"Personal Loan Calculator","item":"https://www.debtvia.com/calculators/personal-loan-calculator/"}]}</script>
+</head>
+<body class="">
+<header class="site-header">
+  <div class="wrap header-in">
+    <a class="logo" href="/"><span class="logo-mark"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="19" r="2.4"/><circle cx="19" cy="5" r="2.4"/><path d="M7.2 17.5C11 14 13 10 16.8 6.5" stroke-dasharray="1 4.2"/></svg></span><span>Debtvia<small>Loan & debt payoff calculators</small></span></a>
+    <button class="menu-btn" aria-label="Open menu"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    <nav class="main-nav" aria-label="Main">
+      <a href="/#calculators">Calculators</a>
+      <a href="/calculators/debt-snowball-calculator/">Snowball</a>
+      <a href="/calculators/mortgage-extra-payment-calculator/">Mortgage</a>
+      <a href="/methodology/">Methodology</a>
+      <a href="/about/">About</a>
+      <a href="/saved/">Saved</a>
+      <a class="nav-cta" href="/#calculators">Start calculating</a>
+    </nav>
+    <button class="auth-btn" id="auth-btn" type="button">Log in</button>
+  </div>
+</header>
+<main>
+  <div class="page-hero"><div class="wrap">
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a> <span>/</span> <a href="/#calculators">Calculators</a> <span>/</span> <span>Personal Loan Calculator</span></nav>
+    <h1>Personal Loan Calculator</h1>
+    <p class="lead">Personal loan offers advertise the payment, not the cost. This calculator shows the payment, the total interest, and — if there is an origination fee — how much money actually lands in your account.</p>
+  </div></div>
+  <div class="wrap calc-shell">
+    <div class="calc-layout">
+      <div class="panel">
+        <h2>Your numbers</h2>
+        <p class="panel-sub">Results update instantly as you type or drag.</p>
+        <div id="fields"></div>
+        <div class="error-box" id="calc-error" role="alert"></div>
+      </div>
+      <div class="panel results-panel" aria-live="polite">
+        <h2>Your result</h2>
+        <p class="panel-sub">Estimate based on the numbers on the left.</p>
+        <div class="headline-label" id="headline-label">Result</div>
+        <div class="headline-num" id="headline">—</div>
+        <div class="headline-sub" id="headline-sub"></div>
+        <div class="result-grid" id="result-grid"></div>
+        <div id="verdict"></div>
+        <div id="chart-slot"></div>
+        <div class="result-actions">
+          <button class="btn btn-sm" id="save-calc" type="button">Save calculation</button>
+          <button class="btn btn-sm btn-dark" id="copy-link" type="button">Copy share link</button>
+          <button class="btn btn-sm btn-dark" id="download-csv" type="button">Download CSV</button>
+          <button class="btn btn-sm btn-dark" id="print-btn" type="button">Print</button>
+        </div>
+      </div>
+    </div>
+    <div id="table-slot"></div>
+
+    <section style="padding:52px 0 0"><div class="content">
+      <h2>How this calculator works</h2>
+      <p>The payment uses standard amortization on the full loan amount. An origination fee does not change the payment — it reduces what you receive, which raises the effective cost of the money. Both figures are shown so offers can be compared honestly.</p><p>A longer term always lowers the payment and raises total interest. Try the same loan at 36, 48 and 60 months to see the trade-off.</p>
+      <div class="formula">Payment = Amount × r ÷ (1 − (1 + r)^−n)
+You receive = Amount × (1 − fee %)
+Total cost = Payment × months − Amount received</div>
+      <div class="example"><h3>Worked example</h3><p>A $15,000 loan at 11.9% APR over 48 months costs about $394 a month and roughly $3,900 in interest. With a 5% origination fee you would receive only $14,250 but still repay on the full $15,000.</p></div>
+      <h2>Frequently asked questions</h2>
+      
+  <div class="faq"><button aria-expanded="false">APR vs interest rate — what is the difference?<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+  <div class="faq-a"><p>APR includes certain fees on top of the interest rate, so it is the better number for comparing loan offers.</p></div></div>
+  <div class="faq"><button aria-expanded="false">Is a longer term ever a good idea?<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+  <div class="faq-a"><p>It can help cash flow, but you pay more interest overall. If you take a longer term, paying extra when you can keeps the cost down.</p></div></div>
+  <div class="faq"><button aria-expanded="false">Do personal loans have prepayment penalties?<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+  <div class="faq-a"><p>Most do not, but some do. Confirm before signing, especially if you plan to pay early.</p></div></div>
+  <div class="faq"><button aria-expanded="false">How much can I afford to borrow?<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+  <div class="faq-a"><p>Lenders look at your debt-to-income ratio. As a rough guide, total monthly debt payments under 36% of gross income is a common benchmark.</p></div></div>
+      <div class="disclaimer-note"><strong>Important:</strong> This calculator provides educational estimates using standard amortization formulas. It is not financial advice, and actual lender figures may differ due to fees, taxes, variable rates and payment timing. See our <a href="/methodology/">methodology</a> and <a href="/disclaimer/">disclaimer</a>.</div>
+      <p class="updated">Last updated December 24, 2026 · Formula and assumptions reviewed against standard amortization practice.</p>
+    </div></section>
+
+    <section style="padding:44px 0 0">
+      <div class="section-head"><h2>Related calculators</h2></div>
+      <div class="related-grid">
+  <a class="calc-card" href="/calculators/amortization-calculator/" data-name="Amortization Calculator Full payment schedule: principal, interest and balance." data-cat="Loans">
+    <span class="tag amber">Popular</span>
+    <span class="icon"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18M15 3v18"/></svg></span>
+    <h3>Amortization Calculator</h3><p>Full payment schedule: principal, interest and balance.</p>
+    <span class="go">Calculate <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></span>
+  </a>
+  <a class="calc-card" href="/calculators/loan-payoff-calculator/" data-name="Loan Payoff Calculator See exactly when a loan ends and what it costs in interest." data-cat="Debt Payoff">
+    <span class="tag amber">Popular</span>
+    <span class="icon"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.4" fill="currentColor"/></svg></span>
+    <h3>Loan Payoff Calculator</h3><p>See exactly when a loan ends and what it costs in interest.</p>
+    <span class="go">Calculate <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></span>
+  </a>
+  <a class="calc-card" href="/calculators/extra-payment-calculator/" data-name="Extra Payment Calculator How much time and interest an extra monthly amount saves you." data-cat="Debt Payoff">
+    <span class="tag amber">Popular</span>
+    <span class="icon"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m22 17-8.5-8.5-5 5L2 7"/><path d="M16 17h6v-6"/></svg></span>
+    <h3>Extra Payment Calculator</h3><p>How much time and interest an extra monthly amount saves you.</p>
+    <span class="go">Calculate <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></span>
+  </a></div>
+    </section>
+  </div>
+  <script type="application/json" id="calc-config">{"slug":"personal-loan-calculator","fields":[{"id":"amount","label":"Loan amount","format":"money","def":15000,"min":100,"max":250000,"step":100},{"id":"apr","label":"APR","format":"percent","def":11.9,"min":0,"max":40,"step":0.1},{"id":"months","label":"Loan term","format":"number","def":48,"min":3,"max":120,"step":1,"suffix":"months"},{"id":"fee","label":"Origination fee","format":"percent","def":0,"min":0,"max":12,"step":0.5,"hint":"Deducted from the amount you receive."}]}</script></main>
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <a class="logo" href="/" style="margin-bottom:14px"><span class="logo-mark"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="19" r="2.4"/><circle cx="19" cy="5" r="2.4"/><path d="M7.2 17.5C11 14 13 10 16.8 6.5" stroke-dasharray="1 4.2"/></svg></span><span>Debtvia</span></a>
+        <p>Free, accurate loan and debt payoff calculators. No sign-up, no sales pitch — just the math, shown openly.</p>
+      </div>
+      <div><h3>Popular</h3>
+        <a href="/calculators/loan-payoff-calculator/">Loan Payoff Calculator</a><a href="/calculators/extra-payment-calculator/">Extra Payment Calculator</a><a href="/calculators/credit-card-payoff-calculator/">Credit Card Payoff Calculator</a><a href="/calculators/debt-snowball-calculator/">Debt Snowball Calculator</a><a href="/calculators/refinance-break-even-calculator/">Refinance Break-Even Calculator</a>
+      </div>
+      <div><h3>All calculators</h3>
+        <a href="/calculators/refinance-break-even-calculator/">Refinance Break-Even Calculator</a><a href="/calculators/car-loan-refinance-calculator/">Car Loan Refinance Calculator</a><a href="/calculators/mortgage-extra-payment-calculator/">Mortgage Extra Payment Calculator</a><a href="/calculators/biweekly-mortgage-calculator/">Biweekly Mortgage Calculator</a><a href="/calculators/amortization-calculator/">Amortization Calculator</a><a href="/calculators/personal-loan-calculator/">Personal Loan Calculator</a><a href="/calculators/auto-loan-calculator/">Auto Loan Calculator</a>
+      </div>
+      <div><h3>Company</h3>
+        <a href="/about/">About</a><a href="/contact/">Contact</a><a href="/methodology/">Methodology</a>
+        <a href="/privacy-policy/">Privacy Policy</a><a href="/terms/">Terms of Use</a><a href="/disclaimer/">Disclaimer</a>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© 2026 Debtvia. Calculators are educational estimates, not financial advice.</span>
+      <span>Last updated December 24, 2026</span>
+    </div>
+  </div>
+</footer>
+<script type="module" src="/assets/app.js"></script>
+<script type="module" src="/assets/auth.js"></script>
+</body>
+</html>

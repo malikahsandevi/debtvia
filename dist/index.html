@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Debtvia — Loan &amp; Debt Payoff Calculators</title>
+<meta name="description" content="Free loan and debt payoff calculators: credit card payoff, debt snowball &amp; avalanche, mortgage extra payment, refinance break-even, amortization and more. Instant, private, no sign-up.">
+<link rel="canonical" href="https://www.debtvia.com/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Debtvia">
+<meta property="og:title" content="Debtvia — Loan &amp; Debt Payoff Calculators">
+<meta property="og:description" content="Free loan and debt payoff calculators: credit card payoff, debt snowball &amp; avalanche, mortgage extra payment, refinance break-even, amortization and more. Instant, private, no sign-up.">
+<meta property="og:url" content="https://www.debtvia.com/">
+<meta property="og:image" content="https://www.debtvia.com/assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Debtvia — Loan &amp; Debt Payoff Calculators">
+<meta name="twitter:description" content="Free loan and debt payoff calculators: credit card payoff, debt snowball &amp; avalanche, mortgage extra payment, refinance break-even, amortization and more. Instant, private, no sign-up.">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/style.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"Debtvia","url":"https://www.debtvia.com/","description":"Loan & debt payoff calculators"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"Debtvia","url":"https://www.debtvia.com/"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Are Debtvia calculators really free?","acceptedAnswer":{"@type":"Answer","text":"Yes. Every calculator is free, needs no account, and runs entirely in your browser — your numbers are never sent to a server. The site is supported by advertising."}},{"@type":"Question","name":"How accurate are the results?","acceptedAnswer":{"@type":"Answer","text":"The calculators use standard amortization math — the same formulas lenders use — and are covered by automated tests. Results are estimates: variable rates, fees, taxes and payment timing can move real-world figures slightly. See our Methodology page for the exact formulas."}},{"@type":"Question","name":"Which payoff method is best: snowball or avalanche?","acceptedAnswer":{"@type":"Answer","text":"Avalanche (highest rate first) always costs the least interest. Snowball (smallest balance first) gives quicker wins, which helps many people stay motivated. Both calculators show the other method’s cost so you can compare on your own debts."}},{"@type":"Question","name":"Do you give financial advice?","acceptedAnswer":{"@type":"Answer","text":"No. Debtvia provides educational calculators and explanations, not personal financial advice. For decisions about your specific situation, consider a qualified financial professional."}}]}</script>
+</head>
+<body class="">
+<header class="site-header">
+  <div class="wrap header-in">
+    <a class="logo" href="/"><span class="logo-mark"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="19" r="2.4"/><circle cx="19" cy="5" r="2.4"/><path d="M7.2 17.5C11 14 13 10 16.8 6.5" stroke-dasharray="1 4.2"/></svg></span><span>Debtvia<small>Loan & debt payoff calculators</small></span></a>
+    <button class="menu-btn" aria-label="Open menu"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    <nav class="main-nav" aria-label="Main">
+      <a href="/#calculators">Calculators</a>
+      <a href="/calculators/debt-snowball-calculator/">Snowball</a>
+      <a href="/calculators/mortgage-extra-payment-calculator/">Mortgage</a>
+      <a href="/methodology/">Methodology</a>
+      <a href="/about/">About</a>
+      <a href="/saved/">Saved</a>
+      <a class="nav-cta" href="/#calculators">Start calculating</a>
+    </nav>
+    <button class="auth-btn" id="auth-btn" type="button">Log in</button>
+  </div>
+</header>
+<main>
+  <div class="hero"><div class="wrap hero-grid">
+    <div>
+      <span class="eyebrow"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2 4.5 13.5H11L9.5 22 19 10h-6.5L13 2z"/></svg> Free · No sign-up · Instant results</span>
+      <h1>Find your fastest <span class="hl">way out of debt</span></h1>
+      <p class="lead">Twelve precise calculators for loans, credit cards, mortgages and refinancing. See your debt-free date, the interest you will pay, and exactly how extra payments change both.</p>
+      <div class="search-box"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+        <input id="calc-search" type="search" placeholder="Search calculators — try “snowball” or “mortgage”" aria-label="Search calculators">
+        <a class="btn btn-sm" href="#calculators">Browse</a>
+      </div>
+      <div class="hero-note">
+        <span><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg> Math shown openly</span>
+        <span><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg> Runs in your browser</span>
+        <span><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg> Downloadable schedules</span>
+      </div>
+    </div>
+    <div class="hero-card">
+      <h3>What extra principal can do</h3>
+      <p class="small" style="color:#93a8c2">Example: $340,000 mortgage at 6.75%, 28 years left</p>
+      <div class="hero-stat"><span>Extra payment</span><b>$300/mo</b></div>
+      <div class="hero-stat"><span>Interest saved</span><b>≈ $129,000</b></div>
+      <div class="hero-stat"><span>Mortgage-free</span><b>≈ 7 years early</b></div>
+      <a class="btn" style="margin-top:18px" href="/calculators/mortgage-extra-payment-calculator/">Try it with your numbers <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a>
+    </div>
+  </div></div>
+
+  <section id="calculators"><div class="wrap">
+    <div class="section-head">
+      <h2>All calculators</h2>
+      <p>Pick a tool, move the sliders, and watch the payoff date move. Every calculator explains its formula and shows a worked example.</p>
+    </div>
+    <div class="chips" style="margin-bottom:26px">
+      <button class="chip active" data-cat="All">All</button><button class="chip" data-cat="Debt Payoff">Debt Payoff</button><button class="chip" data-cat="Mortgage">Mortgage</button><button class="chip" data-cat="Auto">Auto</button><button class="chip" data-cat="Refinance">Refinance</button><button class="chip" data-cat="Loans">Loans</button>
+    </div>
+    <div class="calc-grid">
+  <a class="calc-card" href="/calculators/loan-payoff-calculator/" data-name="Loan Payoff Calculator See exactly when a loan ends and what it costs in interest." data-cat="Debt Payoff">
+    <span class="tag amber">Popular</span>
+    <span class="icon"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.4" fill="currentColor"/></svg></span>
+    <h3>Loan Payoff Calculator</h3><p>See exactly when a loan ends and what it costs in interest.</p>
+    <span class="go">Calculate <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></span>
+  </a>
+  <a class="calc-card" href="/calculators/extra-payment-calculator/" data-name="Extra Payment Calculator How much time and interest an extra monthly amount saves you." data-cat="Debt Payoff">
+    <span class="tag amber">Popular</span>
+    <span class="icon"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m22 17-8.5-8.5-5 5L2 7"/><path d="M16 17h6v-6"/></svg></span>
+    <h3>Extra Payment Calculator</h3><p>How much time and interest an extra monthly amount saves you.</p>
+    <span class="go">Calculate <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></span>
+  </a>
+  <a class="calc-card" href="/calculators/credit-card-payoff-calculator/" data-name="Credit Card Payoff Calculator Escape the minimum-payment trap and see your debt-free date." data-cat="Debt Payoff">
+    <span class="tag amber">Popular</span>
+    <span class="icon"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2.5"/><path d="M2 10h20"/></svg></span>
+    <h3>Credit Card Payoff Calculator</h3><p>Escape the minimum-payment trap and see your debt-free date.</p>
+    <span class="go">Calculate <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></span>
+  </a>
+  <a class="calc-card" href="/calculators/debt-snowball-calculator/" data-name="Debt Snowball Calculator Clear smallest debts first and roll payments into the next." data-cat="Debt Payoff">
+    <span class="tag amber">Popular</span>
+    <span class="icon"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v20M4 6l16 12M20 6 4 18M12 2l-2.5 3M12 2l2.5 3M12 22l-2.5-3M12 22l2.5-3"/></svg></span>
+    <h3>Debt Snowball Calculator</h3><p>Clear smallest debts first and roll payments into the next.</p>
+    <span class="go">Calculate <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></span>
+  </a>
+  <a class="calc-card" href="/calculators/debt-avalanche-calculator/" data-name="Debt Avalanche Calculator Attack the highest interest rate first — the cheapest way out." data-cat="Debt Payoff">
+    <span class="tag">Debt Payoff</span>
+    <span class="icon"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m8 3 4 8 5-5 5 15H2L8 3z"/></svg></span>
+    <h3>Debt Avalanche Calculator</h3><p>Attack the highest interest rate first — the cheapest way out.</p>
+    <span class="go">Calculate <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></span>
+  </a>
+  <a class="calc-card" href="/calculators/refinance-break-even-calculator/" data-name="Refinance Break-Even Calculator How many months until refinancing actually pays for itself." data-cat="Refinance">
+    <span class="tag amber">Popular</span>
+    <span class="icon"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36M21 3v6h-6"/></svg></span>
+    <h3>Refinance Break-Even Calculator</h3><p>How many months until refinancing actually pays for itself.</p>
+    <span class="go">Calculate <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></span>
+  </a>
+  <a class="calc-card" href="/calculators/car-loan-refinance-calculator/" data-name="Car Loan Refinance Calculator See if refinancing your auto loan really saves money." data-cat="Auto">
+    <span class="tag">Auto</span>
+    <span class="icon"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 16 6.6 9.5A2 2 0 0 1 8.5 8h7a2 2 0 0 1 1.9 1.5L19 16"/><path d="M3 16h18v4h-2.5M3 20h2.5"/><circle cx="7.5" cy="18" r="1.6"/><circle cx="16.5" cy="18" r="1.6"/></svg></span>
+    <h3>Car Loan Refinance Calculator</h3><p>See if refinancing your auto loan really saves money.</p>
+    <span class="go">Calculate <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></span>
+  </a>
+  <a class="calc-card" href="/calculators/mortgage-extra-payment-calculator/" data-name="Mortgage Extra Payment Calculator Extra principal on your mortgage: years and interest saved." data-cat="Mortgage">
+    <span class="tag amber">Popular</span>
+    <span class="icon"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 10.5 9-7.5 9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M9.5 21v-6h5v6"/></svg></span>
+    <h3>Mortgage Extra Payment Calculator</h3><p>Extra principal on your mortgage: years and interest saved.</p>
+    <span class="go">Calculate <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></span>
+  </a>
+  <a class="calc-card" href="/calculators/biweekly-mortgage-calculator/" data-name="Biweekly Mortgage Calculator 26 half-payments a year vs 12 monthly: the real saving." data-cat="Mortgage">
+    <span class="tag">Mortgage</span>
+    <span class="icon"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4.5" width="18" height="17" rx="2.5"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4"/></svg></span>
+    <h3>Biweekly Mortgage Calculator</h3><p>26 half-payments a year vs 12 monthly: the real saving.</p>
+    <span class="go">Calculate <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></span>
+  </a>
+  <a class="calc-card" href="/calculators/amortization-calculator/" data-name="Amortization Calculator Full payment schedule: principal, interest and balance." data-cat="Loans">
+    <span class="tag amber">Popular</span>
+    <span class="icon"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18M15 3v18"/></svg></span>
+    <h3>Amortization Calculator</h3><p>Full payment schedule: principal, interest and balance.</p>
+    <span class="go">Calculate <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></span>
+  </a>
+  <a class="calc-card" href="/calculators/personal-loan-calculator/" data-name="Personal Loan Calculator Monthly payment and true cost, including origination fees." data-cat="Loans">
+    <span class="tag">Loans</span>
+    <span class="icon"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"/><path d="M3 5v14a2 2 0 0 0 2 2h16v-5"/><path d="M18 12a2 2 0 0 0 0 4h4v-4Z"/></svg></span>
+    <h3>Personal Loan Calculator</h3><p>Monthly payment and true cost, including origination fees.</p>
+    <span class="go">Calculate <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></span>
+  </a>
+  <a class="calc-card" href="/calculators/auto-loan-calculator/" data-name="Auto Loan Calculator Real car payment with tax, trade-in and down payment." data-cat="Auto">
+    <span class="tag amber">Popular</span>
+    <span class="icon"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 16 6.6 9.5A2 2 0 0 1 8.5 8h7a2 2 0 0 1 1.9 1.5L19 16"/><path d="M3 16h18v4h-2.5M3 20h2.5"/><circle cx="7.5" cy="18" r="1.6"/><circle cx="16.5" cy="18" r="1.6"/></svg></span>
+    <h3>Auto Loan Calculator</h3><p>Real car payment with tax, trade-in and down payment.</p>
+    <span class="go">Calculate <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></span>
+  </a></div>
+    <div class="no-results" id="no-results"><h3>No calculator matches that search</h3><p>Try “payoff”, “mortgage”, “refinance” or clear the category filter.</p></div>
+  </div></section>
+
+  <section style="padding-top:0"><div class="wrap">
+    <div class="trust-band">
+      <h2>Built to be checked, not just believed</h2>
+      <p style="color:#a9bcd4;max-width:44em">Finance tools should show their work. Ours do — every formula, assumption and limitation is published, and the math is verified by automated tests.</p>
+      <div class="trust-grid">
+        <div class="trust-item"><span class="icon"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg></span><h3>Open methodology</h3><p>Exact formulas and assumptions on every calculator and on our <a href="/methodology/" style="color:#2fe0a0">Methodology page</a>. No black boxes.</p></div>
+        <div class="trust-item"><span class="icon"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-3.6 8-10V5l-8-3-8 3v7c0 6.4 8 10 8 10z"/><path d="m9 11.5 2 2 4-4"/></svg></span><h3>Private by design</h3><p>Calculations happen in your browser. Balances and rates you enter are never uploaded or stored.</p></div>
+        <div class="trust-item"><span class="icon"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2.5"/><path d="M8 7h8M8 12h.01M12 12h.01M16 12h.01M8 16h.01M12 16h.01M16 16h.01"/></svg></span><h3>Tested math</h3><p>Payment, payoff, snowball/avalanche and refinance calculations are covered by an automated test suite against known values.</p></div>
+      </div>
+    </div>
+  </div></section>
+
+  <section style="padding-top:0"><div class="wrap">
+    <div class="section-head"><h2>Common questions</h2></div>
+    <div class="content">
+  <div class="faq"><button aria-expanded="false">Are Debtvia calculators really free?<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+  <div class="faq-a"><p>Yes. Every calculator is free, needs no account, and runs entirely in your browser — your numbers are never sent to a server. The site is supported by advertising.</p></div></div>
+  <div class="faq"><button aria-expanded="false">How accurate are the results?<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+  <div class="faq-a"><p>The calculators use standard amortization math — the same formulas lenders use — and are covered by automated tests. Results are estimates: variable rates, fees, taxes and payment timing can move real-world figures slightly. See our Methodology page for the exact formulas.</p></div></div>
+  <div class="faq"><button aria-expanded="false">Which payoff method is best: snowball or avalanche?<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+  <div class="faq-a"><p>Avalanche (highest rate first) always costs the least interest. Snowball (smallest balance first) gives quicker wins, which helps many people stay motivated. Both calculators show the other method’s cost so you can compare on your own debts.</p></div></div>
+  <div class="faq"><button aria-expanded="false">Do you give financial advice?<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+  <div class="faq-a"><p>No. Debtvia provides educational calculators and explanations, not personal financial advice. For decisions about your specific situation, consider a qualified financial professional.</p></div></div></div>
+  </div></section></main>
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <a class="logo" href="/" style="margin-bottom:14px"><span class="logo-mark"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="19" r="2.4"/><circle cx="19" cy="5" r="2.4"/><path d="M7.2 17.5C11 14 13 10 16.8 6.5" stroke-dasharray="1 4.2"/></svg></span><span>Debtvia</span></a>
+        <p>Free, accurate loan and debt payoff calculators. No sign-up, no sales pitch — just the math, shown openly.</p>
+      </div>
+      <div><h3>Popular</h3>
+        <a href="/calculators/loan-payoff-calculator/">Loan Payoff Calculator</a><a href="/calculators/extra-payment-calculator/">Extra Payment Calculator</a><a href="/calculators/credit-card-payoff-calculator/">Credit Card Payoff Calculator</a><a href="/calculators/debt-snowball-calculator/">Debt Snowball Calculator</a><a href="/calculators/refinance-break-even-calculator/">Refinance Break-Even Calculator</a>
+      </div>
+      <div><h3>All calculators</h3>
+        <a href="/calculators/refinance-break-even-calculator/">Refinance Break-Even Calculator</a><a href="/calculators/car-loan-refinance-calculator/">Car Loan Refinance Calculator</a><a href="/calculators/mortgage-extra-payment-calculator/">Mortgage Extra Payment Calculator</a><a href="/calculators/biweekly-mortgage-calculator/">Biweekly Mortgage Calculator</a><a href="/calculators/amortization-calculator/">Amortization Calculator</a><a href="/calculators/personal-loan-calculator/">Personal Loan Calculator</a><a href="/calculators/auto-loan-calculator/">Auto Loan Calculator</a>
+      </div>
+      <div><h3>Company</h3>
+        <a href="/about/">About</a><a href="/contact/">Contact</a><a href="/methodology/">Methodology</a>
+        <a href="/privacy-policy/">Privacy Policy</a><a href="/terms/">Terms of Use</a><a href="/disclaimer/">Disclaimer</a>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© 2026 Debtvia. Calculators are educational estimates, not financial advice.</span>
+      <span>Last updated December 24, 2026</span>
+    </div>
+  </div>
+</footer>
+<script type="module" src="/assets/app.js"></script>
+<script type="module" src="/assets/auth.js"></script>
+</body>
+</html>

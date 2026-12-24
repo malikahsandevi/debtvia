@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Loan Payoff Calculator — When Will Your Loan Be Paid Off? | Debtvia</title>
+<meta name="description" content="Free loan payoff calculator. Enter your balance, APR and monthly payment to see your payoff date, total interest and a year-by-year payoff schedule.">
+<link rel="canonical" href="https://www.debtvia.com/calculators/loan-payoff-calculator/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Debtvia">
+<meta property="og:title" content="Loan Payoff Calculator — When Will Your Loan Be Paid Off? | Debtvia">
+<meta property="og:description" content="Free loan payoff calculator. Enter your balance, APR and monthly payment to see your payoff date, total interest and a year-by-year payoff schedule.">
+<meta property="og:url" content="https://www.debtvia.com/calculators/loan-payoff-calculator/">
+<meta property="og:image" content="https://www.debtvia.com/assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Loan Payoff Calculator — When Will Your Loan Be Paid Off? | Debtvia">
+<meta name="twitter:description" content="Free loan payoff calculator. Enter your balance, APR and monthly payment to see your payoff date, total interest and a year-by-year payoff schedule.">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/style.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Loan Payoff Calculator","url":"https://www.debtvia.com/calculators/loan-payoff-calculator/","applicationCategory":"FinanceApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"description":"Free loan payoff calculator. Enter your balance, APR and monthly payment to see your payoff date, total interest and a year-by-year payoff schedule."}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How accurate is the payoff date?","acceptedAnswer":{"@type":"Answer","text":"It is exact for a fixed-rate loan with on-time payments and no fees, because it uses the same amortization math your lender uses. Variable rates, late payments or added fees will move the real date."}},{"@type":"Question","name":"What if I pay more than the minimum some months?","acceptedAnswer":{"@type":"Answer","text":"Use the extra-payment field for a regular extra amount. For one-off lump sums, the Extra Payment Calculator models those separately."}},{"@type":"Question","name":"Does paying extra always save money?","acceptedAnswer":{"@type":"Answer","text":"Yes, as long as your lender applies the extra amount to principal and there is no prepayment penalty. Most US personal and auto loans have no prepayment penalty, but check your agreement."}},{"@type":"Question","name":"Why is so much of my early payment interest?","acceptedAnswer":{"@type":"Answer","text":"Interest is charged on the full balance, which is largest at the start. As the balance falls, the interest part shrinks and more of each payment attacks principal."}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://www.debtvia.com/"},{"@type":"ListItem","position":2,"name":"Calculators","item":"https://www.debtvia.com/#calculators"},{"@type":"ListItem","position":3,"name":"Loan Payoff Calculator","item":"https://www.debtvia.com/calculators/loan-payoff-calculator/"}]}</script>
+</head>
+<body class="">
+<header class="site-header">
+  <div class="wrap header-in">
+    <a class="logo" href="/"><span class="logo-mark"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="19" r="2.4"/><circle cx="19" cy="5" r="2.4"/><path d="M7.2 17.5C11 14 13 10 16.8 6.5" stroke-dasharray="1 4.2"/></svg></span><span>Debtvia<small>Loan & debt payoff calculators</small></span></a>
+    <button class="menu-btn" aria-label="Open menu"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    <nav class="main-nav" aria-label="Main">
+      <a href="/#calculators">Calculators</a>
+      <a href="/calculators/debt-snowball-calculator/">Snowball</a>
+      <a href="/calculators/mortgage-extra-payment-calculator/">Mortgage</a>
+      <a href="/methodology/">Methodology</a>
+      <a href="/about/">About</a>
+      <a href="/saved/">Saved</a>
+      <a class="nav-cta" href="/#calculators">Start calculating</a>
+    </nav>
+    <button class="auth-btn" id="auth-btn" type="button">Log in</button>
+  </div>
+</header>
+<main>
+  <div class="page-hero"><div class="wrap">
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a> <span>/</span> <a href="/#calculators">Calculators</a> <span>/</span> <span>Loan Payoff Calculator</span></nav>
+    <h1>Loan Payoff Calculator</h1>
+    <p class="lead">Enter your current balance, interest rate and monthly payment. You will see the month your loan is gone, how much interest you will pay on the way, and a schedule you can download.</p>
+  </div></div>
+  <div class="wrap calc-shell">
+    <div class="calc-layout">
+      <div class="panel">
+        <h2>Your numbers</h2>
+        <p class="panel-sub">Results update instantly as you type or drag.</p>
+        <div id="fields"></div>
+        <div class="error-box" id="calc-error" role="alert"></div>
+      </div>
+      <div class="panel results-panel" aria-live="polite">
+        <h2>Your result</h2>
+        <p class="panel-sub">Estimate based on the numbers on the left.</p>
+        <div class="headline-label" id="headline-label">Result</div>
+        <div class="headline-num" id="headline">—</div>
+        <div class="headline-sub" id="headline-sub"></div>
+        <div class="result-grid" id="result-grid"></div>
+        <div id="verdict"></div>
+        <div id="chart-slot"></div>
+        <div class="result-actions">
+          <button class="btn btn-sm" id="save-calc" type="button">Save calculation</button>
+          <button class="btn btn-sm btn-dark" id="copy-link" type="button">Copy share link</button>
+          <button class="btn btn-sm btn-dark" id="download-csv" type="button">Download CSV</button>
+          <button class="btn btn-sm btn-dark" id="print-btn" type="button">Print</button>
+        </div>
+      </div>
+    </div>
+    <div id="table-slot"></div>
+
+    <section style="padding:52px 0 0"><div class="content">
+      <h2>How this calculator works</h2>
+      <p>Every month, interest is charged on the balance you still owe: balance × APR ÷ 12. Whatever is left of your payment after interest reduces the balance itself. Early in a loan most of the payment is interest; near the end, most of it is principal. This calculator repeats that month-by-month step until the balance reaches zero.</p><p>If your payment is smaller than the first month of interest, the balance grows instead of shrinking — the calculator will warn you instead of showing a fake payoff date.</p>
+      <div class="formula">Monthly interest = Balance × (APR ÷ 12 ÷ 100)
+Principal paid = Payment − Monthly interest
+New balance = Balance − Principal paid   (repeat monthly)</div>
+      <div class="example"><h3>Worked example</h3><p>A $25,000 loan at 9.5% APR with a $550 monthly payment is paid off in about 4 years and 9 months, with roughly $6,100 of interest. Adding $150 extra per month clears it about 14 months sooner and saves over $1,600 in interest.</p></div>
+      <h2>Frequently asked questions</h2>
+      
+  <div class="faq"><button aria-expanded="false">How accurate is the payoff date?<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+  <div class="faq-a"><p>It is exact for a fixed-rate loan with on-time payments and no fees, because it uses the same amortization math your lender uses. Variable rates, late payments or added fees will move the real date.</p></div></div>
+  <div class="faq"><button aria-expanded="false">What if I pay more than the minimum some months?<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+  <div class="faq-a"><p>Use the extra-payment field for a regular extra amount. For one-off lump sums, the Extra Payment Calculator models those separately.</p></div></div>
+  <div class="faq"><button aria-expanded="false">Does paying extra always save money?<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+  <div class="faq-a"><p>Yes, as long as your lender applies the extra amount to principal and there is no prepayment penalty. Most US personal and auto loans have no prepayment penalty, but check your agreement.</p></div></div>
+  <div class="faq"><button aria-expanded="false">Why is so much of my early payment interest?<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+  <div class="faq-a"><p>Interest is charged on the full balance, which is largest at the start. As the balance falls, the interest part shrinks and more of each payment attacks principal.</p></div></div>
+      <div class="disclaimer-note"><strong>Important:</strong> This calculator provides educational estimates using standard amortization formulas. It is not financial advice, and actual lender figures may differ due to fees, taxes, variable rates and payment timing. See our <a href="/methodology/">methodology</a> and <a href="/disclaimer/">disclaimer</a>.</div>
+      <p class="updated">Last updated December 24, 2026 · Formula and assumptions reviewed against standard amortization practice.</p>
+    </div></section>
+
+    <section style="padding:44px 0 0">
+      <div class="section-head"><h2>Related calculators</h2></div>
+      <div class="related-grid">
+  <a class="calc-card" href="/calculators/extra-payment-calculator/" data-name="Extra Payment Calculator How much time and interest an extra monthly amount saves you." data-cat="Debt Payoff">
+    <span class="tag amber">Popular</span>
+    <span class="icon"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m22 17-8.5-8.5-5 5L2 7"/><path d="M16 17h6v-6"/></svg></span>
+    <h3>Extra Payment Calculator</h3><p>How much time and interest an extra monthly amount saves you.</p>
+    <span class="go">Calculate <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></span>
+  </a>
+  <a class="calc-card" href="/calculators/credit-card-payoff-calculator/" data-name="Credit Card Payoff Calculator Escape the minimum-payment trap and see your debt-free date." data-cat="Debt Payoff">
+    <span class="tag amber">Popular</span>
+    <span class="icon"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2.5"/><path d="M2 10h20"/></svg></span>
+    <h3>Credit Card Payoff Calculator</h3><p>Escape the minimum-payment trap and see your debt-free date.</p>
+    <span class="go">Calculate <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></span>
+  </a>
+  <a class="calc-card" href="/calculators/debt-snowball-calculator/" data-name="Debt Snowball Calculator Clear smallest debts first and roll payments into the next." data-cat="Debt Payoff">
+    <span class="tag amber">Popular</span>
+    <span class="icon"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v20M4 6l16 12M20 6 4 18M12 2l-2.5 3M12 2l2.5 3M12 22l-2.5-3M12 22l2.5-3"/></svg></span>
+    <h3>Debt Snowball Calculator</h3><p>Clear smallest debts first and roll payments into the next.</p>
+    <span class="go">Calculate <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></span>
+  </a></div>
+    </section>
+  </div>
+  <script type="application/json" id="calc-config">{"slug":"loan-payoff-calculator","fields":[{"id":"balance","label":"Current loan balance","format":"money","def":25000,"min":100,"max":500000,"step":100},{"id":"apr","label":"Interest rate (APR)","format":"percent","def":9.5,"min":0,"max":40,"step":0.1},{"id":"payment","label":"Monthly payment","format":"money","def":550,"min":10,"max":10000,"step":5},{"id":"extra","label":"Extra payment each month","format":"money","def":0,"min":0,"max":5000,"step":10,"hint":"Optional. Even $50 a month can move the payoff date."}]}</script></main>
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <a class="logo" href="/" style="margin-bottom:14px"><span class="logo-mark"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="19" r="2.4"/><circle cx="19" cy="5" r="2.4"/><path d="M7.2 17.5C11 14 13 10 16.8 6.5" stroke-dasharray="1 4.2"/></svg></span><span>Debtvia</span></a>
+        <p>Free, accurate loan and debt payoff calculators. No sign-up, no sales pitch — just the math, shown openly.</p>
+      </div>
+      <div><h3>Popular</h3>
+        <a href="/calculators/loan-payoff-calculator/">Loan Payoff Calculator</a><a href="/calculators/extra-payment-calculator/">Extra Payment Calculator</a><a href="/calculators/credit-card-payoff-calculator/">Credit Card Payoff Calculator</a><a href="/calculators/debt-snowball-calculator/">Debt Snowball Calculator</a><a href="/calculators/refinance-break-even-calculator/">Refinance Break-Even Calculator</a>
+      </div>
+      <div><h3>All calculators</h3>
+        <a href="/calculators/refinance-break-even-calculator/">Refinance Break-Even Calculator</a><a href="/calculators/car-loan-refinance-calculator/">Car Loan Refinance Calculator</a><a href="/calculators/mortgage-extra-payment-calculator/">Mortgage Extra Payment Calculator</a><a href="/calculators/biweekly-mortgage-calculator/">Biweekly Mortgage Calculator</a><a href="/calculators/amortization-calculator/">Amortization Calculator</a><a href="/calculators/personal-loan-calculator/">Personal Loan Calculator</a><a href="/calculators/auto-loan-calculator/">Auto Loan Calculator</a>
+      </div>
+      <div><h3>Company</h3>
+        <a href="/about/">About</a><a href="/contact/">Contact</a><a href="/methodology/">Methodology</a>
+        <a href="/privacy-policy/">Privacy Policy</a><a href="/terms/">Terms of Use</a><a href="/disclaimer/">Disclaimer</a>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© 2026 Debtvia. Calculators are educational estimates, not financial advice.</span>
+      <span>Last updated December 24, 2026</span>
+    </div>
+  </div>
+</footer>
+<script type="module" src="/assets/app.js"></script>
+<script type="module" src="/assets/auth.js"></script>
+</body>
+</html>

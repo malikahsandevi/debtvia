@@ -1,0 +1,12 @@
+{
+  "name": "debtvia",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Debtvia — loan & debt payoff calculators. Frontend only, Firebase for optional accounts.",
+  "type": "module",
+  "scripts": {
+    "build": "node src/build.mjs",
+    "test": "node --test tests/finance.test.mjs",
+    "serve": "python3 -m http.server 8931 --directory dist"
+  }
+}
