@@ -50,6 +50,8 @@ export default function Header() {
     : authHint;
   const signedIn = Boolean(identity);
   const { t, calcName } = useI18n();
+  const menuBtnRef = useRef<HTMLButtonElement>(null);
+  const navRef = useRef<HTMLElement>(null);
   const [acctOpen, setAcctOpen] = useState(false);
   const acctRef = useRef<HTMLDivElement>(null);
   const pathname = usePathname() ?? '/';
@@ -133,6 +135,32 @@ export default function Header() {
     };
   }, [acctOpen]);
 
+  // Mobile menu: pointerdown outside the menu (and its button)
+  // closes it, Escape closes it too; clicks inside stay open.
+  useEffect(() => {
+    if (!menuOpen) return;
+    const onPointer = (e: PointerEvent) => {
+      const target = e.target as Node;
+      if (!navRef.current?.contains(target) && !menuBtnRef.current?.contains(target)) {
+        setMenuOpen(false);
+        setDropOpen(false);
+      }
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setMenuOpen(false);
+        setDropOpen(false);
+        menuBtnRef.current?.focus();
+      }
+    };
+    document.addEventListener('pointerdown', onPointer);
+    document.addEventListener('keydown', onKey);
+    return () => {
+      document.removeEventListener('pointerdown', onPointer);
+      document.removeEventListener('keydown', onKey);
+    };
+  }, [menuOpen]);
+
   const initials = (identity?.name || identity?.email || '?')
     .split(/[\s@.]+/).filter(Boolean).slice(0, 2)
     .map((w) => w[0].toUpperCase()).join('') || '?';
@@ -149,6 +177,7 @@ export default function Header() {
         </Link>
         <button
           type="button"
+          ref={menuBtnRef}
           className="menu-btn"
           aria-label={menuOpen ? 'Close menu' : 'Open menu'}
           aria-expanded={menuOpen}
@@ -156,7 +185,7 @@ export default function Header() {
         >
           {menuOpen ? <X size={20} strokeWidth={2} aria-hidden="true" /> : <Menu size={20} strokeWidth={2} aria-hidden="true" />}
         </button>
-        <nav className={`main-nav${menuOpen ? ' open' : ''}`} aria-label="Main">
+        <nav ref={navRef} className={`main-nav${menuOpen ? ' open' : ''}`} aria-label="Main">
           <div
             className={`nav-drop${dropOpen ? ' open' : ''}`}
             ref={dropRef}

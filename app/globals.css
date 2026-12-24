@@ -426,6 +426,11 @@ section{padding:72px 0}
   display:flex;align-items:center;justify-content:center;
 }
 .ad-slot-box>*{max-width:100%}
+/* Banner creative scaled to the slot width (AdBanner.tsx measures
+   and sets the wrapper to the scaled size; the frame inside keeps
+   its true pixel size and is transform-scaled, never clipped). */
+.ad-banner-scale{position:relative;flex:none;overflow:hidden}
+.ad-banner-scale>iframe{position:absolute;left:0;top:0}
 /* Native ads must look like ads, not main content: the widget's
    cards are laid out in a capped grid (4 across desktop, 2 across
    tablet/mobile) with capped image height, whatever markup the
@@ -433,27 +438,55 @@ section{padding:72px 0}
 .ad-native{max-height:340px;font-size:14px;line-height:1.4}
 .ad-native .ad-slot-box>[id^="container-"]{
   display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;
-  width:100%;max-width:980px;margin:0 auto;max-height:340px;overflow:hidden;
+  position:relative!important;left:auto!important;right:auto!important;
+  float:none!important;transform:none!important;
+  width:100%!important;max-width:980px;margin:0 auto!important;
+  max-height:340px!important;overflow:hidden!important;
+}
+/* Real Adsterra markup (owner screenshot 2026-12-25) breaks the
+   gentle version: cards arrive absolutely positioned / inline-sized
+   and stack huge at the right with giant empty space. Hard-cap
+   every descendant: nothing may position itself, float, or exceed
+   the container width, whatever inline styles the network writes. */
+.ad-native .ad-slot-box>[id^="container-"] *{
+  box-sizing:border-box!important;max-width:100%!important;
+  float:none!important;transform:none!important;
+}
+.ad-native .ad-slot-box>[id^="container-"] div,
+.ad-native .ad-slot-box>[id^="container-"] a,
+.ad-native .ad-slot-box>[id^="container-"] span{
+  position:static!important;left:auto!important;right:auto!important;
+  top:auto!important;bottom:auto!important;margin-left:0!important;margin-right:0!important;
 }
 .ad-native .ad-slot-box>[id^="container-"]>*{
-  position:relative!important;min-width:0;max-height:340px;overflow:hidden;
+  position:relative!important;min-width:0;width:auto!important;
+  max-height:340px!important;overflow:hidden!important;
 }
+/* If the network wraps all cards in one div, that wrapper becomes
+   the grid itself, spanning the full container width. */
+.ad-native .ad-slot-box>[id^="container-"]>*:only-child{
+  display:grid!important;grid-template-columns:inherit;gap:inherit;
+  grid-column:1/-1;width:100%!important;max-height:340px!important;
+}
+.ad-native .ad-slot-box>[id^="container-"] a{display:block!important;width:100%!important}
 .ad-native img{
-  width:100%!important;height:auto!important;max-height:150px;
-  aspect-ratio:16/10;object-fit:cover;display:block;
+  width:100%!important;height:auto!important;max-height:150px!important;
+  aspect-ratio:16/10;object-fit:cover!important;display:block!important;
 }
 @media(max-width:1020px){
   .ad-native .ad-slot-box>[id^="container-"]{grid-template-columns:repeat(2,minmax(0,1fr));max-width:640px}
-  .ad-native img{max-height:130px}
+  .ad-native img{max-height:130px!important}
 }
-@media(max-width:600px){
+@media(max-width:767px){
   .ad-native{max-height:320px}
-  .ad-native .ad-slot-box>[id^="container-"]{gap:8px;max-height:320px}
-  .ad-native img{max-height:84px}
+  .ad-native .ad-slot-box>[id^="container-"]{
+    grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;max-height:320px!important;
+  }
+  .ad-native .ad-slot-box>[id^="container-"]>*{max-height:320px!important}
+  .ad-native img{max-height:84px!important;height:84px!important}
 }
 section:has(> .wrap > .ad-slot:not(.ad-filled):not(.ad-loading):only-child){padding-top:0!important;padding-bottom:0!important}
 div:has(> .ad-slot:not(.ad-filled):not(.ad-loading)){margin-top:0!important;margin-bottom:0!important}
-@media(max-width:759px){.ad-leaderboard{display:none}}
 /* Desktop side rails: only where the side margins truly fit a 160px
    rail beside the 1200px container (>=1550px viewport: rail inner
    edge 4px clear of the container, outer edge still on-screen even
@@ -1221,6 +1254,14 @@ html[data-theme="dark"] .profile-saved-point-icon{color:var(--mint)}
   .profile-saved-grid{grid-template-columns:1fr;gap:18px}
   .profile-card-saved{padding:24px 20px}
   .profile-grid .profile-card{padding:26px 24px}
+}
+/* Mobile only: the saved count stack (number, label, button) is
+   centered. Tablet/desktop keep the left-aligned panel. */
+@media(max-width:767px){
+  .profile-saved-count{align-items:center;text-align:center}
+  .profile-saved-count-label{text-align:center}
+  .profile-saved-status{justify-content:center;text-align:center}
+  .profile-saved-btn{align-self:center;width:min(100%,320px)}
 }
 .profile-count{
   font-family:var(--display);font-size:2.6rem;font-weight:700;line-height:1;
