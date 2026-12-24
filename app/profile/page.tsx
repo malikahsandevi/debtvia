@@ -1,4 +1,4 @@
-import AdBanner from '@/components/AdBanner';
+import AdBanner, { AdSlot } from '@/components/AdBanner';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { BRAND } from '@/lib/site';
@@ -31,6 +31,9 @@ export default function ProfilePage() {
       </div>
       <section style={{ paddingTop: 44 }}>
         <div className="wrap">
+          <div style={{ marginBottom: 28 }}>
+            <AdSlot kind="leaderboard" />
+          </div>
           <ProfileClient />
           <div style={{ marginTop: 28 }}>
             <AdBanner />

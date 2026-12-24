@@ -46,12 +46,6 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section style={{ paddingTop: 0, paddingBottom: 56 }}>
-        <div className="wrap">
-          <AdSlot kind="box" />
-        </div>
-      </section>
-
       <section style={{ paddingTop: 0 }}>
         <div className="wrap">
           <div className="trust-band">
@@ -89,6 +83,12 @@ export default function HomePage() {
               </div>
             </div>
           </div>
+        </div>
+      </section>
+
+      <section style={{ paddingTop: 0, paddingBottom: 56 }}>
+        <div className="wrap">
+          <AdSlot kind="box" />
         </div>
       </section>
 

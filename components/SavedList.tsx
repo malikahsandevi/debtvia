@@ -1,12 +1,13 @@
 'use client';
 
-import { useCallback, useEffect, useState } from 'react';
+import { Fragment, useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import type { QueryDocumentSnapshot } from 'firebase/firestore';
 import { useAuth } from './AuthProvider';
 import { useI18n } from '@/lib/i18n';
-import { Bookmark, FolderOpen, LoaderCircle, Pencil, Trash2, TriangleAlert } from 'lucide-react';
+import { Bookmark, FolderOpen, LayoutGrid, List, LoaderCircle, Pencil, Trash2, TriangleAlert } from 'lucide-react';
 import { ConfirmModal, TextPromptModal } from './AppModal';
+import { AdSlot } from './AdBanner';
 
 interface SavedCalc {
   calculatorSlug: string;
@@ -26,6 +27,18 @@ export default function SavedList() {
   const [failed, setFailed] = useState(false);
   const [renaming, setRenaming] = useState<QueryDocumentSnapshot | null>(null);
   const [deleting, setDeleting] = useState<QueryDocumentSnapshot | null>(null);
+  const [view, setView] = useState<'list' | 'grid'>('list');
+
+  useEffect(() => {
+    try {
+      if (localStorage.getItem('debtvia-saved-view') === 'grid') setView('grid');
+    } catch { /* storage unavailable */ }
+  }, []);
+
+  const changeView = (next: 'list' | 'grid') => {
+    setView(next);
+    try { localStorage.setItem('debtvia-saved-view', next); } catch { /* storage unavailable */ }
+  };
 
   const load = useCallback(async () => {
     if (!configured || !user) return;
@@ -117,13 +130,42 @@ export default function SavedList() {
 
   return (
     <>
-      {docs.map((docSnap) => {
+      <div className="saved-toolbar">
+        <div className="saved-toolbar-text">
+          <h2>Saved calculations</h2>
+          <p>
+            {docs.length} {docs.length === 1 ? 'scenario' : 'scenarios'} saved to your account —
+            reopen any of them to pick up exactly where you left off.
+          </p>
+        </div>
+        <div className="saved-view-toggle" role="group" aria-label="Saved calculations view">
+          <button
+            type="button"
+            className={view === 'list' ? 'active' : ''}
+            aria-pressed={view === 'list'}
+            onClick={() => changeView('list')}
+          >
+            <List size={16} strokeWidth={2} aria-hidden="true" /> List
+          </button>
+          <button
+            type="button"
+            className={view === 'grid' ? 'active' : ''}
+            aria-pressed={view === 'grid'}
+            onClick={() => changeView('grid')}
+          >
+            <LayoutGrid size={16} strokeWidth={2} aria-hidden="true" /> Grid
+          </button>
+        </div>
+      </div>
+      <div className={view === 'grid' ? 'saved-grid' : 'saved-list'}>
+      {docs.map((docSnap, index) => {
         const d = docSnap.data() as SavedCalc;
         const when = d.createdAt?.toDate
           ? d.createdAt.toDate().toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' })
           : '';
         return (
-          <div className="saved-card" key={docSnap.id}>
+          <Fragment key={docSnap.id}>
+          <div className="saved-card">
             <div className="saved-main">
               <span className="tag">{d.calculatorName || 'Calculator'}</span>
               <h3>{d.name}</h3>
@@ -159,8 +201,15 @@ export default function SavedList() {
               </button>
             </div>
           </div>
+          {(index + 1) % 6 === 0 && index + 1 < docs.length && (
+            <div className="saved-feed-ad">
+              <AdSlot kind="box" />
+            </div>
+          )}
+          </Fragment>
         );
       })}
+      </div>
       {renaming && (
         <TextPromptModal
           title="Rename calculation"

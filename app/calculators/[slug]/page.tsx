@@ -93,10 +93,6 @@ export default async function CalculatorPage({
       <div className="wrap calc-shell">
         <Calculator calc={calc} defaultDebts={calc.debts ? DEFAULT_DEBTS : undefined} />
 
-        <div style={{ marginTop: 28 }}>
-          <AdBanner />
-        </div>
-
         <section style={{ padding: '52px 0 0' }}>
           <div className="content">
             <h2>How this calculator works</h2>
@@ -138,6 +134,10 @@ export default async function CalculatorPage({
             </p>
           </div>
         </section>
+
+        <div style={{ marginTop: 28 }}>
+          <AdBanner />
+        </div>
 
         <section style={{ padding: '44px 0 0' }}>
           <div className="section-head"><span className="kicker">Keep going</span><h2>Related calculators</h2></div>
