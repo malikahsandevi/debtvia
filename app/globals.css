@@ -435,9 +435,21 @@ section{padding:72px 0}
    cards are laid out in a capped grid (4 across desktop, 2 across
    tablet/mobile) with capped image height, whatever markup the
    network injects into its container. */
-.ad-native{font-size:15px;line-height:1.4}
+/* Native host must NEVER shrink-wrap (owner screenshots 2026-12-25:
+   desktop cards squeezed into a ~270px cluster). The slot, its box
+   and the network container are plain full-width blocks — the old
+   flex-centered .ad-slot-box let the container shrink to the
+   network's own measured width, and Adsterra then fixed its cards
+   at that narrow size. Block + width:100% + align-self:stretch at
+   every level, so the container's final width is the full content
+   width before the script is even injected (AdBanner.tsx also
+   waits for that width before injecting). */
+.ad-native{display:block;width:100%;align-self:stretch;font-size:15px;line-height:1.4}
+.ad-native .ad-slot-box{display:block;width:100%;align-self:stretch}
+div:has(>.ad-native){width:100%}
 .ad-native .ad-slot-box>[id^="container-"]{
   display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;
+  flex:1 1 100%;align-self:stretch;min-width:0;
   position:relative!important;left:auto!important;right:auto!important;
   float:none!important;transform:none!important;
   width:100%!important;max-width:none!important;margin:0!important;padding:0!important;

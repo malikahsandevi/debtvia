@@ -130,6 +130,28 @@ function setImp(el: HTMLElement, prop: string, value: string) {
  * click tracking and branding stay exactly as served.
  */
 function normalizeNative(container: HTMLElement) {
+  // Pin the whole host chain full width first, whatever the network
+  // wrote on it: container, slot box and the aside itself. A
+  // shrink-wrapped host is what squeezed the desktop cards into a
+  // ~270px cluster (owner, 2026-12-25) — the network measures the
+  // container at injection and fixes its card sizes to that width,
+  // so the host must be full width before AND after injection.
+  for (let el: HTMLElement | null = container, i = 0; el && i < 3;
+    el = el.parentElement, i++) {
+    // Container display is left to the grid/ancestor logic below —
+    // setting it here too would fight that logic on every
+    // MutationObserver pass and loop forever.
+    if (el !== container) setImp(el, 'display', 'block');
+    setImp(el, 'width', '100%');
+    setImp(el, 'max-width', 'none');
+    setImp(el, 'min-width', '0');
+    setImp(el, 'align-self', 'stretch');
+    setImp(el, 'flex', '1 1 100%');
+    setImp(el, 'margin-left', '0');
+    setImp(el, 'margin-right', '0');
+    setImp(el, 'float', 'none');
+    setImp(el, 'transform', 'none');
+  }
   let parent: HTMLElement = container;
   let items: HTMLElement[] = [];
   for (let depth = 0; depth < 6; depth++) {
@@ -138,6 +160,15 @@ function normalizeNative(container: HTMLElement) {
         && !['SCRIPT', 'STYLE', 'LINK'].includes(c.tagName),
     );
     if (children.length >= 2) {
+      // A wrapper holding all the cards beside a branding/script
+      // sibling is NOT the card list itself: descend into it, or it
+      // lands in one grid column and every card stacks squeezed
+      // inside it (the live desktop failure, owner 2026-12-25).
+      const wrapper = children.find(
+        (c) => c.tagName !== 'A'
+          && c.querySelectorAll('a[href]').length >= 2,
+      );
+      if (wrapper) { parent = wrapper; continue; }
       const cards = children.filter(
         (c) => c.tagName === 'A' || c.querySelector('img, a[href]'),
       );
@@ -281,26 +312,86 @@ function NativeSlot() {
   const [phase, setPhase] = useState<SlotPhase>('idle');
   const [filledHeight, setFilledHeight] = useState(0);
   const filledRef = useRef(false);
-  useLazyLoad(boxRef, () => {
+  // The container exists in the DOM at full width from mount, long
+  // before the script is injected: Adsterra measures the container
+  // at injection and fixes its card sizes to that width, so it must
+  // already be the final full content width (the ~270px desktop
+  // squeeze, owner 2026-12-25, was the network measuring a
+  // shrink-wrapped host).
+  useEffect(() => {
+    setContainerId(`container-${currentSet().native.key}`);
+  }, []);
+  // Inject ONLY when the slot nears the viewport AND its width is
+  // final: full width, stable across two frames, and wide enough to
+  // be the real layout (>300px on desktop; a narrower reading means
+  // layout has not settled or the host is shrink-wrapped, and
+  // injecting then would bake that width into the cards).
+  useEffect(() => {
+    if (!containerId) return;
     const box = boxRef.current;
-    if (!box) return;
-    const { key } = currentSet().native;
-    // Expand BEFORE the script runs: the network visibility-gates its
-    // fill, so the container must already be a real, visible size.
-    setPhase('loading');
-    setContainerId(`container-${key}`);
-    const script = document.createElement('script');
-    script.async = true;
-    script.setAttribute('fetchpriority', 'high');
-    script.setAttribute('data-cfasync', 'false');
-    script.src = `https://bauval.org/21/${key}`;
-    // Keep Adsterra's issued order: script immediately before its container.
-    requestAnimationFrame(() => box.insertBefore(script, box.firstChild));
-  });
+    const container = document.getElementById(containerId);
+    if (!box || !container) return;
+    let done = false;
+    let near = !('IntersectionObserver' in window);
+    let io: IntersectionObserver | null = null;
+    let ro: ResizeObserver | null = null;
+    const inject = () => {
+      if (done) return;
+      done = true;
+      io?.disconnect();
+      ro?.disconnect();
+      const { key } = currentSet().native;
+      // Expand BEFORE the script runs: the network visibility-gates
+      // its fill, so the container must already be a real, visible
+      // size. Two frames let the expanded layout commit, then the
+      // width is re-checked one last time before injection.
+      setPhase('loading');
+      requestAnimationFrame(() => requestAnimationFrame(() => {
+        const script = document.createElement('script');
+        script.async = true;
+        script.setAttribute('fetchpriority', 'high');
+        script.setAttribute('data-cfasync', 'false');
+        script.src = `https://bauval.org/21/${key}`;
+        // Keep Adsterra's issued order: script before its container.
+        box.insertBefore(script, container);
+      }));
+    };
+    const tryInject = () => {
+      if (done || !near) return;
+      const minWidth = window.innerWidth > 1020 ? 300 : 200;
+      const w1 = container.getBoundingClientRect().width;
+      if (w1 <= minWidth) return;
+      // Width must be stable across a frame — still growing means
+      // layout (fonts, grid, sidebar) has not reached final width.
+      requestAnimationFrame(() => {
+        if (done || !near) return;
+        const w2 = container.getBoundingClientRect().width;
+        if (w2 > minWidth && Math.abs(w2 - w1) < 1) inject();
+      });
+    };
+    if ('IntersectionObserver' in window) {
+      io = new IntersectionObserver(
+        (entries) => {
+          if (entries.some((e) => e.isIntersecting)) { near = true; tryInject(); }
+        },
+        { rootMargin: '400px 0px' },
+      );
+      io.observe(box);
+    }
+    if ('ResizeObserver' in window) {
+      ro = new ResizeObserver(tryInject);
+      ro.observe(box);
+    }
+    tryInject();
+    return () => { io?.disconnect(); ro?.disconnect(); };
+  }, [containerId]);
   // Watch the container: fill -> grow to its real height (capped),
   // never shrink. No fill -> the fixed min-height simply stays.
   useEffect(() => {
-    if (!containerId) return;
+    // Watch from injection (loading), not from mount: the container
+    // now exists from mount, and the watch window must cover the
+    // fill whenever the slot is actually reached.
+    if (!containerId || phase === 'idle') return;
     const container = document.getElementById(containerId);
     if (!container) return;
     const check = () => {
@@ -351,7 +442,8 @@ function NativeSlot() {
       window.clearInterval(poll);
       window.clearTimeout(stop);
     };
-  }, [containerId]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [containerId, phase === 'idle']);
   return (
     <aside
       className={`ad-slot ad-native${phase === 'filled' ? ' ad-filled' : ''}${phase === 'loading' ? ' ad-loading' : ''}`}
@@ -365,7 +457,12 @@ function NativeSlot() {
       }
     >
       <div className="ad-slot-box" ref={boxRef}>
-        {containerId && <div id={containerId} style={{ width: '100%' }} />}
+        {containerId && (
+          <div
+            id={containerId}
+            style={{ width: '100%', minWidth: 0, alignSelf: 'stretch', flex: '1 1 100%' }}
+          />
+        )}
       </div>
     </aside>
   );
