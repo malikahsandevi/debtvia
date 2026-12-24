@@ -1,9 +1,13 @@
+'use client';
+
 import Link from 'next/link';
+import { useI18n } from '@/lib/i18n';
 import { CALCULATORS } from '@/lib/content';
 import { BRAND, UPDATED } from '@/lib/site';
 import { LogoMark } from './icons';
 
 export default function Footer() {
+  const { t, calcName } = useI18n();
   const popular = CALCULATORS.filter((c) => c.popular).slice(0, 5);
   const more = CALCULATORS.filter((c) => !popular.includes(c));
   return (
@@ -16,33 +20,32 @@ export default function Footer() {
               <span>{BRAND}</span>
             </Link>
             <p>
-              Free, accurate loan and debt payoff calculators. No sign-up, no sales pitch —
-              just the math, shown openly.
+              {t('heroLead')}
             </p>
-            <span className="footer-note">Runs in your browser — nothing is uploaded</span>
+            <span className="footer-note">{t('freeInstant')}</span>
           </div>
           <div>
-            <h3>Popular</h3>
+            <h3>{t('popular')}</h3>
             {popular.map((c) => (
-              <Link key={c.slug} href={`/calculators/${c.slug}/`}>{c.name}</Link>
+              <Link key={c.slug} href={`/calculators/${c.slug}/`}>{calcName(c.slug, c.name)}</Link>
             ))}
           </div>
           <div>
-            <h3>More calculators</h3>
+            <h3>{t('moreCalculators')}</h3>
             {more.map((c) => (
-              <Link key={c.slug} href={`/calculators/${c.slug}/`}>{c.name}</Link>
+              <Link key={c.slug} href={`/calculators/${c.slug}/`}>{calcName(c.slug, c.name)}</Link>
             ))}
           </div>
           <div>
-            <h3>Company</h3>
-            <Link href="/about/">About</Link>
-            <Link href="/profile/">Profile</Link>
-            <Link href="/saved/">Saved calculations</Link>
-            <Link href="/contact/">Contact</Link>
-            <Link href="/methodology/">Methodology</Link>
-            <Link href="/privacy-policy/">Privacy Policy</Link>
-            <Link href="/terms/">Terms of Use</Link>
-            <Link href="/disclaimer/">Disclaimer</Link>
+            <h3>{t('company')}</h3>
+            <Link href="/about/">{t('about')}</Link>
+            <Link href="/profile/">{t('profile')}</Link>
+            <Link href="/saved/">{t('saved')}</Link>
+            <Link href="/contact/">{t('contact')}</Link>
+            <Link href="/methodology/">{t('methodology')}</Link>
+            <Link href="/privacy-policy/">{t('privacy')}</Link>
+            <Link href="/terms/">{t('terms')}</Link>
+            <Link href="/disclaimer/">{t('disclaimer')}</Link>
           </div>
         </div>
         <div className="footer-bottom">

@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import type { QueryDocumentSnapshot } from 'firebase/firestore';
 import { useAuth } from './AuthProvider';
+import { useI18n } from '@/lib/i18n';
 import { Bookmark, FolderOpen, LoaderCircle, Pencil, Trash2, TriangleAlert } from 'lucide-react';
 import { ConfirmModal, TextPromptModal } from './AppModal';
 
@@ -20,6 +21,7 @@ interface SavedCalc {
 
 export default function SavedList() {
   const { user, authReady, configured, openAuth, toast, getFirebase } = useAuth();
+  const { t } = useI18n();
   const [docs, setDocs] = useState<QueryDocumentSnapshot[] | null>(null);
   const [failed, setFailed] = useState(false);
   const [renaming, setRenaming] = useState<QueryDocumentSnapshot | null>(null);
@@ -74,7 +76,7 @@ export default function SavedList() {
         <h3>Log in to see your saved calculations</h3>
         <p>Your saved scenarios live in your account and are only visible to you.</p>
         <p style={{ marginTop: 14 }}>
-          <button type="button" className="btn" onClick={openAuth}>Log in</button>
+          <button type="button" className="btn" onClick={openAuth}>{t('login')}</button>
         </p>
       </div>
     );

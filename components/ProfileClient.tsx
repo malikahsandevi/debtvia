@@ -7,6 +7,7 @@ import {
   LogOut, Mail, Pencil, ShieldCheck, Trash2, TriangleAlert, UserRound, X,
 } from 'lucide-react';
 import { humanError, useAuth } from './AuthProvider';
+import { useI18n } from '@/lib/i18n';
 
 function initialsOf(name: string): string {
   return name.split(/[\s@.]+/).filter(Boolean).slice(0, 2)
@@ -15,6 +16,7 @@ function initialsOf(name: string): string {
 
 export default function ProfileClient() {
   const { user, authReady, configured, openAuth, toast, getFirebase, signOutUser, refreshAuthUser } = useAuth();
+  const { t } = useI18n();
   const [savedCount, setSavedCount] = useState<number | null>(null);
   const [countFailed, setCountFailed] = useState(false);
 
@@ -86,7 +88,7 @@ export default function ProfileClient() {
         </p>
         <p style={{ marginTop: 14 }}>
           {configured ? (
-            <button type="button" className="btn" onClick={openAuth}>Log in</button>
+            <button type="button" className="btn" onClick={openAuth}>{t('login')}</button>
           ) : (
             <Link className="btn" href="/#calculators">Browse calculators</Link>
           )}
@@ -278,7 +280,7 @@ export default function ProfileClient() {
         <div className="profile-col">
           {/* Password */}
           <div className="profile-card profile-card-password">
-            <h3><KeyRound size={18} strokeWidth={2} aria-hidden="true" /> Password</h3>
+            <h3><KeyRound size={18} strokeWidth={2} aria-hidden="true" /> {t('password')}</h3>
             {isPassword ? (
               <form onSubmit={changePassword} noValidate>
                 {pwField('Current password', currentPw, setCurrentPw, 'current-password')}
@@ -288,7 +290,7 @@ export default function ProfileClient() {
                   <p className={pwMsg.ok ? 'form-ok' : 'auth-error'} role="alert">{pwMsg.text}</p>
                 )}
                 <button type="submit" className="btn btn-sm" disabled={pwBusy}>
-                  {pwBusy ? 'Changing…' : 'Change password'}
+                  {pwBusy ? '…' : t('changePassword')}
                 </button>
               </form>
             ) : (
@@ -302,7 +304,7 @@ export default function ProfileClient() {
         <div className="profile-col">
           {/* Display name */}
           <div className="profile-card profile-card-display">
-            <h3><UserRound size={18} strokeWidth={2} aria-hidden="true" /> Display name</h3>
+            <h3><UserRound size={18} strokeWidth={2} aria-hidden="true" /> {t('displayName')}</h3>
             {editingName ? (
               <form onSubmit={saveName} noValidate>
                 <label className="auth-label">
@@ -364,7 +366,7 @@ export default function ProfileClient() {
               className="btn btn-sm btn-danger"
               onClick={() => { setDeleteError(''); setDeletePw(''); setDeleteOpen(true); }}
             >
-              <Trash2 size={15} strokeWidth={2} aria-hidden="true" /> Delete account
+              <Trash2 size={15} strokeWidth={2} aria-hidden="true" /> {t('deleteAccount')}
             </button>
           </div>
         </div>
@@ -388,7 +390,7 @@ export default function ProfileClient() {
               <p className="profile-card-text">
                 {savedCount === 1 ? 'calculation saved to your account.' : 'calculations saved to your account.'}
               </p>
-              <Link className="btn btn-sm" href="/saved/">View saved calculations</Link>
+              <Link className="btn btn-sm" href="/saved/">{t('saved')}</Link>
             </>
           )}
         </div>

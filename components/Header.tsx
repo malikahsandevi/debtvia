@@ -8,6 +8,8 @@ import { CALCULATORS } from '@/lib/content';
 import { BRAND, TAGLINE } from '@/lib/site';
 import { CalcIcon, LogoMark } from './icons';
 import { useAuth } from './AuthProvider';
+import { useI18n } from '@/lib/i18n';
+import { LanguageSelector, ThemeSelector } from './ChromeControls';
 
 // All 12 calculators grouped by category for the nav mega-menu.
 const GROUPS = [...new Set(CALCULATORS.map((c) => c.category))].map((category) => ({
@@ -32,6 +34,7 @@ export default function Header() {
   const dropBtnRef = useRef<HTMLButtonElement>(null);
   const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const { user, openAuth, signOutUser, toast } = useAuth();
+  const { t, calcName } = useI18n();
   const [acctOpen, setAcctOpen] = useState(false);
   const acctRef = useRef<HTMLDivElement>(null);
   const pathname = usePathname() ?? '/';
@@ -39,7 +42,7 @@ export default function Header() {
   const calcActive = pathname.startsWith('/calculators');
   const label = user
     ? user.displayName?.split(' ')[0] || user.email?.split('@')[0] || 'Account'
-    : 'Log in';
+: t('login');
 
   const cancelClose = () => {
     if (closeTimer.current) {
@@ -156,7 +159,7 @@ export default function Header() {
                 setDropOpen((v) => !v);
               }}
             >
-              Calculators
+              {t('calculators')}
               <ChevronDown size={15} strokeWidth={2} aria-hidden="true" className="nav-drop-chev" />
             </button>
             <div className="nav-drop-panel" role="menu" aria-label="All calculators">
@@ -174,20 +177,22 @@ export default function Header() {
                       <span className="nav-drop-icon">
                         <CalcIcon name={c.icon} size={16} />
                       </span>
-                      {c.name.replace(/ Calculator$/, '')}
+                      {calcName(c.slug, c.name).replace(/ Calculator$/, '')}
                     </Link>
                   ))}
                 </div>
               ))}
             </div>
           </div>
-          <Link href="/methodology/" className={navClass('/methodology/')} aria-current={pathname === '/methodology/' ? 'page' : undefined} onClick={closeAll}>Methodology</Link>
-          <Link href="/about/" className={navClass('/about/')} aria-current={pathname === '/about/' ? 'page' : undefined} onClick={closeAll}>About</Link>
-          <Link href="/saved/" className={navClass('/saved/')} aria-current={pathname === '/saved/' ? 'page' : undefined} onClick={closeAll}>Saved</Link>
+          <Link href="/methodology/" className={navClass('/methodology/')} aria-current={pathname === '/methodology/' ? 'page' : undefined} onClick={closeAll}>{t('methodology')}</Link>
+          <Link href="/about/" className={navClass('/about/')} aria-current={pathname === '/about/' ? 'page' : undefined} onClick={closeAll}>{t('about')}</Link>
+          <Link href="/saved/" className={navClass('/saved/')} aria-current={pathname === '/saved/' ? 'page' : undefined} onClick={closeAll}>{t('saved')}</Link>
           {user && (
-            <Link href="/profile/" className={`nav-mobile-only${pathname === '/profile/' ? ' active' : ''}`} aria-current={pathname === '/profile/' ? 'page' : undefined} onClick={closeAll}>Profile</Link>
+            <Link href="/profile/" className={`nav-mobile-only${pathname === '/profile/' ? ' active' : ''}`} aria-current={pathname === '/profile/' ? 'page' : undefined} onClick={closeAll}>{t('profile')}</Link>
           )}
         </nav>
+        <LanguageSelector />
+        <ThemeSelector />
         {user ? (
           <div className={`acct-menu${acctOpen ? ' open' : ''}`} ref={acctRef}>
             <button
@@ -214,10 +219,10 @@ export default function Header() {
                 <small>{user.email || ''}</small>
               </span>
               <Link href="/profile/" role="menuitem" tabIndex={acctOpen ? 0 : -1} onClick={closeAll}>
-                <UserRound size={16} strokeWidth={2} aria-hidden="true" /> Profile
+                <UserRound size={16} strokeWidth={2} aria-hidden="true" /> {t('profile')}
               </Link>
               <Link href="/saved/" role="menuitem" tabIndex={acctOpen ? 0 : -1} onClick={closeAll}>
-                <Bookmark size={16} strokeWidth={2} aria-hidden="true" /> Saved calculations
+                <Bookmark size={16} strokeWidth={2} aria-hidden="true" /> {t('saved')}
               </Link>
               <button
                 type="button"
@@ -229,7 +234,7 @@ export default function Header() {
                   toast('Signed out.');
                 }}
               >
-                <LogOut size={16} strokeWidth={2} aria-hidden="true" /> Sign out
+                <LogOut size={16} strokeWidth={2} aria-hidden="true" /> {t('logout')}
               </button>
             </div>
           </div>

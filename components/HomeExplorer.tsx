@@ -6,8 +6,10 @@ import { ArrowRight, Check, Search, Zap } from 'lucide-react';
 import { CATEGORIES, type Calculator } from '@/lib/content';
 import CalcCard from './CalcCard';
 import { AdSlot } from './AdBanner';
+import { useI18n } from '@/lib/i18n';
 
 export default function HomeExplorer({ calculators }: { calculators: Calculator[] }) {
+  const { t } = useI18n();
   const [query, setQuery] = useState('');
   const [category, setCategory] = useState('All');
 
@@ -28,27 +30,21 @@ export default function HomeExplorer({ calculators }: { calculators: Calculator[
         <div className="wrap hero-grid">
           <div>
             <span className="eyebrow">
-              <Zap size={14} strokeWidth={2} aria-hidden="true" /> Free · No sign-up · Instant results
+              <Zap size={14} strokeWidth={2} aria-hidden="true" /> {t('freeInstant')}
             </span>
-            <h1>
-              Find your fastest <span className="hl">way out of debt</span>
-            </h1>
-            <p className="lead">
-              Twelve precise calculators for loans, credit cards, mortgages and refinancing.
-              See your debt-free date, the interest you will pay, and exactly how extra payments
-              change both.
-            </p>
+            <h1>{t('heroTitle')}</h1>
+            <p className="lead">{t('heroLead')}</p>
             <div className="search-box">
               <Search size={20} strokeWidth={2} aria-hidden="true" />
               <input
                 type="search"
                 maxLength={80}
-                placeholder="Search calculators — try “snowball” or “mortgage”"
+                placeholder={t('searchPh')}
                 aria-label="Search calculators"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
               />
-              <a className="btn btn-sm" href="#calculators">Browse</a>
+              <a className="btn btn-sm" href="#calculators">{t('browse')}</a>
             </div>
             <div className="hero-note">
               <span><Check size={15} strokeWidth={2} aria-hidden="true" /> Math shown openly</span>
@@ -111,7 +107,7 @@ export default function HomeExplorer({ calculators }: { calculators: Calculator[
         <div className="wrap">
           <div className="section-head">
             <span className="kicker">12 free tools</span>
-            <h2>All calculators</h2>
+            <h2>{t('allCalculators')}</h2>
             <p>
               Pick a tool, move the sliders, and watch the payoff date move. Every calculator
               explains its formula and shows a worked example.

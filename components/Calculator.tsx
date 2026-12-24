@@ -8,6 +8,7 @@ import { money, type Debt } from '@/lib/finance';
 import { useAuth } from './AuthProvider';
 import PrintReport from './PrintReport';
 import { AdSlot } from './AdBanner';
+import { useI18n } from '@/lib/i18n';
 
 export default function Calculator({
   calc,
@@ -17,13 +18,14 @@ export default function Calculator({
   defaultDebts?: Debt[];
 }) {
   const { registerCurrent, saveCurrent } = useAuth();
+  const { t, fieldLabel } = useI18n();
   const [values, setValues] = useState<Record<string, string>>(() =>
     Object.fromEntries(calc.fields.map((f) => [f.id, String(f.def)])),
   );
   const [debts, setDebts] = useState<Debt[] | null>(() =>
     defaultDebts ? structuredClone(defaultDebts) : null,
   );
-  const [copyLabel, setCopyLabel] = useState('Copy share link');
+  const [copyLabel, setCopyLabel] = useState<string | null>(null);
   const hydrated = useRef(false);
   const layoutRef = useRef<HTMLDivElement>(null);
 
@@ -119,14 +121,14 @@ export default function Calculator({
     } catch {
       setCopyLabel('Copy the URL from your browser');
     }
-    setTimeout(() => setCopyLabel('Copy share link'), 2200);
+    setTimeout(() => setCopyLabel(null), 2200);
   };
 
   return (
     <>
       <div className="calc-layout" ref={layoutRef}>
         <div className="panel inputs-panel">
-          <h2>Your numbers</h2>
+          <h2>{t('yourNumbers')}</h2>
           <p className="panel-sub">Results update instantly as you type or drag.</p>
           <div>
             {calc.fields.map((f) => {
@@ -138,7 +140,7 @@ export default function Calculator({
               return (
                 <div className="field" key={f.id}>
                   <div className="field-head">
-                    <label htmlFor={`in-${f.id}`}>{f.label}</label>
+                    <label htmlFor={`in-${f.id}`}>{fieldLabel(f.label)}</label>
                     <div className="input-wrap">
                       {prefix && <span className="prefix">{prefix}</span>}
                       <input
@@ -194,7 +196,7 @@ export default function Calculator({
                       </div>
                       <div className="debt-fields">
                         <div>
-                          <label>Balance</label>
+                          <label>{t('balance')}</label>
                           <div className="input-wrap">
                             <span className="prefix">$</span>
                             <input
@@ -262,7 +264,7 @@ export default function Calculator({
         </div>
 
         <div className="panel results-panel" aria-live="polite">
-          <h2>Your result</h2>
+          <h2>{t('yourResult')}</h2>
           <p className="panel-sub">Estimate based on your numbers.</p>
           <div className="headline-label">{result.ok ? result.headlineLabel : 'Result'}</div>
           <div className="headline-num">{result.ok ? result.headline : '—'}</div>
@@ -291,13 +293,13 @@ export default function Calculator({
           )}
           <div className="result-actions">
             <button type="button" className="btn btn-sm" onClick={saveCurrent}>
-              <Bookmark size={16} strokeWidth={2} aria-hidden="true" /> Save calculation
+              <Bookmark size={16} strokeWidth={2} aria-hidden="true" /> {t('saveCalc')}
             </button>
             <button type="button" className="btn btn-sm btn-dark" onClick={copyLink}>
-              <Link2 size={16} strokeWidth={2} aria-hidden="true" /> {copyLabel}
+              <Link2 size={16} strokeWidth={2} aria-hidden="true" /> {copyLabel || t('copyLink')}
             </button>
             <button type="button" className="btn btn-sm btn-dark" onClick={() => window.print()}>
-              <Printer size={16} strokeWidth={2} aria-hidden="true" /> Print report
+              <Printer size={16} strokeWidth={2} aria-hidden="true" /> {t('printReport')}
             </button>
           </div>
         </div>

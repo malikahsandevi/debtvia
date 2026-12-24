@@ -3,6 +3,7 @@ import { Inter, Space_Grotesk } from 'next/font/google';
 import type { ReactNode } from 'react';
 import { BRAND, SITE_URL, TAGLINE } from '@/lib/site';
 import AuthProvider from '@/components/AuthProvider';
+import { I18nProvider } from '@/lib/i18n';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import { AdRails } from '@/components/AdBanner';
@@ -43,8 +44,10 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en" className={`${inter.variable} ${display.variable}`}>
+    <html lang="en" suppressHydrationWarning className={`${inter.variable} ${display.variable}`}>
       <body>
+        <script dangerouslySetInnerHTML={{ __html: `(function(){try{var t=localStorage.getItem('debtvia-theme')||'system';var d=t==='dark'||(t==='system'&&matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.dataset.theme=d?'dark':'light';document.documentElement.dataset.accent=localStorage.getItem('debtvia-accent')||'debtvia';var l=localStorage.getItem('debtvia-lang');if(l){document.documentElement.lang=l;if(['ar','ur','fa','he'].includes(l))document.documentElement.dir='rtl';}}catch(e){}})();` }} />
+        <I18nProvider>
         <AuthProvider>
           <Header />
           {/* Rails live inside this content shell (between header and
@@ -55,6 +58,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
           </div>
           <Footer />
         </AuthProvider>
+        </I18nProvider>
       </body>
     </html>
   );
