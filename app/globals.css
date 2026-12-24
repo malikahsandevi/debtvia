@@ -40,6 +40,23 @@ body{
     var(--paper);
 }
 ::selection{background:rgba(0,196,124,.28)}
+/* ---------- Custom scrollbars everywhere ----------
+   Page, schedule table, language/calculator dropdowns, saved list,
+   modals and every other overflow area share one thin, theme-aware
+   scrollbar: accent-tinted thumb, transparent track, brighter on hover.
+   Accent themes retint it automatically via --brand; dark mode gets a
+   deeper track. scrollbar-gutter keeps layout from shifting. */
+:root{--scroll-thumb:color-mix(in srgb,var(--brand) 45%,transparent);--scroll-thumb-hover:var(--brand);--scroll-track:transparent}
+html[data-theme="dark"]{--scroll-thumb:color-mix(in srgb,var(--brand-bright) 55%,transparent);--scroll-thumb-hover:var(--brand-bright)}
+html{scrollbar-gutter:stable}
+*{scrollbar-width:thin;scrollbar-color:var(--scroll-thumb) var(--scroll-track)}
+*::-webkit-scrollbar{width:8px;height:8px}
+*::-webkit-scrollbar-track{background:var(--scroll-track)}
+*::-webkit-scrollbar-thumb{background:var(--scroll-thumb);border-radius:99px;border:2px solid transparent;background-clip:padding-box}
+*::-webkit-scrollbar-thumb:hover{background:var(--scroll-thumb-hover);background-clip:padding-box}
+*::-webkit-scrollbar-corner{background:transparent}
+html::-webkit-scrollbar{width:11px;height:11px}
+@media print{*::-webkit-scrollbar{display:none}*{scrollbar-width:none}}
 a{color:var(--brand-dark);text-decoration:none}
 a:hover{text-decoration:underline}
 img,svg{display:block}
@@ -544,12 +561,8 @@ input[type=range]::-moz-range-thumb{
 .schedule-scroll{
   --sched-row:45px;
   overflow:auto;max-height:calc(var(--sched-row)*8 + 2px);
-  scrollbar-width:thin;scrollbar-color:#9fd4ba transparent;
+  /* scrollbar styling comes from the global custom-scrollbar rules */
 }
-.schedule-scroll::-webkit-scrollbar{width:8px;height:8px}
-.schedule-scroll::-webkit-scrollbar-track{background:transparent}
-.schedule-scroll::-webkit-scrollbar-thumb{background:#9fd4ba;border-radius:99px}
-.schedule-scroll::-webkit-scrollbar-thumb:hover{background:var(--brand)}
 .schedule-scroll thead th{position:sticky;top:0;z-index:2}
 .schedule-scroll th,.schedule-scroll td{height:var(--sched-row)}
 table{width:100%;border-collapse:collapse;font-size:.93rem;min-width:520px}
