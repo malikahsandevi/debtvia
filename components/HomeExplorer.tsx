@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from 'react';
 import Link from 'next/link';
-import { ArrowRight, Check, Search, Zap } from 'lucide-react';
+import { ArrowRight, Check, Search, X, Zap } from 'lucide-react';
 import { CATEGORIES, type Calculator } from '@/lib/content';
 import CalcCard from './CalcCard';
 import { AdSlot } from './AdBanner';
@@ -44,6 +44,11 @@ export default function HomeExplorer({ calculators }: { calculators: Calculator[
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
               />
+              {query && (
+                <button type="button" className="search-clear" aria-label="Clear search" data-tooltip="Clear search" onClick={() => setQuery('')}>
+                  <X size={15} strokeWidth={2.4} aria-hidden="true" />
+                </button>
+              )}
               <a className="btn btn-sm" href="#calculators">{t('browse')}</a>
             </div>
             <div className="hero-note">

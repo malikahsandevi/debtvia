@@ -198,7 +198,7 @@ export default function Header() {
             <button
               type="button"
               className="auth-btn acct-btn"
-              title={user.email || ''}
+              data-tooltip={user.email || undefined}
               aria-haspopup="true"
               aria-expanded={acctOpen}
               aria-label={`Account menu for ${label}`}

@@ -121,7 +121,7 @@ export function ThemeSelector() {
           <div className="chrome-accents">
             {ACCENTS.map((a) => (
               <button key={a.id} type="button" className={`chrome-accent${accent === a.id ? ' active' : ''}`}
-                aria-label={a.name} title={a.name} onClick={() => applyAccent(a.id)}>
+                aria-label={a.name} data-tooltip={a.name} onClick={() => applyAccent(a.id)}>
                 <span style={{ background: a.color }} />
                 {a.name}
                 {accent === a.id && <Check size={14} strokeWidth={2.4} aria-hidden="true" />}

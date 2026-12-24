@@ -188,7 +188,7 @@ export default function Calculator({
                           type="button"
                           className="icon-btn"
                           aria-label={`Remove ${d.name}`}
-                          title="Remove debt"
+                          data-tooltip="Remove debt"
                           onClick={() => setDebts((prev) => prev!.filter((_, j) => j !== i))}
                         >
                           <Trash2 size={16} strokeWidth={2} aria-hidden="true" />
