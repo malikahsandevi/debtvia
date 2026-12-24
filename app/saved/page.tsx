@@ -26,9 +26,7 @@ export default function SavedPage() {
       </div>
       <section style={{ paddingTop: 44 }}>
         <div className="wrap">
-          <div style={{ maxWidth: 860 }}>
-            <SavedList />
-          </div>
+          <SavedList />
         </div>
       </section>
     </>

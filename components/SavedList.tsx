@@ -41,7 +41,7 @@ export default function SavedList() {
 
   if (!configured) {
     return (
-      <div className="no-results" style={{ display: 'block' }}>
+      <div className="no-results empty-state">
         <h3>Accounts coming soon</h3>
         <p>
           Saving calculations needs an account, and accounts are not switched on yet.
@@ -56,7 +56,7 @@ export default function SavedList() {
 
   if (!user) {
     return (
-      <div className="no-results" style={{ display: 'block' }}>
+      <div className="no-results empty-state">
         <h3>Log in to see your saved calculations</h3>
         <p>Your saved scenarios live in your account and are only visible to you.</p>
         <p style={{ marginTop: 14 }}>
@@ -74,7 +74,7 @@ export default function SavedList() {
   }
   if (docs.length === 0) {
     return (
-      <div className="no-results" style={{ display: 'block' }}>
+      <div className="no-results empty-state">
         <h3>Nothing saved yet</h3>
         <p>Open any calculator, set your numbers, and tap “Save calculation”.</p>
         <p style={{ marginTop: 14 }}>

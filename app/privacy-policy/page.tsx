@@ -37,10 +37,17 @@ export default function PrivacyPage() {
       </p>
       <h2>Cookies and advertising</h2>
       <p>
-        This site may display advertising served by third-party ad networks, including Google
-        AdSense. These networks may use cookies to serve ads based on your visits to this and
-        other websites. You can opt out of personalized advertising through Google Ads Settings,
-        and control cookies in your browser settings.
+        Debtvia is supported by advertising. We display ads served by the third-party ad
+        network <strong>Adsterra</strong>, whose script runs on our home and calculator pages.
+        Adsterra and its advertising partners may set cookies or similar identifiers, and
+        collect technical data such as your IP address, browser type and pages visited, to
+        serve and measure ads — including ads based on your visits to this and other websites.
+        We do not share the financial figures you enter into calculators with advertisers.
+      </p>
+      <p>
+        You can control or block cookies in your browser settings, and opt out of personalized
+        advertising through your browser or device ad settings. Blocking cookies does not
+        affect the calculators, which work fully without them.
       </p>
       <h2>What we do not do</h2>
       <ul>

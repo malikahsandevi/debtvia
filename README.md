@@ -188,3 +188,47 @@ snowball/avalanche, refinance break-even and similar specific tools.
 - Calculator results are never influenced by ads or affiliates.
 - User numbers stay in the browser unless the user logs in and
   explicitly saves a calculation.
+
+## Adsterra advertising (live since 2026-12-24)
+
+Everything needed to run/change/remove the ads is saved here — the
+Adsterra dashboard does not need to be opened for normal site work.
+
+- **Dashboard:** https://beta.publishers.adsterra.com/websites
+  (owner's account; site listed 2026-12-24, status Approved)
+- **Website:** debtvia.vercel.app — **Website ID 6310587**
+- **Ad unit:** `NativeBanner_1` — **Ad unit ID 33073077**, format
+  **Native Banner**, widget layout **4:1**, **adult ads OFF**, status Active.
+- **Exact ad code issued by Adsterra** (integrated byte-identical):
+
+  ```html
+  <script async fetchpriority="high" data-cfasync="false" src="https://bauval.org/21/0e5b645a5ca13339f0744afec7a76993"></script>
+  <div id="container-0e5b645a5ca13339f0744afec7a76993"></div>
+  ```
+
+- **Where it runs:** `components/AdBanner.tsx` (script lazy-loaded once
+  when the slot nears the viewport; "Advertisement" label; reserved
+  height; hidden in print, never in the print report). Placements:
+  home page between the calculator grid and the trust band
+  (`app/page.tsx`), and every calculator page below the
+  result/schedule, before "How this calculator works"
+  (`app/calculators/[slug]/page.tsx`). One placement per page.
+- **To change the ad unit:** replace `AD_SRC` and `CONTAINER_ID` in
+  `components/AdBanner.tsx` with the new unit's code, and update this
+  section. **To remove ads:** delete the two `<AdBanner />` placements
+  (and the component); also update the Privacy Policy advertising
+  section (`app/privacy-policy/page.tsx`), which currently discloses
+  Adsterra cookies/scripts.
+- **ads.txt:** Adsterra does not require an ads.txt file for this
+  Native Banner setup, and the issued code contains no seller/publisher
+  ID to publish in one. If Adsterra ever asks for ads.txt, the correct
+  seller ID is only visible inside the dashboard (account/settings) —
+  do not invent one; copy it from there into `public/ads.txt`.
+- **Consent:** no separate cookie-consent banner is installed; the
+  Privacy Policy discloses Adsterra cookies and tells users how to
+  block/opt out. If EEA/UK traffic becomes significant, add a consent
+  banner and update the policy to match.
+- **When the real domain goes live:** add the new domain as a website
+  in Adsterra (or update the existing one) and create a fresh ad unit
+  for it, then swap the code as above. Calculator results are never
+  influenced by ads.

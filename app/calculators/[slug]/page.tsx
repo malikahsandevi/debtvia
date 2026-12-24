@@ -5,6 +5,7 @@ import { CALCULATORS, DEFAULT_DEBTS } from '@/lib/content';
 import { BRAND, SITE_URL, UPDATED } from '@/lib/site';
 import { faqJsonLd, pageMetadata } from '@/lib/seo';
 import Calculator from '@/components/Calculator';
+import AdBanner from '@/components/AdBanner';
 import CalcCard from '@/components/CalcCard';
 import Faq from '@/components/Faq';
 
@@ -87,6 +88,10 @@ export default async function CalculatorPage({
 
       <div className="wrap calc-shell">
         <Calculator calc={calc} defaultDebts={calc.debts ? DEFAULT_DEBTS : undefined} />
+
+        <div style={{ marginTop: 28 }}>
+          <AdBanner />
+        </div>
 
         <section style={{ padding: '52px 0 0' }}>
           <div className="content">
