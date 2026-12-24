@@ -160,6 +160,29 @@ export function AdSlot({ kind }: { kind: AdKind }) {
  *  overlapped), confined to the content shell between header and
  *  footer. Below that width they render nothing and never load. */
 export function AdRails() {
+  // Near the footer the sticky rail would slide up beside/behind the
+  // header. Clip its top so the visible part always starts below the
+  // header (96px), exactly as it always ends above the footer.
+  useEffect(() => {
+    let raf = 0;
+    const update = () => {
+      raf = 0;
+      document.querySelectorAll<HTMLElement>('.ad-rail .ad-slot').forEach((slot) => {
+        const top = slot.getBoundingClientRect().top;
+        const clip = Math.max(0, 96 - top);
+        slot.style.clipPath = clip > 0 ? `inset(${clip}px 0 0 0)` : '';
+      });
+    };
+    const onScroll = () => { if (!raf) raf = requestAnimationFrame(update); };
+    update();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll);
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onScroll);
+      if (raf) cancelAnimationFrame(raf);
+    };
+  }, []);
   return (
     <>
       <div className="ad-rail ad-rail-left">
