@@ -44,7 +44,7 @@ export const CALCULATORS: Calculator[] = [
   tagline: 'See exactly when a loan ends and what it costs in interest.',
   title: 'Loan Payoff Calculator — When Will Your Loan Be Paid Off?',
   meta: 'Free loan payoff calculator. Enter your balance, APR and monthly payment to see your payoff date, total interest and a year-by-year payoff schedule.',
-  lead: 'Enter your current balance, interest rate and monthly payment. You will see the month your loan is gone, how much interest you will pay on the way, and a schedule you can download.',
+  lead: 'Enter your current balance, interest rate and monthly payment. You will see the month your loan is gone, how much interest you will pay on the way, and a schedule you can print as a report.',
   fields: [
     M('balance', 'Current loan balance', 25000, 100, 500000, 100),
     P('apr', 'Interest rate (APR)', 9.5, 0, 40, 0.1),
@@ -269,8 +269,8 @@ export const CALCULATORS: Calculator[] = [
   slug: 'amortization-calculator', name: 'Amortization Calculator', icon: 'table', category: 'Loans', popular: true,
   tagline: 'Full payment schedule: principal, interest and balance.',
   title: 'Amortization Calculator — Full Loan Payment Schedule',
-  meta: 'Free amortization calculator with a complete payment schedule. See monthly payment, total interest, and year-by-year principal, interest and balance. CSV download.',
-  lead: 'See exactly where every payment goes. Enter the loan amount, rate and term to get the monthly payment plus a complete amortization schedule you can download as CSV.',
+  meta: 'Free amortization calculator with a complete payment schedule. See monthly payment, total interest, and year-by-year principal, interest and balance.',
+  lead: 'See exactly where every payment goes. Enter the loan amount, rate and term to get the monthly payment plus a complete amortization schedule you can print as a report.',
   fields: [
     M('amount', 'Loan amount', 250000, 100, 2000000, 500),
     P('apr', 'Interest rate (APR)', 6.25, 0, 35, 0.05),
@@ -278,7 +278,7 @@ export const CALCULATORS: Calculator[] = [
     M('extra', 'Extra payment each month', 0, 0, 10000, 10, 'Optional — watch the schedule shorten.'),
   ],
   how: [
-    'Amortization spreads a loan into equal payments. Each payment first covers that month\u2019s interest on the remaining balance; the rest reduces principal. The table below rolls the monthly schedule into yearly rows, and the CSV contains every month.',
+    'Amortization spreads a loan into equal payments. Each payment first covers that month\u2019s interest on the remaining balance; the rest reduces principal. The schedule above rolls the monthly schedule into yearly rows — scroll it on screen, or print the report for the full schedule.',
     'The balance column is the amount you would still owe after that year\u2019s payments — useful for planning a sale, refinance or payoff.',
   ],
   formula: 'Payment = P × r ÷ (1 − (1 + r)^−n)\nP = loan amount, r = APR ÷ 1200, n = total months',
@@ -286,7 +286,7 @@ export const CALCULATORS: Calculator[] = [
   faqs: [
     ['What does amortization mean?', 'It is the process of paying a loan down through regular payments that cover interest first and principal second, until the balance reaches zero at the end of the term.'],
     ['Why does the balance fall so slowly at first?', 'Because interest is charged on the full balance. Early payments are mostly interest; principal reduction accelerates as the balance shrinks.'],
-    ['Can I download the full monthly schedule?', 'Yes — use the CSV button in the results. It contains every payment with its principal, interest and remaining balance.'],
+    ['Can I print the full schedule?', 'Yes — use the Print report button in the results. The report contains the complete year-by-year schedule with principal, interest and remaining balance for every year.'],
     ['Does this include taxes and insurance?', 'No. This is principal and interest only. Property tax, homeowners insurance and PMI would be added by your lender.'],
   ],
 },

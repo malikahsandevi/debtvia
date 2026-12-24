@@ -13,8 +13,6 @@ export interface ResultTable {
   sub?: string;
   head: string[];
   rows: string[][];
-  csv?: string;
-  csvName?: string;
 }
 export type CalcResult =
   | { ok: false; error: string }
@@ -39,17 +37,11 @@ const balanceSeries = (schedule: ScheduleRow[], principal: number) => [
 
 function scheduleTable(schedule: ScheduleRow[], title: string): ResultTable {
   const rows = yearlySummary(schedule);
-  const csvRows: (string | number)[][] = [
-    ['Payment', 'Date', 'Payment amount', 'Principal', 'Interest', 'Balance'],
-    ...schedule.map((r) => [r.n, fmtDate(r.date), r.payment.toFixed(2), r.principal.toFixed(2), r.interest.toFixed(2), r.balance.toFixed(2)]),
-  ];
   return {
     title,
-    sub: 'Yearly summary below. Download the CSV for every monthly payment.',
+    sub: 'Yearly summary below — scroll to see every year. Print the report for the full schedule.',
     head: ['Year', 'Paid', 'Principal', 'Interest', 'Balance left'],
     rows: rows.map((r) => [`Year ${r.year}`, money(r.paid), money(r.principal), money(r.interest), money(r.balance)]),
-    csv: csvRows.map((r) => r.join(',')).join('\n'),
-    csvName: 'debtvia-amortization-schedule.csv',
   };
 }
 
@@ -111,15 +103,11 @@ function debtPlan(s: State, debts: Debt[], strategy: 'snowball' | 'avalanche'): 
     },
     table: {
       title: 'Payoff order',
-      sub: 'The order debts are cleared and what each one costs in interest.',
+      sub: 'The order debts are cleared and what each one costs in interest. Print the report for the full list.',
       head: ['Order', 'Debt', 'Balance', 'APR', 'Interest paid', 'Gone by'],
       rows: sorted.map((d, i) => [
         `${i + 1}`, d.name, money(d.startBalance), `${d.apr}%`, money(d.interestPaid), fmtDate(d.paidOffDate),
       ]),
-      csv: [['Order', 'Debt', 'Balance', 'APR', 'Interest paid', 'Paid off'],
-        ...sorted.map((d, i) => [i + 1, d.name, d.startBalance, d.apr, d.interestPaid.toFixed(2), fmtDate(d.paidOffDate)])]
-        .map((row) => row.join(',')).join('\n'),
-      csvName: 'debtvia-payoff-plan.csv',
     },
   };
 }

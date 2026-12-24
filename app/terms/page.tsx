@@ -30,7 +30,7 @@ export default function TermsPage() {
       <h2>Acceptable use</h2>
       <p>
         You may use the calculators freely for personal and educational purposes, including
-        printing and downloading your schedules. You may not scrape the site at a volume that
+        printing your schedules. You may not scrape the site at a volume that
         degrades service, misrepresent results as lender quotes, or use the Debtvia name or logo
         to imply endorsement.
       </p>

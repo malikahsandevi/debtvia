@@ -51,7 +51,7 @@ export default function HomeExplorer({ calculators }: { calculators: Calculator[
             <div className="hero-note">
               <span><Check size={15} aria-hidden="true" /> Math shown openly</span>
               <span><Check size={15} aria-hidden="true" /> Runs in your browser</span>
-              <span><Check size={15} aria-hidden="true" /> Downloadable schedules</span>
+              <span><Check size={15} aria-hidden="true" /> Printable reports</span>
             </div>
           </div>
           <div className="hero-card">

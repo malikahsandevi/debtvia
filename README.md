@@ -16,7 +16,7 @@ buying a domain needs Ahsan's approval and payment):
 ## What's inside
 
 12 calculators, each its own SEO page with formula, worked example, FAQs,
-chart, schedule table, CSV download, print view and shareable URL:
+chart, scrollable schedule table, printable report and shareable URL:
 
 Loan Payoff · Extra Payment · Credit Card Payoff · Debt Snowball ·
 Debt Avalanche · Refinance Break-Even · Car Loan Refinance ·

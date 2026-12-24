@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
-import { Bookmark, Check, Download, Link2, Plus, Printer, Trash2, TriangleAlert } from 'lucide-react';
+import { Bookmark, Check, Link2, Plus, Printer, Trash2, TriangleAlert } from 'lucide-react';
 import type { Calculator as CalculatorDef } from '@/lib/content';
 import { COMPUTE, type ChartSeries } from '@/lib/compute';
 import { money, type Debt } from '@/lib/finance';
@@ -90,16 +90,6 @@ export default function Calculator({
       setCopyLabel('Copy the URL from your browser');
     }
     setTimeout(() => setCopyLabel('Copy share link'), 2200);
-  };
-
-  const downloadCsv = () => {
-    if (!result.ok || !result.table?.csv) return;
-    const blob = new Blob([result.table.csv], { type: 'text/csv' });
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(blob);
-    a.download = result.table.csvName || 'debtvia-schedule.csv';
-    a.click();
-    URL.revokeObjectURL(a.href);
   };
 
   return (
@@ -242,7 +232,7 @@ export default function Calculator({
 
         <div className="panel results-panel" aria-live="polite">
           <h2>Your result</h2>
-          <p className="panel-sub">Estimate based on the numbers on the left.</p>
+          <p className="panel-sub">Estimate based on your numbers.</p>
           <div className="headline-label">{result.ok ? result.headlineLabel : 'Result'}</div>
           <div className="headline-num">{result.ok ? result.headline : '—'}</div>
           <div className="headline-sub">{result.ok ? result.headlineSub : ''}</div>
@@ -275,9 +265,6 @@ export default function Calculator({
             <button type="button" className="btn btn-sm btn-dark" onClick={copyLink}>
               <Link2 size={16} aria-hidden="true" /> {copyLabel}
             </button>
-            <button type="button" className="btn btn-sm btn-dark" onClick={downloadCsv}>
-              <Download size={16} aria-hidden="true" /> Download CSV
-            </button>
             <button type="button" className="btn btn-sm btn-dark" onClick={() => window.print()}>
               <Printer size={16} aria-hidden="true" /> Print report
             </button>
@@ -289,7 +276,7 @@ export default function Calculator({
         <div className="panel" style={{ marginTop: 22 }}>
           <h2>{result.table.title}</h2>
           <p className="panel-sub">{result.table.sub || ''}</p>
-          <div className="table-wrap">
+          <div className="table-wrap schedule-scroll" tabIndex={0} aria-label={`${result.table.title} — scrollable table`}>
             <table>
               <thead>
                 <tr>{result.table.head.map((h) => <th key={h}>{h}</th>)}</tr>

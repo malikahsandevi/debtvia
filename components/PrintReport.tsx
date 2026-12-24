@@ -175,7 +175,7 @@ export default function PrintReport({
             <section className="pr-section">
               <h2>{result.table.title}</h2>
               {result.table.sub && (
-                <p className="pr-note">{result.table.sub.replace(/\s*Download.*$/, '')}</p>
+                <p className="pr-note">{result.table.sub.replace(/\s*— scroll.*$/, '.').replace(/\s*Print the report.*$/, '')}</p>
               )}
               <table className="pr-table">
                 <thead>

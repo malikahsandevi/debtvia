@@ -1,23 +1,58 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
-import { Menu } from 'lucide-react';
+import { ChevronDown, Menu, X } from 'lucide-react';
+import { CALCULATORS } from '@/lib/content';
 import { BRAND, TAGLINE } from '@/lib/site';
-import { LogoMark } from './icons';
+import { CalcIcon, LogoMark } from './icons';
 import { useAuth } from './AuthProvider';
+
+// All 12 calculators grouped by category for the nav mega-menu.
+const GROUPS = [...new Set(CALCULATORS.map((c) => c.category))].map((category) => ({
+  category,
+  items: CALCULATORS.filter((c) => c.category === category),
+}));
 
 export default function Header() {
   const [menuOpen, setMenuOpen] = useState(false);
+  const [dropOpen, setDropOpen] = useState(false);
+  const dropRef = useRef<HTMLDivElement>(null);
+  const dropBtnRef = useRef<HTMLButtonElement>(null);
   const { user, openAuth } = useAuth();
   const label = user
     ? user.displayName?.split(' ')[0] || user.email?.split('@')[0] || 'Account'
     : 'Log in';
 
+  // Close the dropdown on outside click or Escape (returning focus).
+  useEffect(() => {
+    if (!dropOpen) return;
+    const onPointer = (e: PointerEvent) => {
+      if (!dropRef.current?.contains(e.target as Node)) setDropOpen(false);
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setDropOpen(false);
+        dropBtnRef.current?.focus();
+      }
+    };
+    document.addEventListener('pointerdown', onPointer);
+    document.addEventListener('keydown', onKey);
+    return () => {
+      document.removeEventListener('pointerdown', onPointer);
+      document.removeEventListener('keydown', onKey);
+    };
+  }, [dropOpen]);
+
+  const closeAll = () => {
+    setDropOpen(false);
+    setMenuOpen(false);
+  };
+
   return (
     <header className="site-header">
       <div className="wrap header-in">
-        <Link className="logo" href="/">
+        <Link className="logo" href="/" onClick={closeAll}>
           <LogoMark />
           <span>
             {BRAND}
@@ -27,22 +62,59 @@ export default function Header() {
         <button
           type="button"
           className="menu-btn"
-          aria-label="Open menu"
+          aria-label={menuOpen ? 'Close menu' : 'Open menu'}
           aria-expanded={menuOpen}
           onClick={() => setMenuOpen((v) => !v)}
         >
-          <Menu size={20} aria-hidden="true" />
+          {menuOpen ? <X size={20} aria-hidden="true" /> : <Menu size={20} aria-hidden="true" />}
         </button>
         <nav className={`main-nav${menuOpen ? ' open' : ''}`} aria-label="Main">
-          <Link href="/#calculators" onClick={() => setMenuOpen(false)}>Calculators</Link>
-          <Link href="/calculators/debt-snowball-calculator/" onClick={() => setMenuOpen(false)}>Snowball</Link>
-          <Link href="/calculators/mortgage-extra-payment-calculator/" onClick={() => setMenuOpen(false)}>Mortgage</Link>
-          <Link href="/methodology/" onClick={() => setMenuOpen(false)}>Methodology</Link>
-          <Link href="/about/" onClick={() => setMenuOpen(false)}>About</Link>
-          <Link href="/saved/" onClick={() => setMenuOpen(false)}>Saved</Link>
-          <Link className="nav-cta" href="/#calculators" onClick={() => setMenuOpen(false)}>
-            Start calculating
-          </Link>
+          <div
+            className={`nav-drop${dropOpen ? ' open' : ''}`}
+            ref={dropRef}
+            onMouseEnter={() => {
+              if (window.matchMedia('(hover: hover) and (min-width: 861px)').matches) setDropOpen(true);
+            }}
+            onMouseLeave={() => {
+              if (window.matchMedia('(hover: hover) and (min-width: 861px)').matches) setDropOpen(false);
+            }}
+          >
+            <button
+              type="button"
+              ref={dropBtnRef}
+              className="nav-drop-btn"
+              aria-haspopup="true"
+              aria-expanded={dropOpen}
+              onClick={() => setDropOpen((v) => !v)}
+            >
+              Calculators
+              <ChevronDown size={15} aria-hidden="true" className="nav-drop-chev" />
+            </button>
+            <div className="nav-drop-panel" role="menu" aria-label="All calculators">
+              {GROUPS.map((g) => (
+                <div className="nav-drop-group" key={g.category}>
+                  <span className="nav-drop-cat">{g.category}</span>
+                  {g.items.map((c) => (
+                    <Link
+                      key={c.slug}
+                      href={`/calculators/${c.slug}/`}
+                      role="menuitem"
+                      tabIndex={dropOpen ? 0 : -1}
+                      onClick={closeAll}
+                    >
+                      <span className="nav-drop-icon">
+                        <CalcIcon name={c.icon} size={16} />
+                      </span>
+                      {c.name.replace(/ Calculator$/, '')}
+                    </Link>
+                  ))}
+                </div>
+              ))}
+            </div>
+          </div>
+          <Link href="/methodology/" onClick={closeAll}>Methodology</Link>
+          <Link href="/about/" onClick={closeAll}>About</Link>
+          <Link href="/saved/" onClick={closeAll}>Saved</Link>
         </nav>
         <button
           type="button"

@@ -4,6 +4,8 @@ import { BRAND, UPDATED } from '@/lib/site';
 import { LogoMark } from './icons';
 
 export default function Footer() {
+  const popular = CALCULATORS.filter((c) => c.popular).slice(0, 5);
+  const more = CALCULATORS.filter((c) => !popular.includes(c));
   return (
     <footer className="site-footer">
       <div className="wrap">
@@ -21,13 +23,13 @@ export default function Footer() {
           </div>
           <div>
             <h3>Popular</h3>
-            {CALCULATORS.filter((c) => c.popular).slice(0, 5).map((c) => (
+            {popular.map((c) => (
               <Link key={c.slug} href={`/calculators/${c.slug}/`}>{c.name}</Link>
             ))}
           </div>
           <div>
-            <h3>All calculators</h3>
-            {CALCULATORS.slice(5, 12).map((c) => (
+            <h3>More calculators</h3>
+            {more.map((c) => (
               <Link key={c.slug} href={`/calculators/${c.slug}/`}>{c.name}</Link>
             ))}
           </div>
