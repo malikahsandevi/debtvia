@@ -50,7 +50,8 @@ components/        Header, Footer, Calculator, HomeExplorer, AuthProvider,
 lib/content.ts     calculator catalogue: fields, copy, FAQs
 lib/finance.ts     math engine (pure, tested)
 lib/compute.ts     per-calculator result builders
-lib/firebase-config.ts  Firebase web config (paste real values here)
+lib/firebase-config.ts  Firebase web config (project debtvia, set 2026-12-24)
+.firebaserc         Firebase CLI default project (debtvia)
 lib/site.ts        SITE_URL + brand constants (change domain here)
 public/assets/     og.png, favicon.svg
 tests/             automated math tests (node --test)
@@ -80,57 +81,95 @@ Node 20+ recommended.
    `https://www.debtvia.com` is a placeholder.
 2. **Create the mailbox** `hello@<domain>` (or a forwarding alias) — the
    Contact and Privacy pages point to it.
-3. **Firebase setup** (below) if accounts should be live at launch.
-   Without it, the site still works; the Log in button shows
-   "Accounts coming soon".
+3. **Firebase console steps** (below) — the web config is already in
+   the code, so the login form is real; sign-in starts working once
+   the Authentication providers are enabled in the console.
 
-## Firebase setup (accounts + saved calculations)
+## Firebase setup (accounts + saved calculations + hosting)
 
-The code is already wired. Only console steps remain:
+The Firebase project **debtvia** was created by the owner on
+2026-12-24 and its web config is already integrated in
+`lib/firebase-config.ts` (projectId `debtvia`). The login form is
+therefore real, not "Accounts coming soon". Firebase **Analytics is
+intentionally not initialized** — there is no `getAnalytics` call
+anywhere; `measurementId` sits in the config object only, exactly as
+issued, so no extra tracking runs (the Privacy Policy says so).
+The Firebase web `apiKey` is a **public identifier, not a secret**;
+security comes from Firestore rules + authorized domains.
 
-1. Go to https://console.firebase.google.com → **Add project** → name it
-   `debtvia` (Analytics optional).
-2. In the project, click the **Web** icon (`</>`) → register app
-   `debtvia-web`. Copy the `firebaseConfig` object shown.
-3. Paste those values into `lib/firebase-config.ts`, replacing every
-   `YOUR_...` placeholder. Rebuild (`npm run build`) and redeploy.
-   - The Firebase web `apiKey` is a **public identifier, not a secret**.
-     Security comes from Firestore rules + authorized domains.
-4. **Authentication** → Get started → enable **Google** and
+Remaining console steps (owner, in this order):
+
+1. **Authentication** → Get started → enable **Google** and
    **Email/Password** providers.
-5. **Authentication → Settings → Authorized domains** → add your real
-   domain (and the `*.vercel.app` / `*.pages.dev` preview domain while
-   testing).
-6. **Firestore Database** → Create database → production mode →
+2. **Authentication → Settings → Authorized domains** → add
+   `debtvia.vercel.app` and `debtvia.web.app` (the `*.firebaseapp.com`
+   auth domain is added automatically), and later the real custom
+   domain when bought.
+3. **Firestore Database** → Create database → production mode →
    pick a US region (e.g. `nam5` / `us-central`).
-7. **Firestore → Rules** → paste the contents of `firestore.rules` →
-   Publish. This makes saved calculations readable/writable only by
-   their owner (`request.auth.uid == userId`).
-8. Test: open the site, Log in with Google, save a calculation, check it
-   appears under **Saved**, reopen and delete it.
+4. Deploy the owner-only security rules from this repo:
+   `firebase deploy --only firestore:rules`
+   (or paste `firestore.rules` into Firestore → Rules → Publish).
+   This makes saved calculations readable/writable only by their
+   owner (`request.auth.uid == userId`).
+5. Test: open the site, Log in with Google, save a calculation, check
+   it appears under **Saved**, reopen and delete it.
 
-Free tier (Spark plan) is enough for a long time: Auth is free, and
-Firestore's free quota covers far more saved calculations than a new site
-will see.
+Free tier (Spark plan, no card) is enough for a long time: Auth is
+free, and Firestore's free quota covers far more saved calculations
+than a new site will see. Hitting a limit stops the service — it
+never auto-charges.
 
-## Deploy (static hosting — pick one)
+## Deploy
 
-The deployable output is `out/` (Next.js static export). Build command
-everywhere: `npm run build` · Output directory: `out`.
+The deployable output is `out/` (Next.js static export, trailing-slash
+folder URLs). Build command everywhere: `npm run build` · Output
+directory: `out`.
 
-- **Vercel:** Add New Project → import the GitHub repo → framework preset
-  "Next.js" is detected automatically → add custom domain. (The static
-  export also works with preset "Other", output directory `out`.)
-- **Cloudflare Pages** (free, fast): Workers & Pages → Create → Pages →
-  Connect the GitHub repo → framework preset "Next.js (Static HTML
-  Export)" or build command `npm run build`, output `out` → add custom
-  domain.
-- **Firebase Hosting:** `npm i -g firebase-tools`, `firebase login`,
-  `firebase use <project-id>`, then `npm run build && firebase deploy`.
-  (`firebase.json` is already configured for `out/`.)
+### Firebase Hosting (owner's chosen host, set up 2026-12-24)
 
-After the domain is connected, force HTTPS and redirect the non-www /
-www variant to one canonical host.
+`firebase.json` is configured for this: public dir `out`,
+`trailingSlash: true` + `cleanUrls: false` to match the Next.js
+export, immutable caching for `/_next/static/**`, no-cache HTML,
+security headers (nosniff, referrer policy, SAMEORIGIN framing,
+camera/mic/geolocation off — none of these block the Adsterra native
+ads), and Firebase automatically serves `out/404.html` for unknown
+paths. `.firebaserc` pins the default project to `debtvia`.
+
+Exact owner deploy steps (run on a machine logged in as the owner):
+
+```bash
+npm install -g firebase-tools   # once
+firebase login                  # owner's Google account
+npm run build
+firebase deploy --only hosting
+```
+
+Expected live URLs after the first deploy:
+**https://debtvia.web.app** and https://debtvia.firebaseapp.com
+(the same site on both). A custom domain can be connected later in
+Firebase Console → Hosting → Add custom domain; then also update
+`SITE_URL` in `lib/site.ts`, the authorized domains (step 2 above),
+and Adsterra (below), and rebuild/redeploy.
+
+### Vercel (current live host — keeps working)
+
+The site is live at https://debtvia.vercel.app/ (Vercel project
+`debtvia`, auto-deploys on push to `main`). Moving to Firebase
+Hosting does not break it: both can serve the same `out/` build.
+Vercel stays live until the owner decides to switch the real domain /
+DNS over; only then retire one of them so search engines see a single
+canonical host.
+
+**Adsterra note:** the current Adsterra listing + ad unit are for
+`debtvia.vercel.app` (see "Adsterra advertising" below). The new
+`debtvia.web.app` address needs its **own Adsterra website listing
+and ad unit** before ads will fill there — add it in the dashboard
+the same way, then swap `AD_SRC`/`CONTAINER_ID` in
+`components/AdBanner.tsx` if the web.app address becomes primary.
+
+After the real domain is connected (either host), force HTTPS and
+redirect the non-www / www variant to one canonical host.
 
 ## Search Console + AdSense sequence
 

@@ -1,25 +1,25 @@
 // ============================================================
-// Debtvia Firebase configuration — PASTE YOUR REAL VALUES HERE
+// Debtvia Firebase configuration (project: debtvia)
 // ------------------------------------------------------------
-// 1. Go to https://console.firebase.google.com and create a project.
-// 2. Add a Web app (</> icon) and copy the firebaseConfig object.
-// 3. Replace every YOUR_... value below with the copied values.
-// Full step-by-step instructions are in README.md.
-//
-// Note: the Firebase web apiKey is a public identifier, not a secret.
+// Real web config pasted 2026-12-24 from the Firebase console.
+// The Firebase web apiKey is a public identifier, not a secret.
 // Real security comes from Firestore rules (firestore.rules) and the
 // authorized-domains list in the Firebase console.
-// Until real values are pasted, the site runs normally and the login
-// button shows a clean "accounts coming soon" message.
+//
+// Firebase Analytics is intentionally NOT initialized anywhere in
+// this site (no getAnalytics call) — measurementId is kept in the
+// config object only, exactly as issued by the console, so no extra
+// tracking runs. Auth + Firestore SDKs load lazily in the browser.
 // ============================================================
 
 export const FIREBASE_CONFIG = {
-  apiKey: 'YOUR_API_KEY',
-  authDomain: 'YOUR_PROJECT_ID.firebaseapp.com',
-  projectId: 'YOUR_PROJECT_ID',
-  storageBucket: 'YOUR_PROJECT_ID.appspot.com',
-  messagingSenderId: 'YOUR_SENDER_ID',
-  appId: 'YOUR_APP_ID',
+  apiKey: 'AIzaSyBI6LH3yO_9_DRg1N0GXJSZhy44bln-rVg',
+  authDomain: 'debtvia.firebaseapp.com',
+  projectId: 'debtvia',
+  storageBucket: 'debtvia.firebasestorage.app',
+  messagingSenderId: '319136515336',
+  appId: '1:319136515336:web:af8f232b96880ef88c58bd',
+  measurementId: 'G-MFDDEK2XTE',
 };
 
 export const isFirebaseConfigured = () =>

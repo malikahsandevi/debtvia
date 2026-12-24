@@ -60,6 +60,8 @@ const ERRORS: Record<string, string> = {
   'auth/popup-closed-by-user': 'The Google sign-in window was closed before finishing.',
   'auth/network-request-failed': 'Network problem. Check your connection and try again.',
   'auth/too-many-requests': 'Too many attempts. Wait a few minutes and try again.',
+  'auth/operation-not-allowed': 'This sign-in method is not enabled yet. Please try again later.',
+  'auth/unauthorized-domain': 'Sign-in is not enabled for this web address yet. Please try again later.',
 };
 const humanError = (e: unknown): string =>
   ERRORS[(e as { code?: string })?.code ?? ''] || 'Something went wrong. Please try again.';

@@ -21,9 +21,10 @@ export default function PrivacyPage() {
       </p>
       <h2>Information collected automatically</h2>
       <p>
-        Like most websites, our hosting and analytics providers may collect standard technical
+        Like most websites, our hosting provider may collect standard technical
         data such as IP address, browser type, pages visited and referring pages. This is used in
-        aggregate to understand traffic and keep the site working.
+        aggregate to understand traffic and keep the site working. We do not run Firebase
+        Analytics or any other analytics tracking of our own on this site.
       </p>
       <h2>Accounts and saved calculations (optional)</h2>
       <p>
