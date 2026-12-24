@@ -41,6 +41,7 @@ export default function HomeExplorer({ calculators }: { calculators: Calculator[
               <Search size={20} strokeWidth={2} aria-hidden="true" />
               <input
                 type="search"
+                maxLength={80}
                 placeholder="Search calculators — try “snowball” or “mortgage”"
                 aria-label="Search calculators"
                 value={query}

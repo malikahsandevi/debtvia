@@ -142,10 +142,12 @@ export default function SavedList() {
                 type="button"
                 className="btn btn-sm btn-ghost"
                 onClick={async () => {
-                  const name = window.prompt('Rename calculation:', d.name || '');
-                  if (!name?.trim()) return;
+                  const name = window.prompt('Rename calculation (max 80 characters):', d.name || '');
+                  const clean = name?.trim().replace(/\s+/g, ' ') || '';
+                  if (!clean) return;
+                  if (clean.length > 80) { toast('Name is too long — use 80 characters or fewer.'); return; }
                   const { fsMod } = await getFirebase();
-                  await fsMod.updateDoc(docSnap.ref, { name: name.trim() });
+                  await fsMod.updateDoc(docSnap.ref, { name: clean });
                   load();
                 }}
               >

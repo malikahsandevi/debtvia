@@ -115,6 +115,10 @@ export default function ProfileClient() {
       setNameMsg({ ok: false, text: 'Enter a name of at least 2 characters.' });
       return;
     }
+    if (clean.length > 22) {
+      setNameMsg({ ok: false, text: 'Name is too long — use 22 characters or fewer.' });
+      return;
+    }
     setNameBusy(true);
     setNameMsg(null);
     try {
@@ -138,8 +142,8 @@ export default function ProfileClient() {
       setPwMsg({ ok: false, text: 'Enter your current and new password.' });
       return;
     }
-    if (newPw.length < 6) {
-      setPwMsg({ ok: false, text: 'New password is too weak — use at least 6 characters.' });
+    if (newPw.length < 8) {
+      setPwMsg({ ok: false, text: 'New password is too weak — use at least 8 characters.' });
       return;
     }
     if (newPw !== confirmPw) {
@@ -211,6 +215,7 @@ export default function ProfileClient() {
         <input
           type={showPw ? 'text' : 'password'}
           autoComplete={autoComplete}
+          maxLength={128}
           value={value}
           onChange={(e) => setValue(e.target.value)}
         />
@@ -303,11 +308,12 @@ export default function ProfileClient() {
                 <input
                   type="text"
                   autoComplete="name"
-                  maxLength={60}
+                  maxLength={22}
                   value={nameDraft}
                   onChange={(e) => setNameDraft(e.target.value)}
                   autoFocus
                 />
+                <span className="char-count">{nameDraft.length}/22</span>
               </label>
               {nameMsg && (
                 <p className={nameMsg.ok ? 'form-ok' : 'auth-error'} role="alert">{nameMsg.text}</p>
@@ -417,6 +423,7 @@ export default function ProfileClient() {
                 <input
                   type="password"
                   autoComplete="current-password"
+                  maxLength={128}
                   value={deletePw}
                   onChange={(e) => setDeletePw(e.target.value)}
                   autoFocus

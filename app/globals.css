@@ -984,3 +984,11 @@ tbody tr:hover{background:#eef7f0}
   .profile-avatar{width:66px;height:66px}
   .profile-initials{font-size:1.45rem}
 }
+
+/* Input limits: character counts + long values never break layout */
+.char-count{display:block;text-align:right;font-size:.75rem;font-weight:600;color:var(--faint);margin-top:5px}
+.acct-name{white-space:nowrap}
+.saved-main{min-width:0}
+.saved-card h3{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:560px}
+.profile-head h2,.profile-card-text{overflow-wrap:anywhere}
+.debt-row-head input[type=text]{min-width:0}

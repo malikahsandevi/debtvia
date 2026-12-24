@@ -63,7 +63,7 @@ const ERRORS: Record<string, string> = {
   'auth/wrong-password': 'Incorrect password. Try again or reset it below.',
   'auth/invalid-credential': 'Email or password is incorrect.',
   'auth/email-already-in-use': 'An account with that email already exists. Sign in instead.',
-  'auth/weak-password': 'Password is too weak — use at least 6 characters.',
+  'auth/weak-password': 'Password is too weak — use at least 8 characters.',
   'auth/popup-closed-by-user': 'The Google sign-in window was closed before finishing.',
   'auth/network-request-failed': 'Network problem. Check your connection and try again.',
   'auth/too-many-requests': 'Too many attempts. Wait a few minutes and try again.',
@@ -305,7 +305,19 @@ function AuthForm({
       setError('Enter your full name (at least 2 characters).');
       return;
     }
+    if (mode === 'signup' && cleanName.length > 22) {
+      setError('Name is too long — use 22 characters or fewer.');
+      return;
+    }
     if (!email.trim() || !password) { setError('Enter your email and password.'); return; }
+    if (email.trim().length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
+      setError('Enter a valid email address.');
+      return;
+    }
+    if (mode === 'signup' && password.length < 8) {
+      setError('Password is too short — use at least 8 characters.');
+      return;
+    }
     try {
       const { auth, authMod } = await getFirebase();
       if (mode === 'signin') {
@@ -365,12 +377,13 @@ function AuthForm({
                 autoComplete="name"
                 required
                 minLength={2}
-                maxLength={60}
+                maxLength={22}
                 placeholder="Your name"
                 value={name}
                 onChange={(e) => setName(e.target.value)}
               />
             </span>
+            <span className="char-count">{name.length}/22</span>
           </label>
         )}
         <label className="auth-label">
@@ -379,6 +392,7 @@ function AuthForm({
             type="email"
             autoComplete="email"
             required
+            maxLength={254}
             placeholder="you@example.com"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
@@ -391,6 +405,8 @@ function AuthForm({
               type={showPassword ? 'text' : 'password'}
               autoComplete={mode === 'signin' ? 'current-password' : 'new-password'}
               required
+              maxLength={128}
+              minLength={mode === 'signup' ? 8 : undefined}
               placeholder="••••••••"
               value={password}
               onChange={(e) => setPassword(e.target.value)}

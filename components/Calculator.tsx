@@ -145,6 +145,7 @@ export default function Calculator({
                       <div className="debt-row-head">
                         <input
                           type="text"
+                          maxLength={40}
                           value={d.name}
                           aria-label="Debt name"
                           onChange={(e) =>
