@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { BRAND, SITE_URL } from './site';
+import { AUTHOR_GITHUB, AUTHOR_LINKEDIN, AUTHOR_NAME, AUTHOR_ROLE, BRAND, SITE_URL } from './site';
 
 /** Per-page metadata matching the original static site exactly. */
 export function pageMetadata({
@@ -34,3 +34,15 @@ export function pageMetadata({
   };
 }
 
+
+/** Person structured data for the named author — honest role, no finance credentials claimed. */
+export const AUTHOR_JSON_LD = {
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  '@id': `${SITE_URL}/about/#author`,
+  name: AUTHOR_NAME,
+  jobTitle: AUTHOR_ROLE,
+  url: `${SITE_URL}/about/`,
+  sameAs: [AUTHOR_LINKEDIN, AUTHOR_GITHUB],
+  worksFor: { '@type': 'Organization', name: BRAND, url: `${SITE_URL}/` },
+};

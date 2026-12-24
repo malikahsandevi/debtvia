@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import type { ReactNode } from 'react';
-import AdBanner, { AdSlot } from './AdBanner';
+import AdBanner from './AdBanner';
 
 export default function StaticPage({
   crumb,
@@ -20,9 +20,6 @@ export default function StaticPage({
       </div>
       <section style={{ paddingTop: 44 }}>
         <div className="wrap">
-          <div style={{ marginBottom: 28 }}>
-            <AdSlot kind="leaderboard" />
-          </div>
           <div className="content content-card">{children}</div>
           <div style={{ marginTop: 28 }}>
             <AdBanner />

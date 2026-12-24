@@ -312,13 +312,16 @@ global `atOptions` never clashes between units on the same page):
 - **Placements:** left rail 160x600 + right rail 160x300 fixed in the
   side margins on wide desktop only (>=1580px viewport, so the
   1200px container is never overlapped; below that they do not load)
-  on every page. Home: leaderboard after the hero, native after the
-  calculator grid, 300x250 box before the trust band. Calculator
-  pages: leaderboard after the result, native after the schedule,
-  box before the FAQ. All other pages (About, Methodology, Privacy,
-  Terms, Disclaimer, Contact, Saved, Profile, 404): native slot
-  before the footer. Leaderboard does not load under 760px wide
-  (native + box cover mobile; avoids duplicating the box unit).
+  on every page (content zone only, never header/footer). Home:
+  leaderboard after the hero, native after the calculator grid,
+  300x250 box after the trust band. Calculator pages: leaderboard
+  after the result, box in the how-it-works section, native after
+  the FAQ. Static pages (About, Contact, Methodology, Privacy,
+  Terms, Disclaimer), Saved and Profile: NO above-the-fold
+  leaderboard (removed 2026-12-24 for Google page-experience /
+  ad-density) — only the native slot below the content; Saved also
+  has an in-feed 300x250 after every 6 saved records. 404: native
+  below the button. Leaderboard does not load under 760px wide.
 
 ### Changing / removing
 

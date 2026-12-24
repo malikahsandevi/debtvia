@@ -1,19 +1,27 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { BRAND } from '@/lib/site';
-import { pageMetadata } from '@/lib/seo';
+import { AUTHOR_GITHUB, AUTHOR_LINKEDIN, AUTHOR_NAME, AUTHOR_ROLE, BRAND, REVIEWED } from '@/lib/site';
+import { AUTHOR_JSON_LD, pageMetadata } from '@/lib/seo';
 import StaticPage from '@/components/StaticPage';
 
 export const metadata: Metadata = pageMetadata({
   title: `About ${BRAND}`,
-  meta: 'Debtvia builds free, transparent loan and debt payoff calculators. Learn who we are, how the calculators work, and how the site is funded.',
+  meta: 'Debtvia is built by Ahsan Ali, a software developer. Free, transparent loan and debt payoff calculators — who builds them, how they work, and how the site is funded.',
   path: '/about/',
 });
 
 export default function AboutPage() {
   return (
     <StaticPage crumb="About">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(AUTHOR_JSON_LD) }}
+      />
       <h1>About Debtvia</h1>
+      <p className="byline">
+        Built and maintained by <strong>{AUTHOR_NAME}</strong> · {AUTHOR_ROLE} · Last reviewed{' '}
+        {REVIEWED}
+      </p>
       <p className="lead">
         Debtvia exists for one reason: people make better money decisions when they can see the
         real numbers — the payoff date, the total interest, and what one extra payment actually
@@ -25,6 +33,25 @@ export default function AboutPage() {
         credit cards, choosing a debt payoff strategy, refinancing, and understanding
         amortization. Every tool shows its formula, a worked example, and its limitations in
         plain language.
+      </p>
+      <h2>Who builds Debtvia</h2>
+      <p>
+        Debtvia is built and maintained by <strong>{AUTHOR_NAME}</strong>, a {AUTHOR_ROLE.replace('Software','software')}.
+        He designs and codes every calculator on this site. The formulas are not invented here —
+        they are the standard amortization mathematics lenders use, published in full on our{' '}
+        <Link href="/methodology/">Methodology page</Link> and checked by automated tests against
+        known values. To be clear about limits: Ahsan is a software developer, not a licensed
+        financial advisor, and Debtvia does not claim finance credentials it does not have. That is
+        exactly why every tool shows its formula, assumptions and limitations — so you can verify
+        the numbers instead of taking anyone&rsquo;s word for them. You can find him on{' '}
+        <a href={AUTHOR_LINKEDIN} target="_blank" rel="noopener noreferrer">
+          LinkedIn
+        </a>{' '}
+        and{' '}
+        <a href={AUTHOR_GITHUB} target="_blank" rel="noopener noreferrer">
+          GitHub
+        </a>
+        .
       </p>
       <h2>How we work</h2>
       <ul>
@@ -53,9 +80,9 @@ export default function AboutPage() {
       </p>
       <h2>Corrections</h2>
       <p>
-        Found an error in a formula or an explanation? Tell us via the{' '}
-        <Link href="/contact/">contact page</Link>. Accuracy matters more than pride — we fix
-        mistakes and note the update date on the page.
+        Found an error in a formula or an explanation? Tell {AUTHOR_NAME} via the{' '}
+        <Link href="/contact/">contact page</Link>. Accuracy matters more than pride — mistakes
+        are fixed and the review date on this page is updated. Content last reviewed {REVIEWED}.
       </p>
     </StaticPage>
   );

@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
-import { BRAND } from '@/lib/site';
-import { pageMetadata } from '@/lib/seo';
+import { AUTHOR_NAME, AUTHOR_ROLE, BRAND, REVIEWED } from '@/lib/site';
+import { AUTHOR_JSON_LD, pageMetadata } from '@/lib/seo';
 import StaticPage from '@/components/StaticPage';
 
 export const metadata: Metadata = pageMetadata({
@@ -12,7 +12,14 @@ export const metadata: Metadata = pageMetadata({
 export default function MethodologyPage() {
   return (
     <StaticPage crumb="Methodology">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(AUTHOR_JSON_LD) }}
+      />
       <h1>Methodology</h1>
+      <p className="byline">
+        Written by <strong>{AUTHOR_NAME}</strong> · {AUTHOR_ROLE} · Last reviewed {REVIEWED}
+      </p>
       <p className="lead">
         Every Debtvia calculator uses standard, published amortization mathematics. This page
         documents the formulas, assumptions and limitations so anyone can check our work.
