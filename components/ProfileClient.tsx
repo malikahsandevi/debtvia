@@ -298,28 +298,6 @@ export default function ProfileClient() {
               </p>
             )}
           </div>
-          {/* Saved calculations summary */}
-          <div className="profile-card profile-card-saved">
-            <h3><Bookmark size={18} strokeWidth={2} aria-hidden="true" /> Saved calculations</h3>
-            {countFailed ? (
-              <>
-                <p className="profile-card-text">Could not load your saved count.</p>
-                <button type="button" className="btn btn-ghost btn-sm" onClick={loadCount}>Try again</button>
-              </>
-            ) : savedCount === null ? (
-              <p className="profile-card-text" role="status">
-                <LoaderCircle className="spin" size={17} strokeWidth={2} aria-hidden="true" /> Loading…
-              </p>
-            ) : (
-              <>
-                <p className="profile-count">{savedCount}</p>
-                <p className="profile-card-text">
-                  {savedCount === 1 ? 'calculation saved to your account.' : 'calculations saved to your account.'}
-                </p>
-                <Link className="btn btn-sm" href="/saved/">View saved calculations</Link>
-              </>
-            )}
-          </div>
         </div>
         <div className="profile-col">
           {/* Display name */}
@@ -388,6 +366,28 @@ export default function ProfileClient() {
             >
               <Trash2 size={15} strokeWidth={2} aria-hidden="true" /> Delete account
             </button>
+          </div>
+          {/* Saved calculations summary */}
+          <div className="profile-card profile-card-saved">
+            <h3><Bookmark size={18} strokeWidth={2} aria-hidden="true" /> Saved calculations</h3>
+            {countFailed ? (
+              <>
+                <p className="profile-card-text">Could not load your saved count.</p>
+                <button type="button" className="btn btn-ghost btn-sm" onClick={loadCount}>Try again</button>
+              </>
+            ) : savedCount === null ? (
+              <p className="profile-card-text" role="status">
+                <LoaderCircle className="spin" size={17} strokeWidth={2} aria-hidden="true" /> Loading…
+              </p>
+            ) : (
+              <>
+                <p className="profile-count">{savedCount}</p>
+                <p className="profile-card-text">
+                  {savedCount === 1 ? 'calculation saved to your account.' : 'calculations saved to your account.'}
+                </p>
+                <Link className="btn btn-sm" href="/saved/">View saved calculations</Link>
+              </>
+            )}
           </div>
         </div>
       </div>
