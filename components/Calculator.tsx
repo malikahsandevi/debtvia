@@ -25,6 +25,35 @@ export default function Calculator({
   );
   const [copyLabel, setCopyLabel] = useState('Copy share link');
   const hydrated = useRef(false);
+  const layoutRef = useRef<HTMLDivElement>(null);
+
+  // Both blocks stick on desktop. A block shorter than the viewport
+  // sticks under the header (top:92px); a taller block sticks by its
+  // bottom edge instead, so its end stays reachable while the other
+  // column scrolls. Whichever block is shorter therefore stays in view.
+  useEffect(() => {
+    const layout = layoutRef.current;
+    if (!layout) return;
+    const panels = Array.from(
+      layout.querySelectorAll<HTMLElement>('.inputs-panel,.results-panel'),
+    );
+    const apply = () => {
+      const desktop = window.matchMedia('(min-width: 861px)').matches;
+      for (const panel of panels) {
+        panel.style.top = desktop
+          ? `${Math.min(92, window.innerHeight - panel.offsetHeight - 24)}px`
+          : '';
+      }
+    };
+    apply();
+    const observer = new ResizeObserver(apply);
+    panels.forEach((panel) => observer.observe(panel));
+    window.addEventListener('resize', apply);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener('resize', apply);
+    };
+  }, []);
 
   // Restore shared-link params and saved debts after mount (keeps the
   // statically generated HTML identical for every visitor).
@@ -95,8 +124,8 @@ export default function Calculator({
 
   return (
     <>
-      <div className="calc-layout">
-        <div className="panel">
+      <div className="calc-layout" ref={layoutRef}>
+        <div className="panel inputs-panel">
           <h2>Your numbers</h2>
           <p className="panel-sub">Results update instantly as you type or drag.</p>
           <div>
