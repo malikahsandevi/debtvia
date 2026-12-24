@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import Link from 'next/link';
 import {
-  BadgeCheck, Bookmark, Calculator, CalendarDays, Eye, EyeOff, FolderOpen, KeyRound, LoaderCircle, MonitorSmartphone,
+  ArrowRight, BadgeCheck, Bookmark, Calculator, CalendarDays, Eye, EyeOff, FolderOpen, KeyRound, LoaderCircle, MonitorSmartphone,
   LogOut, Mail, Pencil, ShieldCheck, Trash2, TriangleAlert, UserRound, X,
 } from 'lucide-react';
 import { humanError, useAuth } from './AuthProvider';
@@ -374,49 +374,60 @@ export default function ProfileClient() {
 
         {/* Saved calculations summary */}
         <div className="profile-card profile-card-saved">
-          <h3><Bookmark size={18} strokeWidth={2} aria-hidden="true" /> Saved calculations</h3>
+          <div className="profile-saved-head">
+            <span className="profile-saved-head-icon" aria-hidden="true">
+              <Bookmark size={19} strokeWidth={2} />
+            </span>
+            <h3>Saved calculations</h3>
+          </div>
           <div className="profile-saved-grid">
             <div className="profile-saved-count">
               {countFailed ? (
                 <>
-                  <p className="profile-card-text">Could not load your saved count.</p>
+                  <p className="profile-saved-status">Could not load your saved count.</p>
                   <button type="button" className="btn btn-ghost btn-sm" onClick={loadCount}>Try again</button>
                 </>
               ) : savedCount === null ? (
-                <p className="profile-card-text" role="status">
+                <p className="profile-saved-status" role="status">
                   <LoaderCircle className="spin" size={17} strokeWidth={2} aria-hidden="true" /> Loading…
                 </p>
               ) : (
                 <>
                   <p className="profile-count">{savedCount}</p>
-                  <p className="profile-card-text">
+                  <p className="profile-saved-count-label">
                     {savedCount === 1 ? 'calculation saved to your account.' : 'calculations saved to your account.'}
                   </p>
                 </>
               )}
+              <Link className="btn btn-sm profile-saved-btn" href="/saved/">
+                {t('saved')} <ArrowRight size={15} strokeWidth={2.2} aria-hidden="true" />
+              </Link>
             </div>
             <div className="profile-saved-text">
-              <p>
+              <p className="profile-saved-intro">
                 Saved calculations keep your numbers and result together, so you can
                 pick up a payoff plan later instead of typing everything again.
               </p>
               <ul className="profile-saved-points">
                 <li>
-                  <Calculator size={17} strokeWidth={2} aria-hidden="true" />
+                  <span className="profile-saved-point-icon" aria-hidden="true">
+                    <Calculator size={18} strokeWidth={2} />
+                  </span>
                   <span>Run any calculator, then choose <strong>Save calculation</strong> under the result and give it a name.</span>
                 </li>
                 <li>
-                  <MonitorSmartphone size={17} strokeWidth={2} aria-hidden="true" />
+                  <span className="profile-saved-point-icon" aria-hidden="true">
+                    <MonitorSmartphone size={18} strokeWidth={2} />
+                  </span>
                   <span>They are stored with your account, so signing in on another phone or computer shows the same list.</span>
                 </li>
                 <li>
-                  <FolderOpen size={17} strokeWidth={2} aria-hidden="true" />
+                  <span className="profile-saved-point-icon" aria-hidden="true">
+                    <FolderOpen size={18} strokeWidth={2} />
+                  </span>
                   <span>Open one from your Saved page to review it, change the numbers, rename it or delete it.</span>
                 </li>
               </ul>
-            </div>
-            <div className="profile-saved-action">
-              <Link className="btn btn-sm" href="/saved/">{t('saved')}</Link>
             </div>
           </div>
         </div>

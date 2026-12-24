@@ -350,15 +350,21 @@ section{padding:72px 0}
    rail beside the 1200px container (>=1580px viewport). The rail
    columns are absolute inside .content-shell, which spans only the
    content zone between header and footer; the ad inside is sticky.
-   So a rail sticks while content scrolls, stops at the end of the
-   content, and can never intrude into the header or footer. */
+   Owner rule (2026-12-25): rails must never sit beside the header or
+   anywhere in the hero section. AdRails positions the columns just
+   below the page hero (home .hero / other pages .page-hero) at
+   runtime; the 760px top here is only a pre-JS fallback that is
+   already below the home hero. Once scrolling, the sticky offset
+   keeps the visible rail top 220px below the viewport top — a clear
+   gap under the header at all times. The column bottom ends with
+   the content, so a rail also stops before the footer. */
 .content-shell{position:relative}
 .ad-rail{display:none}
 @media(min-width:1580px){
-  .ad-rail{display:block;position:absolute;top:0;bottom:0;z-index:40;width:160px}
+  .ad-rail{display:block;position:absolute;top:760px;bottom:0;z-index:40;width:160px}
   .ad-rail-left{left:calc(50% - 776px)}
   .ad-rail-right{right:calc(50% - 776px)}
-  .ad-rail .ad-slot{position:sticky;top:96px;margin:0}
+  .ad-rail .ad-slot{position:sticky;top:220px;margin:0}
   .ad-rail-left .ad-banner-box{min-height:600px}
   .ad-rail-right .ad-banner-box{min-height:300px}
 }
@@ -1058,18 +1064,61 @@ tbody tr:hover{background:var(--brand-soft)}
 .profile-grid .profile-card .profile-actions{margin-top:auto}
 .profile-grid .profile-card .profile-actions .btn{margin-top:0}
 .profile-card-password .auth-label{margin-bottom:20px}
-/* Saved block: count, explanation and action fill the full-width card. */
-.profile-saved-grid{display:grid;grid-template-columns:auto 1fr auto;gap:18px 44px;align-items:center}
-.profile-saved-count{min-width:150px}
-.profile-saved-text{color:var(--muted);max-width:62ch}
-.profile-saved-text p{margin-bottom:10px}
-.profile-saved-points{list-style:none;display:flex;flex-direction:column;gap:8px;margin:0}
-.profile-saved-points li{display:flex;gap:9px;align-items:flex-start;color:var(--muted)}
-.profile-saved-points svg{flex:none;color:var(--link);margin-top:3px}
-html[data-theme="dark"] .profile-saved-points svg{color:var(--mint)}
-.profile-saved-action{display:flex;flex-direction:column;gap:10px;align-items:stretch}
+/* Saved block (premium redesign 2026-12-25): prominent count stat in
+   a navy panel with the Saved action, intro + three mini-cards beside
+   it. Balanced full-width card, no dead space; stacks on mobile. */
+.profile-card-saved{
+  padding:30px 32px;
+  background:
+    radial-gradient(560px 240px at 96% -20%,rgba(0,196,124,.14),transparent 62%),
+    var(--card);
+}
+.profile-saved-head{display:flex;align-items:center;gap:12px;margin-bottom:20px}
+.profile-saved-head h3{margin:0}
+.profile-saved-head-icon{
+  width:40px;height:40px;border-radius:12px;flex:none;display:grid;place-items:center;
+  color:var(--link);background:var(--brand-soft);
+  border:1px solid color-mix(in srgb,var(--brand) 35%,var(--line));
+}
+html[data-theme="dark"] .profile-saved-head-icon{color:var(--mint)}
+.profile-saved-grid{display:grid;grid-template-columns:252px 1fr;gap:26px;align-items:stretch}
+.profile-saved-count{
+  display:flex;flex-direction:column;align-items:flex-start;gap:8px;
+  padding:24px 24px 22px;border-radius:18px;color:#eaf6ef;
+  background:linear-gradient(155deg,#0a2a4d,var(--ink) 55%,#06382a);
+  border:1px solid rgba(47,224,160,.28);
+  box-shadow:0 20px 40px -22px rgba(0,80,55,.65),inset 0 1px 0 rgba(255,255,255,.12);
+}
+.profile-saved-count .profile-count{color:var(--mint);font-size:4rem;margin:0}
+.profile-saved-count-label{color:#c7d8ce;margin:0;line-height:1.5}
+.profile-saved-status{color:#eaf6ef;margin:0;display:flex;align-items:center;gap:7px}
+.profile-saved-status .spin{display:inline-block}
+.profile-saved-btn{margin-top:auto;align-self:stretch;justify-content:center;gap:7px}
+.profile-saved-text{display:flex;flex-direction:column;min-width:0}
+.profile-saved-intro{color:var(--muted);font-size:1.02rem;line-height:1.65;margin-bottom:16px;max-width:72ch}
+.profile-saved-points{
+  list-style:none;margin:0;padding:0;flex:1;
+  display:grid;grid-template-columns:repeat(3,1fr);gap:14px;
+}
+.profile-saved-points li{
+  display:flex;flex-direction:column;gap:12px;height:100%;
+  padding:18px;border-radius:16px;color:var(--muted);line-height:1.6;font-size:.94rem;
+  background:var(--surface-2);border:1px solid var(--line);
+}
+.profile-saved-points strong{color:var(--heading)}
+.profile-saved-point-icon{
+  width:38px;height:38px;border-radius:11px;flex:none;display:grid;place-items:center;
+  color:var(--link);background:var(--brand-soft);
+  border:1px solid color-mix(in srgb,var(--brand) 30%,var(--line));
+}
+html[data-theme="dark"] .profile-saved-point-icon{color:var(--mint)}
+@media(max-width:1100px){
+  .profile-saved-points{grid-template-columns:1fr}
+  .profile-saved-points li{flex-direction:row;align-items:flex-start}
+}
 @media(max-width:860px){
-  .profile-saved-grid{grid-template-columns:1fr;gap:14px}
+  .profile-saved-grid{grid-template-columns:1fr;gap:18px}
+  .profile-card-saved{padding:24px 20px}
   .profile-grid .profile-card{padding:26px 24px}
 }
 .profile-count{

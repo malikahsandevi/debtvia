@@ -309,10 +309,12 @@ global `atOptions` never clashes between units on the same page):
   enters the viewport), reserves its exact size (no layout jump),
   shows an "Advertisement" label, and is hidden in print / never in
   the print report. The same unit never appears twice on one page.
-- **Placements:** left rail 160x600 + right rail 160x300 fixed in the
+- **Placements:** left rail 160x600 + right rail 160x300 in the
   side margins on wide desktop only (>=1580px viewport, so the
   1200px container is never overlapped; below that they do not load)
-  on every page (content zone only, never header/footer). Home:
+  on every page. Rails start below the page hero section entirely
+  (never beside the header or hero), stick 220px below the viewport
+  top while scrolling, and stop before the footer. Home:
   leaderboard after the hero, native after the calculator grid,
   300x250 box after the trust band. Calculator pages: leaderboard
   after the result, box in the how-it-works section, native after

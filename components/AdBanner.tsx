@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import { usePathname } from 'next/navigation';
 
 /**
  * Adsterra ads — every unit, both websites (adult ads OFF everywhere).
@@ -158,31 +159,56 @@ export function AdSlot({ kind }: { kind: AdKind }) {
 /** Desktop side rails: sticky in the side margins of very wide screens
  *  only (>=1580px, so the 1200px container is never touched or
  *  overlapped), confined to the content shell between header and
- *  footer. Below that width they render nothing and never load. */
+ *  footer. They start below the page hero section entirely (home
+ *  .hero, other pages .page-hero) and stick 220px below the viewport
+ *  top, so they never appear beside the header or hero. Below that
+ *  width they render nothing and never load. */
 export function AdRails() {
-  // Near the footer the sticky rail would slide up beside/behind the
-  // header. Clip its top so the visible part always starts below the
-  // header (96px), exactly as it always ends above the footer.
+  const pathname = usePathname();
+  // Position the rail columns just below the hero, and near the
+  // footer clip the sticky rail so its visible part always starts at
+  // least 220px below the viewport top and ends above the footer.
   useEffect(() => {
     let raf = 0;
     const update = () => {
       raf = 0;
+      const shell = document.querySelector<HTMLElement>('.content-shell');
+      const hero = document.querySelector<HTMLElement>('main .hero, main .page-hero')
+        ?? (document.querySelector<HTMLElement>('main')?.firstElementChild as HTMLElement | null);
+      if (shell && hero) {
+        const top = Math.round(hero.getBoundingClientRect().bottom - shell.getBoundingClientRect().top + 24);
+        document.querySelectorAll<HTMLElement>('.ad-rail').forEach((rail) => {
+          rail.style.top = `${Math.max(0, top)}px`;
+        });
+      }
+      const footerTop = document.querySelector<HTMLElement>('.site-footer')?.getBoundingClientRect().top;
       document.querySelectorAll<HTMLElement>('.ad-rail .ad-slot').forEach((slot) => {
-        const top = slot.getBoundingClientRect().top;
-        const clip = Math.max(0, 96 - top);
-        slot.style.clipPath = clip > 0 ? `inset(${clip}px 0 0 0)` : '';
+        const rect = slot.getBoundingClientRect();
+        const clipTop = Math.max(0, 220 - rect.top);
+        const clipBottom = footerTop === undefined ? 0 : Math.max(0, rect.bottom - footerTop);
+        slot.style.clipPath = clipTop > 0 || clipBottom > 0
+          ? `inset(${clipTop}px 0 ${clipBottom}px 0)`
+          : '';
       });
     };
     const onScroll = () => { if (!raf) raf = requestAnimationFrame(update); };
     update();
     window.addEventListener('scroll', onScroll, { passive: true });
     window.addEventListener('resize', onScroll);
+    // Hero height can change after fonts load or on route change.
+    let ro: ResizeObserver | null = null;
+    const heroEl = document.querySelector<HTMLElement>('main .hero, main .page-hero');
+    if (heroEl && 'ResizeObserver' in window) {
+      ro = new ResizeObserver(onScroll);
+      ro.observe(heroEl);
+    }
     return () => {
       window.removeEventListener('scroll', onScroll);
       window.removeEventListener('resize', onScroll);
+      ro?.disconnect();
       if (raf) cancelAnimationFrame(raf);
     };
-  }, []);
+  }, [pathname]);
   return (
     <>
       <div className="ad-rail ad-rail-left">
