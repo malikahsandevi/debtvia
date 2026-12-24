@@ -627,11 +627,12 @@ tbody tr:hover{background:#eef7f0}
    is printed — never the calculator page itself. */
 .print-report{display:none}
 @media print{
+  /* margin:0 suppresses Chrome's own print header/footer (date, page
+     title, URL, browser page numbers) entirely; the report carries its
+     own page padding and repeating header/footer instead. */
   @page{
     size:A4;
-    margin:14mm 14mm 16mm;
-    @bottom-left{content:"Debtvia — debtvia.vercel.app";font-family:var(--font);font-size:8.5pt;color:#7e8fa8}
-    @bottom-right{content:"Page " counter(page) " of " counter(pages);font-family:var(--font);font-size:8.5pt;color:#7e8fa8}
+    margin:0;
   }
   html,body{background:#fff!important}
   body{background-image:none!important}
@@ -644,6 +645,19 @@ tbody tr:hover{background:#eef7f0}
     -webkit-print-color-adjust:exact;print-color-adjust:exact;
   }
   .print-report *{animation:none!important;transition:none!important}
+  /* Repeating frame: thead/tfoot render at the top/bottom of every page
+     with space reserved, so header/footer never overlap content. The
+     cell padding is the page padding (same edges for header, body,
+     footer — one alignment grid on every page). */
+  .pr-frame{width:100%;border-collapse:collapse;table-layout:fixed}
+  .pr-frame>thead{display:table-header-group}
+  .pr-frame>tfoot{display:table-footer-group}
+  .pr-frame>thead>tr>td,.pr-frame>tfoot>tr>td,.pr-frame>tbody>tr>td{
+    padding-left:14mm;padding-right:14mm;vertical-align:top;
+    white-space:normal; /* screen td nowrap must not leak into the report */
+  }
+  .pr-frame>thead>tr>td{padding-top:9mm;padding-bottom:12px}
+  .pr-frame>tfoot>tr>td{padding-top:10px;padding-bottom:7mm}
   .pr-head{
     display:flex;justify-content:space-between;align-items:center;gap:16px;
     padding-bottom:12px;border-bottom:2.5px solid var(--brand);
@@ -654,7 +668,7 @@ tbody tr:hover{background:#eef7f0}
   .pr-brand-name small{display:block;font-family:var(--font);font-size:7.5pt;font-weight:650;letter-spacing:.16em;text-transform:uppercase;color:var(--brand-dark);margin-top:2px}
   .pr-head-meta{display:flex;flex-direction:column;align-items:flex-end;gap:2px;font-size:9.5pt;color:var(--muted)}
   .pr-head-kicker{font-size:8pt;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--brand-dark)}
-  .pr-title{font-size:19pt;margin:18px 0 4px}
+  .pr-title{font-size:19pt;margin:2px 0 4px}
   .pr-lead{color:var(--muted);font-size:10.5pt;margin-bottom:6px}
   .pr-section{padding:0;margin-top:16px}
   .pr-section h2{
@@ -670,6 +684,7 @@ tbody tr:hover{background:#eef7f0}
   .pr-input dt{color:var(--muted)}
   .pr-input dd{font-weight:700;color:var(--ink);white-space:nowrap;font-variant-numeric:tabular-nums}
   .pr-table{width:100%;border-collapse:collapse;font-size:9.8pt;font-variant-numeric:tabular-nums}
+  .pr-table th,.pr-table td{white-space:nowrap}
   .pr-table th{
     text-align:left;font-size:8.2pt;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);
     padding:6px 8px;border-bottom:1.5px solid var(--line2);background:var(--brand-soft);
@@ -718,7 +733,7 @@ tbody tr:hover{background:#eef7f0}
     background:#f7faf7;border:1px solid var(--line);border-radius:10px;padding:10px 14px;
   }
   .pr-foot{
-    margin-top:22px;padding-top:11px;border-top:1.5px solid var(--line2);
+    padding-top:11px;border-top:1.5px solid var(--line2);
     font-size:8.8pt;color:var(--muted);break-inside:avoid;
   }
   .pr-foot p+p{margin-top:4px}

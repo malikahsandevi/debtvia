@@ -44,6 +44,13 @@ export default function PrintReport({
 
   return (
     <div className="print-report" aria-hidden="true">
+      {/* Table frame: thead/tfoot repeat on every printed page, so the
+          report header and footer appear identically on each page and
+          content never slides underneath them. */}
+      <table className="pr-frame">
+        <thead>
+          <tr>
+            <td>
       <header className="pr-head">
         <div className="pr-brand">
           <LogoMark />
@@ -57,7 +64,29 @@ export default function PrintReport({
           {generated && <span>Generated {generated}</span>}
         </div>
       </header>
-
+            </td>
+          </tr>
+        </thead>
+        <tfoot>
+          <tr>
+            <td>
+      <footer className="pr-foot">
+        <p>
+          <strong>{BRAND}</strong> · debtvia.vercel.app — free loan &amp; debt payoff calculators.
+          Run this calculation again anytime with your own numbers.
+        </p>
+        <p>
+          Educational estimate only, based on the inputs above and standard amortization formulas.
+          It is not financial advice; actual lender figures may differ due to fees, taxes,
+          variable rates and payment timing.
+        </p>
+      </footer>
+            </td>
+          </tr>
+        </tfoot>
+        <tbody>
+          <tr>
+            <td>
       <h1 className="pr-title">{calc.name} Report</h1>
       <p className="pr-lead">{calc.tagline}</p>
 
@@ -176,17 +205,10 @@ export default function PrintReport({
         <p className="pr-formula">{calc.formula}</p>
       </section>
 
-      <footer className="pr-foot">
-        <p>
-          <strong>{BRAND}</strong> · debtvia.vercel.app — free loan &amp; debt payoff calculators.
-          Run this calculation again anytime with your own numbers.
-        </p>
-        <p>
-          Educational estimate only, based on the inputs above and standard amortization formulas.
-          It is not financial advice; actual lender figures may differ due to fees, taxes,
-          variable rates and payment timing.
-        </p>
-      </footer>
+            </td>
+          </tr>
+        </tbody>
+      </table>
     </div>
   );
 }
