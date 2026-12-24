@@ -790,22 +790,28 @@ tbody tr:hover{background:#eef7f0}
     -webkit-print-color-adjust:exact;print-color-adjust:exact;
   }
   .print-report *{animation:none!important;transition:none!important}
-  /* Repeating frame: thead/tfoot render at the top/bottom of every page
-     with space reserved, so header/footer never overlap content. The
-     cell padding is the page padding (same edges for header, body,
-     footer — one alignment grid on every page). */
+  /* Header/footer pinned to the top/bottom of EVERY page via
+     position:fixed (Chrome repeats fixed boxes on each printed page).
+     A table tfoot alone follows the end of the content, so on a short
+     last page the footer floated mid-page — fixed positioning is what
+     keeps it at the page bottom. The frame table's thead/tfoot spacers
+     reserve exactly the header/footer height on every page, so content
+     never slides underneath them. Same 14mm edges for header, body and
+     footer — one alignment grid on every page. */
   .pr-frame{width:100%;border-collapse:collapse;table-layout:fixed}
   .pr-frame>thead{display:table-header-group}
   .pr-frame>tfoot{display:table-footer-group}
   .pr-frame>thead>tr>td,.pr-frame>tfoot>tr>td,.pr-frame>tbody>tr>td{
-    padding-left:14mm;padding-right:14mm;vertical-align:top;
+    padding:0 14mm;vertical-align:top;
     white-space:normal; /* screen td nowrap must not leak into the report */
   }
-  .pr-frame>thead>tr>td{padding-top:9mm;padding-bottom:12px}
-  .pr-frame>tfoot>tr>td{padding-top:10px;padding-bottom:7mm}
+  .pr-head-space{height:27mm}
+  .pr-foot-space{height:36mm}
   .pr-head{
+    position:fixed;top:0;left:14mm;right:14mm;height:24mm;box-sizing:border-box;
     display:flex;justify-content:space-between;align-items:center;gap:16px;
-    padding-bottom:12px;border-bottom:2.5px solid var(--brand);
+    padding-top:9mm;padding-bottom:12px;border-bottom:2.5px solid var(--brand);
+    background:#fff;
   }
   .pr-brand{display:flex;align-items:center;gap:11px}
   .pr-brand .logo-mark{width:38px;height:38px;border-radius:11px;box-shadow:none}
@@ -813,8 +819,9 @@ tbody tr:hover{background:#eef7f0}
   .pr-brand-name small{display:block;font-family:var(--font);font-size:7.5pt;font-weight:650;letter-spacing:.16em;text-transform:uppercase;color:var(--brand-dark);margin-top:2px}
   .pr-head-meta{display:flex;flex-direction:column;align-items:flex-end;gap:2px;font-size:9.5pt;color:var(--muted)}
   .pr-head-kicker{font-size:8pt;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--brand-dark)}
-  .pr-title{font-size:19pt;margin:2px 0 4px}
-  .pr-lead{color:var(--muted);font-size:10.5pt;margin-bottom:6px}
+  .pr-title{font-size:19pt;margin:2px 0 4px;break-after:avoid}
+  .pr-lead{color:var(--muted);font-size:10.5pt;margin-bottom:6px;break-after:avoid}
+  .print-report p{orphans:3;widows:3}
   .pr-section{padding:0;margin-top:16px}
   .pr-section h2{
     font-size:11pt;letter-spacing:.08em;text-transform:uppercase;color:var(--brand-dark);
@@ -847,7 +854,7 @@ tbody tr:hover{background:#eef7f0}
   .pr-headline-label{font-size:8.2pt;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--brand-dark)}
   .pr-headline-num{font-family:var(--display);font-size:24pt;font-weight:700;letter-spacing:-.02em;color:var(--ink);line-height:1.1}
   .pr-headline-sub{color:var(--muted);font-size:10pt}
-  .pr-boxes{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+  .pr-boxes{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;break-inside:avoid}
   .pr-box{
     display:flex;flex-direction:column;gap:1px;padding:9px 12px;
     border:1px solid var(--line);border-radius:10px;break-inside:avoid;
@@ -878,8 +885,9 @@ tbody tr:hover{background:#eef7f0}
     background:#f7faf7;border:1px solid var(--line);border-radius:10px;padding:10px 14px;
   }
   .pr-foot{
-    padding-top:11px;border-top:1.5px solid var(--line2);
-    font-size:8.8pt;color:var(--muted);break-inside:avoid;
+    position:fixed;bottom:0;left:14mm;right:14mm;height:33mm;box-sizing:border-box;
+    padding-top:11px;padding-bottom:7mm;border-top:1.5px solid var(--line2);
+    font-size:8.8pt;color:var(--muted);background:#fff;
   }
   .pr-foot p+p{margin-top:4px}
   .pr-foot strong{color:var(--ink)}

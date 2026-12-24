@@ -44,13 +44,12 @@ export default function PrintReport({
 
   return (
     <div className="print-report" aria-hidden="true">
-      {/* Table frame: thead/tfoot repeat on every printed page, so the
-          report header and footer appear identically on each page and
-          content never slides underneath them. */}
-      <table className="pr-frame">
-        <thead>
-          <tr>
-            <td>
+      {/* Header/footer are position:fixed in print CSS, so Chrome pins
+          them to the top/bottom of EVERY page (a table tfoot instead
+          follows the end of the content and floats mid-page on a short
+          last page). The frame table's thead/tfoot hold empty spacers of
+          exactly the header/footer height, reserving that space on every
+          page so content never slides underneath them. */}
       <header className="pr-head">
         <div className="pr-brand">
           <LogoMark />
@@ -64,12 +63,6 @@ export default function PrintReport({
           {generated && <span>Generated {generated}</span>}
         </div>
       </header>
-            </td>
-          </tr>
-        </thead>
-        <tfoot>
-          <tr>
-            <td>
       <footer className="pr-foot">
         <p>
           <strong>{BRAND}</strong> · debtvia.vercel.app — free loan &amp; debt payoff calculators.
@@ -81,7 +74,15 @@ export default function PrintReport({
           variable rates and payment timing.
         </p>
       </footer>
-            </td>
+      <table className="pr-frame">
+        <thead>
+          <tr>
+            <td><div className="pr-head-space" /></td>
+          </tr>
+        </thead>
+        <tfoot>
+          <tr>
+            <td><div className="pr-foot-space" /></td>
           </tr>
         </tfoot>
         <tbody>
