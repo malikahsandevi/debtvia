@@ -7,6 +7,7 @@ import { COMPUTE, type ChartSeries } from '@/lib/compute';
 import { money, type Debt } from '@/lib/finance';
 import { useAuth } from './AuthProvider';
 import PrintReport from './PrintReport';
+import { AdSlot } from './AdBanner';
 
 export default function Calculator({
   calc,
@@ -271,6 +272,10 @@ export default function Calculator({
             </button>
           </div>
         </div>
+      </div>
+
+      <div style={{ marginTop: 28 }}>
+        <AdSlot kind="leaderboard" />
       </div>
 
       {result.ok && result.table && (

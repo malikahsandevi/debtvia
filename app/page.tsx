@@ -5,7 +5,7 @@ import { CALCULATORS } from '@/lib/content';
 import { BRAND, SITE_URL, TAGLINE } from '@/lib/site';
 import { faqJsonLd, pageMetadata } from '@/lib/seo';
 import HomeExplorer from '@/components/HomeExplorer';
-import AdBanner from '@/components/AdBanner';
+import AdBanner, { AdSlot } from '@/components/AdBanner';
 import Faq from '@/components/Faq';
 
 export const metadata: Metadata = pageMetadata({
@@ -43,6 +43,12 @@ export default function HomePage() {
       <section style={{ paddingTop: 0, paddingBottom: 56 }}>
         <div className="wrap">
           <AdBanner />
+        </div>
+      </section>
+
+      <section style={{ paddingTop: 0, paddingBottom: 56 }}>
+        <div className="wrap">
+          <AdSlot kind="box" />
         </div>
       </section>
 

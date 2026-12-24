@@ -5,6 +5,7 @@ import { BRAND, SITE_URL, TAGLINE } from '@/lib/site';
 import AuthProvider from '@/components/AuthProvider';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
+import { AdRails } from '@/components/AdBanner';
 import './globals.css';
 
 const inter = Inter({
@@ -46,6 +47,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <AuthProvider>
           <Header />
           <main>{children}</main>
+          <AdRails />
           <Footer />
         </AuthProvider>
       </body>

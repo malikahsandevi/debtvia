@@ -161,12 +161,9 @@ Vercel stays live until the owner decides to switch the real domain /
 DNS over; only then retire one of them so search engines see a single
 canonical host.
 
-**Adsterra note:** the current Adsterra listing + ad unit are for
-`debtvia.vercel.app` (see "Adsterra advertising" below). The new
-`debtvia.web.app` address needs its **own Adsterra website listing
-and ad unit** before ads will fill there — add it in the dashboard
-the same way, then swap `AD_SRC`/`CONTAINER_ID` in
-`components/AdBanner.tsx` if the web.app address becomes primary.
+**Adsterra note:** both `debtvia.vercel.app` and `debtvia.web.app`
+are listed in Adsterra with their own ad units; the site picks the
+matching set by hostname (see "Adsterra advertising" below).
 
 After the real domain is connected (either host), force HTTPS and
 redirect the non-www / www variant to one canonical host.
@@ -232,42 +229,93 @@ snowball/avalanche, refinance break-even and similar specific tools.
 
 Everything needed to run/change/remove the ads is saved here — the
 Adsterra dashboard does not need to be opened for normal site work.
+**Adult ads are OFF on every unit. No popunder/social bar/push.**
 
 - **Dashboard:** https://beta.publishers.adsterra.com/websites
-  (owner's account; site listed 2026-12-24, status Approved)
-- **Website:** debtvia.vercel.app — **Website ID 6310587**
-- **Ad unit:** `NativeBanner_1` — **Ad unit ID 33073077**, format
-  **Native Banner**, widget layout **4:1**, **adult ads OFF**, status Active.
-- **Exact ad code issued by Adsterra** (integrated byte-identical):
+  (owner's account; both websites Approved)
 
-  ```html
-  <script async fetchpriority="high" data-cfasync="false" src="https://bauval.org/21/0e5b645a5ca13339f0744afec7a76993"></script>
-  <div id="container-0e5b645a5ca13339f0744afec7a76993"></div>
-  ```
+### Websites and units
 
-- **Where it runs:** `components/AdBanner.tsx` (script lazy-loaded once
-  when the slot nears the viewport; "Advertisement" label; reserved
-  height; hidden in print, never in the print report). Placements:
-  home page between the calculator grid and the trust band
-  (`app/page.tsx`), and every calculator page below the
-  result/schedule, before "How this calculator works"
-  (`app/calculators/[slug]/page.tsx`). One placement per page.
-- **To change the ad unit:** replace `AD_SRC` and `CONTAINER_ID` in
-  `components/AdBanner.tsx` with the new unit's code, and update this
-  section. **To remove ads:** delete the two `<AdBanner />` placements
-  (and the component); also update the Privacy Policy advertising
-  section (`app/privacy-policy/page.tsx`), which currently discloses
-  Adsterra cookies/scripts.
-- **ads.txt:** Adsterra does not require an ads.txt file for this
-  Native Banner setup, and the issued code contains no seller/publisher
-  ID to publish in one. If Adsterra ever asks for ads.txt, the correct
-  seller ID is only visible inside the dashboard (account/settings) —
-  do not invent one; copy it from there into `public/ads.txt`.
-- **Consent:** no separate cookie-consent banner is installed; the
-  Privacy Policy discloses Adsterra cookies and tells users how to
-  block/opt out. If EEA/UK traffic becomes significant, add a consent
-  banner and update the policy to match.
-- **When the real domain goes live:** add the new domain as a website
-  in Adsterra (or update the existing one) and create a fresh ad unit
-  for it, then swap the code as above. Calculator results are never
-  influenced by ads.
+**debtvia.vercel.app — Website ID 6310587**
+
+| Placement | Format | Ad unit ID | Key |
+|---|---|---|---|
+| Native (in-content) | Native Banner 4:1 | 33073077 | `0e5b645a5ca13339f0744afec7a76993` |
+| Left rail | Banner 160x600 | 33074072 | `9fa743ddfb100f7b6bd5acfebba13828` |
+| Right rail | Banner 160x300 | 33074073 | `65484fb476319e1af213e3e38873c851` |
+| Leaderboard | Banner 728x90 | 33074074 | `942f406d395d13fdaa56d0b04881d69a` |
+| Box | Banner 300x250 | 33074075 | `2bd5bc0c6f18a5d898a81a3592539d44` |
+
+**debtvia.web.app — Website ID 6310734**
+
+| Placement | Format | Ad unit ID | Key |
+|---|---|---|---|
+| Native (in-content) | Native Banner 4:1 | 33074033 | `94c3bfd61839d445ae3843c436735530` |
+| Left rail | Banner 160x600 | 33074208 | `a57a4f9a4b82cbc8914615f0bc0f03f7` |
+| Right rail | Banner 160x300 | 33074209 | `9dbefc71811a84842cc2146921999026` |
+| Leaderboard | Banner 728x90 | 33074210 | `ddbeb2095febf26ffc30f9554dc83e23` |
+| Box | Banner 300x250 | 33074211 | `1145b964c228c04b4010bfb964b8ad28` |
+
+Adsterra allows only **one Native Banner unit per website**, which is
+why the extra placements are Banner units.
+
+### Exact ad code patterns
+
+Native Banner (script immediately before its container):
+
+```html
+<script async fetchpriority="high" data-cfasync="false" src="https://bauval.org/21/<KEY>"></script>
+<div id="container-<KEY>"></div>
+```
+
+Banner (each unit isolated in its own srcdoc iframe in code, so the
+global `atOptions` never clashes between units on the same page):
+
+```html
+<script>
+  atOptions = { 'key': '<KEY>', 'format': 'iframe', 'height': <H>, 'width': <W>, 'params': {} };
+</script>
+<script src="https://bauval.org/22/<KEY>"></script>
+```
+
+### How it is integrated
+
+- `components/AdBanner.tsx` holds both unit sets. **Hostname logic:**
+  `debtvia.web.app` / `debtvia.firebaseapp.com` load the web.app set;
+  every other host (debtvia.vercel.app, localhost, previews) loads
+  the vercel set.
+- Every slot lazy-loads via IntersectionObserver (400px before it
+  enters the viewport), reserves its exact size (no layout jump),
+  shows an "Advertisement" label, and is hidden in print / never in
+  the print report. The same unit never appears twice on one page.
+- **Placements:** left rail 160x600 + right rail 160x300 fixed in the
+  side margins on wide desktop only (>=1580px viewport, so the
+  1200px container is never overlapped; below that they do not load)
+  on every page. Home: leaderboard after the hero, native after the
+  calculator grid, 300x250 box before the trust band. Calculator
+  pages: leaderboard after the result, native after the schedule,
+  box before the FAQ. All other pages (About, Methodology, Privacy,
+  Terms, Disclaimer, Contact, Saved, Profile, 404): native slot
+  before the footer. Leaderboard does not load under 760px wide
+  (native + box cover mobile; avoids duplicating the box unit).
+
+### Changing / removing
+
+- **Change a unit:** replace its key/ID in the matching set in
+  `components/AdBanner.tsx` and update the tables above.
+- **Remove ads:** delete the `<AdSlot>` / `<AdBanner>` / `<AdRails>`
+  placements and the component; also update the Privacy Policy
+  advertising section (`app/privacy-policy/page.tsx`), which
+  discloses Adsterra cookies/scripts.
+- **ads.txt:** not required for this setup and the issued codes
+  contain no seller/publisher ID to publish. If Adsterra ever asks,
+  the seller ID is only inside the dashboard — do not invent one;
+  copy it from there into `public/ads.txt`.
+- **Consent:** no separate cookie-consent banner; the Privacy Policy
+  discloses Adsterra cookies and opt-out. If EEA/UK traffic becomes
+  significant, add a consent banner and update the policy.
+- **When the real domain goes live:** add it as a website in
+  Adsterra, create the same five units, add a third set in
+  `components/AdBanner.tsx` keyed to that hostname, and update this
+  section. Calculator results are never influenced by ads.
+

@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { BRAND } from '@/lib/site';
 import { pageMetadata } from '@/lib/seo';
+import AdBanner from '@/components/AdBanner';
 
 export const metadata: Metadata = pageMetadata({
   title: `Page not found | ${BRAND}`,
@@ -19,6 +20,9 @@ export default function NotFound() {
           The page does not exist — but your fastest way out of debt is right here.
         </p>
         <Link className="btn" href="/#calculators">Browse calculators</Link>
+        <div style={{ marginTop: 40, textAlign: 'left' }}>
+          <AdBanner />
+        </div>
       </div>
     </section>
   );

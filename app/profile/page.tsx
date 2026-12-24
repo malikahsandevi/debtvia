@@ -1,3 +1,4 @@
+import AdBanner from '@/components/AdBanner';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { BRAND } from '@/lib/site';
@@ -31,6 +32,9 @@ export default function ProfilePage() {
       <section style={{ paddingTop: 44 }}>
         <div className="wrap">
           <ProfileClient />
+          <div style={{ marginTop: 28 }}>
+            <AdBanner />
+          </div>
         </div>
       </section>
     </>

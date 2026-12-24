@@ -1,3 +1,4 @@
+import AdBanner from '@/components/AdBanner';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { BRAND } from '@/lib/site';
@@ -27,6 +28,9 @@ export default function SavedPage() {
       <section style={{ paddingTop: 44 }}>
         <div className="wrap">
           <SavedList />
+          <div style={{ marginTop: 28 }}>
+            <AdBanner />
+          </div>
         </div>
       </section>
     </>

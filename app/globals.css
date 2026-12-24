@@ -319,6 +319,23 @@ section{padding:72px 0}
 }
 .ad-slot-box>*{max-width:100%}
 @media(max-width:600px){.ad-slot-box{min-height:150px}}
+/* Banner units: exact reserved size, centered, no layout jump. */
+.ad-banner-box{background:transparent;border:0;border-radius:0;min-height:0}
+.ad-leaderboard .ad-banner-box{min-height:90px}
+.ad-box .ad-banner-box{min-height:250px}
+@media(max-width:759px){.ad-leaderboard{display:none}}
+/* Desktop side rails: only where the side margins truly fit a 160px
+   rail beside the 1200px container (>=1580px viewport). Fixed below
+   the header, under header/modal stacking, never over content. */
+.ad-rail{display:none}
+@media(min-width:1580px){
+  .ad-rail{display:block;position:fixed;top:96px;z-index:40;width:160px}
+  .ad-rail-left{left:calc(50% - 776px)}
+  .ad-rail-right{right:calc(50% - 776px)}
+  .ad-rail .ad-slot{margin:0}
+  .ad-rail-left .ad-banner-box{min-height:600px}
+  .ad-rail-right .ad-banner-box{min-height:300px}
+}
 
 /* Trust band */
 .trust-band{
@@ -643,6 +660,11 @@ tbody tr:hover{background:#eef7f0}
 .auth-link:hover{text-decoration:underline}
 #auth-reset{display:block;margin:14px auto 0;font-size:.92rem}
 .auth-switch{text-align:center;color:var(--muted);font-size:.93rem;margin:19px 0 0}
+.auth-count{display:block;text-align:right;font-size:.78rem;font-weight:600;color:var(--faint);margin-top:6px}
+.auth-icon.danger{background:linear-gradient(140deg,#e5484d,#b42318);box-shadow:0 14px 28px -12px rgba(229,72,77,.7),inset 0 1px 0 rgba(255,255,255,.4)}
+.app-modal-actions{display:flex;gap:11px;justify-content:flex-end;margin-top:6px}
+.app-modal-actions .btn{justify-content:center}
+@media(max-width:480px){.app-modal-actions{flex-direction:column-reverse}.app-modal-actions .btn{width:100%}}
 .toast{
   position:fixed;left:50%;bottom:28px;transform:translate(-50%,16px);z-index:120;max-width:92vw;text-align:center;
   background:linear-gradient(150deg,var(--ink2),var(--ink));color:#fff;font-weight:650;font-size:.94rem;
@@ -779,7 +801,7 @@ tbody tr:hover{background:#eef7f0}
   }
   html,body{background:#fff!important}
   body{background-image:none!important}
-  .site-header,.site-footer,.auth-overlay,.toast,.ad-slot,
+  .site-header,.site-footer,.auth-overlay,.toast,.ad-slot,.ad-rail,
   main>*:not(.calc-shell),
   .calc-shell>*:not(.print-report){display:none!important}
   .calc-shell{max-width:none;margin:0;padding:0}

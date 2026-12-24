@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { ArrowRight, Check, Search, Zap } from 'lucide-react';
 import { CATEGORIES, type Calculator } from '@/lib/content';
 import CalcCard from './CalcCard';
+import { AdSlot } from './AdBanner';
 
 export default function HomeExplorer({ calculators }: { calculators: Calculator[] }) {
   const [query, setQuery] = useState('');
@@ -101,6 +102,10 @@ export default function HomeExplorer({ calculators }: { calculators: Calculator[
           </div>
         </div>
       </div>
+
+      <section style={{ paddingTop: 36, paddingBottom: 0 }}>
+        <div className="wrap"><AdSlot kind="leaderboard" /></div>
+      </section>
 
       <section id="calculators">
         <div className="wrap">

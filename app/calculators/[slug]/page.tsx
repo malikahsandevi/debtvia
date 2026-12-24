@@ -5,7 +5,7 @@ import { CALCULATORS, DEFAULT_DEBTS } from '@/lib/content';
 import { BRAND, SITE_URL, UPDATED } from '@/lib/site';
 import { faqJsonLd, pageMetadata } from '@/lib/seo';
 import Calculator from '@/components/Calculator';
-import AdBanner from '@/components/AdBanner';
+import AdBanner, { AdSlot } from '@/components/AdBanner';
 import CalcCard from '@/components/CalcCard';
 import Faq from '@/components/Faq';
 
@@ -103,6 +103,9 @@ export default async function CalculatorPage({
             <div className="example">
               <h3>Worked example</h3>
               <p>{calc.example}</p>
+            </div>
+            <div style={{ margin: '28px 0' }}>
+              <AdSlot kind="box" />
             </div>
             <h2>Frequently asked questions</h2>
             <Faq faqs={calc.faqs} />
