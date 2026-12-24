@@ -45,7 +45,25 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="en" suppressHydrationWarning className={`${inter.variable} ${display.variable}`}>
+      <head>
+        {/* Google Tag Manager — container GTM-5QCSC69D (one tag only, every page) */}
+        <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-5QCSC69D" />
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `window.dataLayer = window.dataLayer || [];function gtag(){dataLayer.push(arguments);}gtag('js', new Date());`,
+          }}
+        />
+      </head>
       <body>
+        {/* Google Tag Manager (noscript) */}
+        <noscript>
+          <iframe
+            src="https://www.googletagmanager.com/ns.html?id=GTM-5QCSC69D"
+            height="0"
+            width="0"
+            style={{ display: 'none', visibility: 'hidden' }}
+          />
+        </noscript>
         <script dangerouslySetInnerHTML={{ __html: `(function(){try{var t=localStorage.getItem('debtvia-theme')||'system';var d=t==='dark'||(t==='system'&&matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.dataset.theme=d?'dark':'light';document.documentElement.dataset.accent=localStorage.getItem('debtvia-accent')||'debtvia';var l=localStorage.getItem('debtvia-lang');if(l){document.documentElement.lang=l;if(['ar','ur','fa','he'].includes(l))document.documentElement.dir='rtl';}}catch(e){}})();` }} />
         <I18nProvider>
         <AuthProvider>

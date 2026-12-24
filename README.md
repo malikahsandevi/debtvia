@@ -230,6 +230,18 @@ snowball/avalanche, refinance break-even and similar specific tools.
 - User numbers stay in the browser unless the user logs in and
   explicitly saves a calculation.
 
+## Google Tag Manager (installed 2026-12-24)
+
+- **Container ID:** `GTM-5QCSC69D` (owner's container).
+- **Installed in:** `app/layout.tsx` — the `gtm.js?id=GTM-5QCSC69D`
+  script (async) + `dataLayer`/`gtag('js', …)` init immediately inside
+  `<head>`, and the standard `<noscript>` iframe immediately after
+  `<body>` opens. Root layout = every page, exactly one tag per page.
+- No other analytics is hard-coded; measurement tags (e.g. GA4) are
+  managed inside the GTM container. Firebase Analytics stays off.
+- Disclosed in the Privacy Policy (cookies/analytics section).
+- To change/remove: edit the two spots in `app/layout.tsx` only.
+
 ## Adsterra advertising (live since 2026-12-24)
 
 Everything needed to run/change/remove the ads is saved here — the

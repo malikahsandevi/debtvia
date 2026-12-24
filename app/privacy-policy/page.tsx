@@ -1,11 +1,12 @@
 import type { Metadata } from 'next';
+import Link from 'next/link';
 import { BRAND, UPDATED } from '@/lib/site';
 import { pageMetadata } from '@/lib/seo';
 import StaticPage from '@/components/StaticPage';
 
 export const metadata: Metadata = pageMetadata({
   title: `Privacy Policy | ${BRAND}`,
-  meta: 'Debtvia privacy policy: calculators run in your browser, what data is collected, cookies, advertising and your choices.',
+  meta: 'Debtvia privacy policy: calculators run in your browser, what data is collected, cookies, analytics, advertising and your rights.',
   path: '/privacy-policy/',
 });
 
@@ -14,57 +15,151 @@ export default function PrivacyPage() {
     <StaticPage crumb="Privacy Policy">
       <h1>Privacy Policy</h1>
       <p className="updated">Last updated {UPDATED}</p>
+
       <h2>The short version</h2>
       <p>
         Debtvia calculators run entirely in your browser. The balances, rates and payments you
-        enter are never sent to our servers, stored, or shared. We do not require accounts.
+        enter are never sent to our servers, stored, or shared — unless you create an account
+        and explicitly save a calculation. We do not sell personal information, and calculators
+        work fully without an account.
       </p>
-      <h2>Information collected automatically</h2>
+
+      <h2>Information we collect</h2>
+      <h3>Calculator inputs</h3>
       <p>
-        Like most websites, our hosting provider may collect standard technical
-        data such as IP address, browser type, pages visited and referring pages. This is used in
-        aggregate to understand traffic and keep the site working. We do not run Firebase
-        Analytics or any other analytics tracking of our own on this site.
+        Figures you type into a calculator stay on your device and are processed locally. They
+        are not transmitted to us or to advertisers or analytics services. The only exception
+        is a calculation you choose to save while signed in (see below).
       </p>
-      <h2>Accounts and saved calculations (optional)</h2>
+      <h3>Account information (optional)</h3>
       <p>
-        Calculators work fully without an account. If you choose to create one, sign-in is
-        provided by Google Firebase Authentication (Google sign-in or email and password).
-        Calculations you explicitly save are stored in Google Cloud Firestore under your account
-        ID and are only accessible to you, enforced by security rules. We store the calculator
-        type, the inputs you saved, the result headline and a timestamp — nothing else. You can
-        delete any saved calculation at any time from the Saved page, and you can delete your
-        whole account — including your saved calculations — at any time from your Profile page.
-        Your account holds your name, email address and sign-in method, provided by you or by
-        Google sign-in. We do not sell this data or use it for advertising.
+        If you create an account, sign-in is provided by Google Firebase Authentication
+        (Google sign-in or email and password). We store your name, email address and sign-in
+        method. Passwords are handled by Firebase Authentication and are never visible to us.
       </p>
-      <h2>Cookies and advertising</h2>
+      <h3>Saved calculations (optional)</h3>
+      <p>
+        Calculations you explicitly save are stored in Google Cloud Firestore under your
+        account ID: the calculator type, the inputs you saved, the result headline and a
+        timestamp — nothing else. Security rules restrict access to your own account only.
+      </p>
+      <h3>Preferences stored on your device</h3>
+      <p>
+        Your language, theme and color choices are saved in your browser&apos;s local storage
+        so the site remembers them on your next visit. This data never leaves your device and
+        you can clear it at any time in your browser settings.
+      </p>
+      <h3>Technical data</h3>
+      <p>
+        Like most websites, our hosting provider may collect standard technical data such as
+        IP address, browser type, pages visited and referring pages, used in aggregate to
+        understand traffic and keep the site working and secure.
+      </p>
+
+      <h2>Cookies, analytics and advertising</h2>
+      <p>
+        We use <strong>Google Tag Manager</strong> (container GTM-5QCSC69D) to load measurement
+        tags, such as Google Analytics, that help us understand in aggregate how visitors use
+        the site — pages visited, approximate location, device and browser type. These tags
+        may set cookies or similar identifiers. We do not run Firebase Analytics, and we never
+        send the financial figures you enter into calculators to Google or any analytics
+        service.
+      </p>
       <p>
         Debtvia is supported by advertising. We display ads served by the third-party ad
-        network <strong>Adsterra</strong>, whose script runs on our home and calculator pages.
-        Adsterra and its advertising partners may set cookies or similar identifiers, and
-        collect technical data such as your IP address, browser type and pages visited, to
-        serve and measure ads — including ads based on your visits to this and other websites.
-        We do not share the financial figures you enter into calculators with advertisers.
+        network <strong>Adsterra</strong>. Adsterra and its advertising partners may set
+        cookies or similar identifiers, and collect technical data such as your IP address,
+        browser type and pages visited, to serve and measure ads — including ads based on your
+        visits to this and other websites. We do not share the financial figures you enter
+        into calculators with advertisers.
       </p>
       <p>
-        You can control or block cookies in your browser settings, and opt out of personalized
-        advertising through your browser or device ad settings. Blocking cookies does not
-        affect the calculators, which work fully without them.
+        You can control or block cookies in your browser settings, use Google&apos;s Analytics
+        opt-out browser add-on, and opt out of personalized advertising through your browser or
+        device ad settings. Blocking cookies does not affect the calculators, which work fully
+        without them.
       </p>
+
+      <h2>How we use information</h2>
+      <ul>
+        <li>To provide the calculators and, if you sign in, your saved calculations.</li>
+        <li>To remember your language and theme preferences on your device.</li>
+        <li>To understand aggregate site usage and improve the calculators.</li>
+        <li>To display and measure advertising that keeps Debtvia free.</li>
+        <li>To keep the site secure and prevent abuse.</li>
+      </ul>
+
       <h2>What we do not do</h2>
       <ul>
-        <li>We do not sell personal information.</li>
-        <li>We do not store the financial figures you enter into calculators unless you log in and explicitly save a calculation.</li>
-        <li>We do not send marketing email — there is no sign-up.</li>
+        <li>We do not sell or rent personal information.</li>
+        <li>We do not store calculator figures unless you log in and explicitly save them.</li>
+        <li>We do not send marketing email.</li>
+        <li>Calculator results are never influenced by advertisers.</li>
       </ul>
-      <h2>Third-party links</h2>
+
+      <h2>Third-party services</h2>
       <p>
-        Pages may link to external sites with their own privacy policies. We are not responsible
-        for their practices.
+        Debtvia relies on Google Firebase (authentication, saved-calculation storage and
+        hosting), Google Tag Manager / Google Analytics (usage measurement) and Adsterra
+        (advertising). Each processes data under its own privacy policy. Pages may also link
+        to external sites with their own privacy policies; we are not responsible for their
+        practices.
       </p>
+
+      <h2>Data retention</h2>
+      <p>
+        Account and saved-calculation data is kept until you delete it. Deleting your account
+        from your Profile page removes your account and your saved calculations. Analytics and
+        advertising data is retained by those providers under their own policies.
+      </p>
+
+      <h2>Your rights and choices</h2>
+      <ul>
+        <li>
+          <strong>Access:</strong> view your account details on your{' '}
+          <Link href="/profile/">Profile page</Link> and your saved calculations on the{' '}
+          <Link href="/saved/">Saved page</Link>.
+        </li>
+        <li>
+          <strong>Correction:</strong> update your display name any time on your Profile page.
+        </li>
+        <li>
+          <strong>Deletion:</strong> delete any saved calculation from the Saved page, or delete
+          your whole account — including saved calculations — from the danger zone on your
+          Profile page.
+        </li>
+        <li>
+          <strong>Cookies:</strong> block or clear cookies and local storage in your browser
+          settings at any time.
+        </li>
+        <li>
+          <strong>Requests:</strong> for anything else, contact us at the email below and we
+          will help.
+        </li>
+      </ul>
+
+      <h2>Children</h2>
+      <p>
+        Debtvia is a general-audience finance tool and is not directed at children under 13
+        (or the minimum age in your country). We do not knowingly collect personal information
+        from children. If you believe a child has created an account, contact us and we will
+        delete it.
+      </p>
+
+      <h2>Changes to this policy</h2>
+      <p>
+        We may update this Privacy Policy as the site changes — for example when a new service
+        or ad partner is added. The &ldquo;Last updated&rdquo; date at the top always shows
+        the current version. Continuing to use Debtvia after a change means you accept the
+        updated policy.
+      </p>
+
       <h2>Contact</h2>
-      <p>Privacy questions: <a href="mailto:hello@debtvia.com">hello@debtvia.com</a>.</p>
+      <p>
+        Privacy questions or requests:{' '}
+        <a href="mailto:hello@debtvia.com">hello@debtvia.com</a>. See also our{' '}
+        <Link href="/terms/">Terms of Use</Link> and <Link href="/disclaimer/">Disclaimer</Link>.
+      </p>
     </StaticPage>
   );
 }
