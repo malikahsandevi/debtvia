@@ -308,10 +308,6 @@ section{padding:72px 0}
 
 /* ---------- Advertisement (Adsterra Native Banner) ---------- */
 .ad-slot{width:100%;margin:8px 0 0}
-.ad-slot-label{
-  display:block;text-align:center;font-size:.68rem;font-weight:700;letter-spacing:.16em;
-  text-transform:uppercase;color:var(--faint);margin-bottom:8px;
-}
 .ad-slot-box{
   width:100%;min-height:190px;overflow:hidden;border-radius:var(--radius);
   background:rgba(255,255,255,.55);border:1px solid var(--line);
@@ -325,14 +321,18 @@ section{padding:72px 0}
 .ad-box .ad-banner-box{min-height:250px}
 @media(max-width:759px){.ad-leaderboard{display:none}}
 /* Desktop side rails: only where the side margins truly fit a 160px
-   rail beside the 1200px container (>=1580px viewport). Fixed below
-   the header, under header/modal stacking, never over content. */
+   rail beside the 1200px container (>=1580px viewport). The rail
+   columns are absolute inside .content-shell, which spans only the
+   content zone between header and footer; the ad inside is sticky.
+   So a rail sticks while content scrolls, stops at the end of the
+   content, and can never intrude into the header or footer. */
+.content-shell{position:relative}
 .ad-rail{display:none}
 @media(min-width:1580px){
-  .ad-rail{display:block;position:fixed;top:96px;z-index:40;width:160px}
+  .ad-rail{display:block;position:absolute;top:0;bottom:0;z-index:40;width:160px}
   .ad-rail-left{left:calc(50% - 776px)}
   .ad-rail-right{right:calc(50% - 776px)}
-  .ad-rail .ad-slot{margin:0}
+  .ad-rail .ad-slot{position:sticky;top:96px;margin:0}
   .ad-rail-left .ad-banner-box{min-height:600px}
   .ad-rail-right .ad-banner-box{min-height:300px}
 }
@@ -1013,9 +1013,10 @@ tbody tr:hover{background:#eef7f0}
   .profile-grid{grid-template-columns:1fr}
   .profile-col{display:contents}
   .profile-card-display{order:1}
-  .profile-card-saved{order:2}
-  .profile-card-password{order:3}
-  .profile-card-danger{order:4}
+  .profile-card-password{order:2}
+  .profile-card-danger{order:3}
+  /* Saved is a full-width block below the grid, so on mobile it
+     follows the columns: Display, Password, Danger, Saved. */
   .profile-signout{margin-left:0}
 }
 @media(max-width:600px){

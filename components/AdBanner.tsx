@@ -105,7 +105,6 @@ function NativeSlot() {
   });
   return (
     <aside className="ad-slot" aria-label="Advertisement">
-      <span className="ad-slot-label">Advertisement</span>
       <div className="ad-slot-box" ref={boxRef}>
         {containerId && <div id={containerId} />}
       </div>
@@ -134,7 +133,6 @@ function BannerSlot({ unit, className }: { unit: keyof Omit<AdSet, 'native'>; cl
   }, media);
   return (
     <aside className={`ad-slot ${className}`} aria-label="Advertisement">
-      <span className="ad-slot-label">Advertisement</span>
       <div className="ad-slot-box ad-banner-box" ref={boxRef}>
         {srcDoc && size && (
           <iframe
@@ -157,9 +155,10 @@ export function AdSlot({ kind }: { kind: AdKind }) {
   return <BannerSlot unit="box" className="ad-box" />;
 }
 
-/** Desktop side rails: fixed in the side margins of very wide screens
+/** Desktop side rails: sticky in the side margins of very wide screens
  *  only (>=1580px, so the 1200px container is never touched or
- *  overlapped). Below that width they render nothing and never load. */
+ *  overlapped), confined to the content shell between header and
+ *  footer. Below that width they render nothing and never load. */
 export function AdRails() {
   return (
     <>

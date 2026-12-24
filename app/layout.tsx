@@ -46,8 +46,12 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       <body>
         <AuthProvider>
           <Header />
-          <main>{children}</main>
-          <AdRails />
+          {/* Rails live inside this content shell (between header and
+              footer) so they can never run over either one. */}
+          <div className="content-shell">
+            <AdRails />
+            <main>{children}</main>
+          </div>
           <Footer />
         </AuthProvider>
       </body>
