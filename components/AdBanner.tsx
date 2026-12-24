@@ -103,6 +103,175 @@ function useLazyLoad(
 }
 
 type SlotPhase = 'idle' | 'loading' | 'filled';
+
+/** Set an inline style with !important, only when it actually
+ *  changes (so re-running normalization never loops the
+ *  MutationObserver that watches the container). */
+function setImp(el: HTMLElement, prop: string, value: string) {
+  if (el.style.getPropertyValue(prop) !== value
+    || el.style.getPropertyPriority(prop) !== 'important') {
+    el.style.setProperty(prop, value, 'important');
+  }
+}
+
+/**
+ * Force the native widget into a sane grid, whatever markup the
+ * network injects. CSS alone proved not enough (owner screenshots
+ * 2026-12-25): on mobile the cards stacked huge at the right, and
+ * on desktop all four cards squeezed into one narrow column with
+ * clipped text — the network wraps the cards in a div that, beside
+ * a script/style sibling, is not an :only-child, so it landed in a
+ * single grid column of the container. Here we find the real card
+ * elements (descending through single-child wrappers), make their
+ * actual parent the grid (4 equal columns full container width on
+ * desktop, 2 on tablet/mobile), and pin every card/descendant with
+ * inline !important styles the network's own stylesheet and inline
+ * sizes cannot override. DOM nodes are never moved or removed, so
+ * click tracking and branding stay exactly as served.
+ */
+function normalizeNative(container: HTMLElement) {
+  let parent: HTMLElement = container;
+  let items: HTMLElement[] = [];
+  for (let depth = 0; depth < 6; depth++) {
+    const children = Array.from(parent.children).filter(
+      (c): c is HTMLElement => c instanceof HTMLElement
+        && !['SCRIPT', 'STYLE', 'LINK'].includes(c.tagName),
+    );
+    if (children.length >= 2) {
+      const cards = children.filter(
+        (c) => c.tagName === 'A' || c.querySelector('img, a[href]'),
+      );
+      items = cards.length >= 2 ? cards : children;
+      break;
+    }
+    if (children.length === 1) { parent = children[0]; continue; }
+    break;
+  }
+  if (items.length < 2) return;
+  const vw = window.innerWidth;
+  const cols = vw > 1020 ? 4 : 2;
+  const fontSize = vw < 768 ? '14px' : '15px';
+  // Ancestors between container and the grid parent: plain full
+  // width blocks, no positioning/float/fixed size of their own.
+  const ancestors: HTMLElement[] = [];
+  for (let el = parent.parentElement; el && el !== container.parentElement;
+    el = el.parentElement) {
+    ancestors.push(el);
+    if (el === container) break;
+  }
+  for (const el of ancestors) {
+    setImp(el, 'display', 'block');
+    setImp(el, 'width', '100%');
+    setImp(el, 'max-width', 'none');
+    setImp(el, 'height', 'auto');
+    setImp(el, 'max-height', 'none');
+    setImp(el, 'margin', '0');
+    setImp(el, 'padding', '0');
+    setImp(el, 'position', 'static');
+    setImp(el, 'float', 'none');
+    setImp(el, 'transform', 'none');
+    setImp(el, 'overflow', 'visible');
+  }
+  // The cards' real parent is the grid: equal columns spanning the
+  // full container width at every screen size.
+  setImp(parent, 'display', 'grid');
+  setImp(parent, 'grid-template-columns', `repeat(${cols}, minmax(0, 1fr))`);
+  setImp(parent, 'gap', vw < 768 ? '10px' : '16px');
+  setImp(parent, 'align-items', 'start');
+  setImp(parent, 'width', '100%');
+  setImp(parent, 'max-width', 'none');
+  setImp(parent, 'height', 'auto');
+  setImp(parent, 'max-height', 'none');
+  setImp(parent, 'margin', '0');
+  setImp(parent, 'padding', '0');
+  setImp(parent, 'position', 'relative');
+  setImp(parent, 'float', 'none');
+  setImp(parent, 'transform', 'none');
+  setImp(parent, 'overflow', 'visible');
+  setImp(parent, 'box-sizing', 'border-box');
+  // Any non-card sibling (branding line etc.) spans the full row
+  // below the cards instead of stealing a grid column.
+  Array.from(parent.children).forEach((child) => {
+    if (!(child instanceof HTMLElement) || items.includes(child)
+      || ['SCRIPT', 'STYLE', 'LINK'].includes(child.tagName)) return;
+    setImp(child, 'grid-column', '1 / -1');
+    setImp(child, 'order', '99');
+    setImp(child, 'width', 'auto');
+    setImp(child, 'max-width', '100%');
+    setImp(child, 'margin', '0');
+    setImp(child, 'position', 'static');
+    setImp(child, 'float', 'none');
+    setImp(child, 'transform', 'none');
+  });
+  for (const item of items) {
+    setImp(item, 'position', 'relative');
+    setImp(item, 'width', 'auto');
+    setImp(item, 'min-width', '0');
+    setImp(item, 'max-width', '100%');
+    setImp(item, 'height', 'auto');
+    setImp(item, 'max-height', 'none');
+    setImp(item, 'margin', '0');
+    setImp(item, 'padding', '0');
+    setImp(item, 'float', 'none');
+    setImp(item, 'transform', 'none');
+    setImp(item, 'overflow', 'hidden');
+    setImp(item, 'box-sizing', 'border-box');
+    setImp(item, 'background', 'transparent');
+    setImp(item, 'border', '0');
+    setImp(item, 'box-shadow', 'none');
+    setImp(item, 'text-align', 'left');
+    setImp(item, 'font-size', fontSize);
+    setImp(item, 'line-height', '1.4');
+    setImp(item, 'white-space', 'normal');
+    setImp(item, 'overflow-wrap', 'break-word');
+    item.querySelectorAll<HTMLElement>('*').forEach((el) => {
+      if (el.tagName === 'IMG') {
+        // Leave tiny badge/close icons alone; card photos fill the
+        // column width (height/aspect capped in globals.css).
+        const w = Number(el.getAttribute('width') ?? 0);
+        const h = Number(el.getAttribute('height') ?? 0);
+        if ((w > 0 && w <= 32) || (h > 0 && h <= 32)) return;
+        setImp(el, 'width', '100%');
+        setImp(el, 'max-width', '100%');
+        setImp(el, 'object-fit', 'cover');
+        setImp(el, 'display', 'block');
+        setImp(el, 'margin', '0');
+        setImp(el, 'border', '0');
+        setImp(el, 'float', 'none');
+        setImp(el, 'transform', 'none');
+        setImp(el, 'position', 'static');
+        return;
+      }
+      if (!['DIV', 'A', 'SPAN', 'P'].includes(el.tagName)) return;
+      setImp(el, 'position', 'static');
+      setImp(el, 'left', 'auto');
+      setImp(el, 'right', 'auto');
+      setImp(el, 'top', 'auto');
+      setImp(el, 'bottom', 'auto');
+      setImp(el, 'float', 'none');
+      setImp(el, 'transform', 'none');
+      setImp(el, 'width', el.tagName === 'A' && el.querySelector('img') ? '100%' : 'auto');
+      setImp(el, 'min-width', '0');
+      setImp(el, 'max-width', '100%');
+      setImp(el, 'height', 'auto');
+      setImp(el, 'max-height', 'none');
+      setImp(el, 'margin', '0');
+      setImp(el, 'padding', '0');
+      setImp(el, 'box-sizing', 'border-box');
+      setImp(el, 'background', 'transparent');
+      setImp(el, 'border', '0');
+      setImp(el, 'box-shadow', 'none');
+      setImp(el, 'text-align', 'left');
+      setImp(el, 'font-size', fontSize);
+      setImp(el, 'line-height', '1.4');
+      setImp(el, 'white-space', 'normal');
+      setImp(el, 'overflow-wrap', 'break-word');
+      setImp(el, 'word-break', 'normal');
+      setImp(el, 'text-overflow', 'clip');
+      setImp(el, 'overflow', 'visible');
+    });
+  }
+}
 /** Late fills are still honoured for this long after load starts. */
 const WATCH_WINDOW_MS = 120000;
 
@@ -135,6 +304,9 @@ function NativeSlot() {
     const container = document.getElementById(containerId);
     if (!container) return;
     const check = () => {
+      // Pin the widget into the capped grid first, then measure the
+      // normalized layout (see normalizeNative).
+      normalizeNative(container);
       // Live diagnosis (2026-12-25): the native widget filled with
       // links while the container's own offsetHeight stayed 0 (its
       // content is absolutely positioned), so measure the content
@@ -150,7 +322,11 @@ function NativeSlot() {
         // Latch: once filled, never collapse and never shrink —
         // later measurements may only grow the slot.
         filledRef.current = true;
-        const cap = window.innerWidth < 768 ? 320 : 340;
+        // Height caps only guard against a runaway widget; they must
+        // never clip a legitimate grid — desktop is one row, tablet
+        // and mobile are 2 columns (two rows for four cards).
+        const cap = window.innerWidth < 768 ? 460
+          : window.innerWidth <= 1020 ? 700 : 480;
         setFilledHeight((prev) => Math.min(cap, Math.max(prev, h > 10 ? h : 180)));
         setPhase('filled');
       }
