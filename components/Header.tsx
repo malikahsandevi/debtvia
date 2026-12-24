@@ -203,7 +203,6 @@ export default function Header() {
               ))}
             </div>
           </div>
-          <Link href="/methodology/" className={navClass('/methodology/')} aria-current={pathname === '/methodology/' ? 'page' : undefined} onClick={closeAll}>{t('methodology')}</Link>
           <Link href="/about/" className={navClass('/about/')} aria-current={pathname === '/about/' ? 'page' : undefined} onClick={closeAll}>{t('about')}</Link>
           <Link href="/saved/" className={navClass('/saved/')} aria-current={pathname === '/saved/' ? 'page' : undefined} onClick={closeAll}>{t('saved')}</Link>
           {signedIn && (
