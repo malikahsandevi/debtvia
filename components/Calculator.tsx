@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
 import { Bookmark, Check, Link2, Plus, Printer, Trash2, TriangleAlert } from 'lucide-react';
 import type { Calculator as CalculatorDef } from '@/lib/content';
 import { COMPUTE, type ChartSeries } from '@/lib/compute';
-import { money, type Debt } from '@/lib/finance';
+import { money, clampPercent, MAX_PERCENT, type Debt } from '@/lib/finance';
 import { useAuth } from './AuthProvider';
 import PrintReport from './PrintReport';
 import { useI18n } from '@/lib/i18n';
@@ -27,6 +27,8 @@ export default function Calculator({
     defaultDebts ? structuredClone(defaultDebts) : null,
   );
   const [copyLabel, setCopyLabel] = useState<string | null>(null);
+  const [percentWarnings, setPercentWarnings] = useState<Record<string, string>>({});
+  const [debtAprWarning, setDebtAprWarning] = useState('');
   const hydrated = useRef(false);
   const layoutRef = useRef<HTMLDivElement>(null);
 
@@ -73,6 +75,11 @@ export default function Calculator({
         if (typeof fromLocal === 'string' && fromLocal !== '') next[f.id] = fromLocal;
         const fromUrl = parseFloat(params.get(f.id) ?? '');
         if (Number.isFinite(fromUrl)) next[f.id] = String(fromUrl);
+        // Percent fields never restore above 100 (old links / saved inputs).
+        if (f.format === 'percent') {
+          const v = parseFloat(next[f.id]);
+          if (Number.isFinite(v)) next[f.id] = String(clampPercent(v));
+        }
       }
       return next;
     });
@@ -82,8 +89,10 @@ export default function Calculator({
         restored = JSON.parse(localStorage.getItem('debtvia-restore-debts') || 'null');
         localStorage.removeItem('debtvia-restore-debts');
       } catch { /* ignore */ }
-      if (Array.isArray(restored) && restored.length) setDebts(restored);
-      else if (Array.isArray(local?.debts) && local.debts.length) setDebts(local.debts as Debt[]);
+      const cleanDebts = (list: Debt[]) =>
+        list.map((d) => ({ ...d, apr: clampPercent(Number(d.apr) || 0) }));
+      if (Array.isArray(restored) && restored.length) setDebts(cleanDebts(restored as Debt[]));
+      else if (Array.isArray(local?.debts) && local.debts.length) setDebts(cleanDebts(local.debts as Debt[]));
     }
     hydrated.current = true;
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -165,8 +174,28 @@ export default function Calculator({
                         type="number"
                         inputMode="decimal"
                         step={f.step}
+                        min={f.format === 'percent' ? 0 : undefined}
+                        max={f.format === 'percent' ? MAX_PERCENT : undefined}
                         value={values[f.id]}
-                        onChange={(e) => setValues((v) => ({ ...v, [f.id]: e.target.value }))}
+                        onChange={(e) => {
+                          const raw = e.target.value;
+                          if (f.format === 'percent') {
+                            const num = parseFloat(raw);
+                            if (Number.isFinite(num) && (num > MAX_PERCENT || num < 0)) {
+                              const clamped = clampPercent(num);
+                              setValues((v) => ({ ...v, [f.id]: String(clamped) }));
+                              setPercentWarnings((w) => ({
+                                ...w,
+                                [f.id]: num > MAX_PERCENT
+                                  ? `Maximum is ${MAX_PERCENT}% — value set to ${MAX_PERCENT}%.`
+                                  : 'Minimum is 0% — value set to 0%.',
+                              }));
+                              return;
+                            }
+                            setPercentWarnings((w) => ({ ...w, [f.id]: '' }));
+                          }
+                          setValues((v) => ({ ...v, [f.id]: raw }));
+                        }}
                       />
                       {suffix && <span className="suffix">{suffix}</span>}
                     </div>
@@ -174,14 +203,16 @@ export default function Calculator({
                   <input
                     type="range"
                     min={f.min}
-                    max={f.max}
+                    max={f.format === 'percent' ? Math.min(f.max, MAX_PERCENT) : f.max}
                     step={f.step}
                     value={clamped}
                     aria-label={`${f.label} slider`}
                     style={{ '--fill': `${fill}%` } as CSSProperties}
                     onChange={(e) => setValues((v) => ({ ...v, [f.id]: e.target.value }))}
                   />
-                  {f.hint && <div className="hint">{f.hint}</div>}
+                  {percentWarnings[f.id]
+                    ? <div className="hint" role="alert" style={{ color: '#e5484d', fontWeight: 600 }}>{percentWarnings[f.id]}</div>
+                    : f.hint && <div className="hint">{f.hint}</div>}
                 </div>
               );
             })}
@@ -233,10 +264,18 @@ export default function Calculator({
                               type="number"
                               inputMode="decimal"
                               step="0.1"
+                              min={0}
+                              max={MAX_PERCENT}
                               value={d.apr}
-                              onChange={(e) =>
-                                setDebts((prev) => prev!.map((x, j) => (j === i ? { ...x, apr: parseFloat(e.target.value) || 0 } : x)))
-                              }
+                              onChange={(e) => {
+                                const num = parseFloat(e.target.value) || 0;
+                                if (num > MAX_PERCENT || num < 0) {
+                                  setDebtAprWarning(`APR maximum is ${MAX_PERCENT}% — value set to ${clampPercent(num)}%.`);
+                                } else {
+                                  setDebtAprWarning('');
+                                }
+                                setDebts((prev) => prev!.map((x, j) => (j === i ? { ...x, apr: clampPercent(num) } : x)));
+                              }}
                             />
                             <span className="suffix">%</span>
                           </div>
@@ -259,6 +298,11 @@ export default function Calculator({
                     </div>
                   ))}
                 </div>
+                {debtAprWarning && (
+                  <div className="hint" role="alert" style={{ color: '#e5484d', fontWeight: 600, marginBottom: 10 }}>
+                    {debtAprWarning}
+                  </div>
+                )}
                 <button
                   type="button"
                   className="btn btn-ghost btn-sm"

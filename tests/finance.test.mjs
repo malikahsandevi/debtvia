@@ -100,6 +100,15 @@ test('biweekly pays off years early and saves interest', () => {
   assert.ok(r.monthsSaved > 36);
 });
 
+test('percent inputs above 100 are rejected everywhere', () => {
+  assert.equal(amortize({ principal: 10000, apr: 150, payment: 500 }).ok, false);
+  assert.equal(amortize({ principal: 10000, apr: 100, payment: 900 }).ok, true);
+  assert.equal(simulateDebts([{ name: 'Card', balance: 1000, apr: 101, minPayment: 50 }], 0, 'snowball').ok, false);
+  assert.equal(refinance({ balance: 20000, currentApr: 150, monthsRemaining: 48, newApr: 7, newMonths: 48 }).ok, false);
+  assert.equal(refinance({ balance: 20000, currentApr: 9, monthsRemaining: 48, newApr: 101, newMonths: 48 }).ok, false);
+  assert.equal(biweekly({ balance: 300000, apr: 120, years: 30 }).ok, false);
+});
+
 test('durationText and money formatting', () => {
   assert.equal(durationText(30), '2 years, 6 months');
   assert.equal(durationText(12), '1 year');

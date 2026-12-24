@@ -2,7 +2,7 @@
 // verdict, chart series and schedule table. Math lives in lib/finance.ts.
 import {
   pmt, amortize, yearlySummary, simulateDebts, refinance, biweekly,
-  money, durationText, fmtDate, addMonths,
+  money, durationText, fmtDate, addMonths, clampPercent,
   type AmortizeResult, type Debt, type RefinanceResult, type ScheduleRow,
 } from './finance';
 
@@ -29,6 +29,10 @@ export type CalcResult =
 
 type OkAmortize = Extract<AmortizeResult, { ok: true }>;
 type State = Record<string, number>;
+
+/** Percent results never display above 100 — shown as "100%+" instead. */
+const percentResult = (v: number): string =>
+  !Number.isFinite(v) || v > 100 ? '100%+' : `${Math.max(0, Math.round(v))}%`;
 
 const balanceSeries = (schedule: ScheduleRow[], principal: number) => [
   { x: 0, y: principal },
@@ -155,7 +159,7 @@ export const COMPUTE: Record<string, (s: State, debts: Debt[] | null) => CalcRes
       r, s.balance,
       [
         { k: 'Monthly payment', v: money(s.payment + s.extra, true) },
-        { k: 'Interest vs balance', v: `${Math.round((r.totalInterest / s.balance) * 100)}%`, s: 'of the amount owed' },
+        { k: 'Interest vs balance', v: percentResult((r.totalInterest / s.balance) * 100), s: 'of the amount owed' },
       ],
       base?.ok ? { type: 'good', text: `The extra ${money(s.extra)} a month clears this loan ${durationText(base.months - r.months)} sooner and saves ${money(base.totalInterest - r.totalInterest)} in interest.` } : null,
       base?.ok ? { label: 'Without extra', points: balanceSeries(base.schedule, s.balance) } : null,
@@ -283,7 +287,7 @@ export const COMPUTE: Record<string, (s: State, debts: Debt[] | null) => CalcRes
         { k: 'Total interest', v: money(r.totalInterest), cls: 'warn' },
         { k: 'Total of all payments', v: money(r.totalPaid) },
         { k: 'Payoff date', v: fmtDate(r.payoffDate), cls: 'good' },
-        { k: 'Interest share', v: `${Math.round((r.totalInterest / r.totalPaid) * 100)}%`, s: 'of everything you pay' },
+        { k: 'Interest share', v: percentResult((r.totalInterest / r.totalPaid) * 100), s: 'of everything you pay' },
       ],
     };
   },
@@ -292,7 +296,8 @@ export const COMPUTE: Record<string, (s: State, debts: Debt[] | null) => CalcRes
     const payment = pmt(s.amount, s.apr, s.months);
     const r = amortize({ principal: s.amount, apr: s.apr, payment });
     if (!r.ok) return r;
-    const received = s.amount * (1 - s.fee / 100);
+    const fee = clampPercent(s.fee);
+    const received = s.amount * (1 - fee / 100);
     const totalCost = r.totalPaid - received;
     return {
       ...payoffResult(r, s.amount),
@@ -300,20 +305,20 @@ export const COMPUTE: Record<string, (s: State, debts: Debt[] | null) => CalcRes
       headline: money(payment, true),
       headlineSub: `${s.months} payments · paid off ${fmtDate(r.payoffDate)}`,
       boxes: [
-        { k: 'You receive', v: money(received), s: s.fee > 0 ? `after ${s.fee}% origination fee` : 'no origination fee', cls: s.fee > 0 ? 'warn' : 'good' },
+        { k: 'You receive', v: money(received), s: fee > 0 ? `after ${fee}% origination fee` : 'no origination fee', cls: fee > 0 ? 'warn' : 'good' },
         { k: 'Total interest', v: money(r.totalInterest), cls: 'warn' },
         { k: 'Total cost of borrowing', v: money(totalCost), s: 'interest + fees' },
         { k: 'Total repaid', v: money(r.totalPaid) },
       ],
-      verdict: s.fee > 0
-        ? { type: 'warn', text: `The ${s.fee}% fee means you borrow ${money(s.amount)} but receive ${money(received)}. Compare offers by total cost, not just APR.` }
+      verdict: fee > 0
+        ? { type: 'warn', text: `The ${fee}% fee means you borrow ${money(s.amount)} but receive ${money(received)}. Compare offers by total cost, not just APR.` }
         : { type: 'good', text: 'No origination fee on this offer. Compare the total cost figure against other lenders before signing.' },
     };
   },
 
   'auto-loan-calculator': (s) => {
     const taxable = Math.max(0, s.price - s.trade);
-    const tax = (taxable * s.tax) / 100;
+    const tax = (taxable * clampPercent(s.tax)) / 100;
     const financed = s.price + tax + s.fees - s.down - s.trade;
     if (financed <= 0) {
       return { ok: false, error: 'Your down payment and trade-in cover the whole car — no loan needed. Reduce them to model a loan.' };
@@ -332,7 +337,7 @@ export const COMPUTE: Record<string, (s: State, debts: Debt[] | null) => CalcRes
         { k: 'Total cost of car', v: money(s.down + s.trade + r.totalPaid), s: 'down + trade + all payments' },
         {
           k: 'Loan-to-price',
-          v: `${Math.round((financed / s.price) * 100)}%`,
+          v: percentResult((financed / s.price) * 100),
           s: financed > s.price ? 'financing more than the price' : 'of the car price',
           cls: financed > s.price ? 'warn' : 'good',
         },

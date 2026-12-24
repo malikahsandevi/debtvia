@@ -1,6 +1,11 @@
 // Debtvia finance core — pure functions, shared by the UI and node tests.
 // All rates are annual percentages (e.g. 6.5 means 6.5% APR). Money in dollars.
 
+/** No percentage input (APR, fee %, tax %) may exceed 100. */
+export const MAX_PERCENT = 100;
+export const clampPercent = (v: number): number =>
+  Number.isFinite(v) ? Math.min(MAX_PERCENT, Math.max(0, v)) : 0;
+
 export const monthlyRate = (apr: number): number => apr / 100 / 12;
 
 /** Standard amortizing monthly payment. */
@@ -66,6 +71,7 @@ export function amortize(opts: AmortizeOptions): AmortizeResult {
   } = opts;
   if (!(principal > 0)) return { ok: false, error: 'Enter a balance greater than $0.' };
   if (!(apr >= 0)) return { ok: false, error: 'Enter an interest rate of 0% or more.' };
+  if (apr > MAX_PERCENT) return { ok: false, error: 'Interest rate cannot be more than 100%. Enter a rate between 0% and 100%.' };
   if (!(payment > 0)) return { ok: false, error: 'Enter a monthly payment greater than $0.' };
 
   const r = apr / 100 / paymentsPerYear;
@@ -188,6 +194,9 @@ export function simulateDebts(
   const clean = debts.filter((d) => d.balance > 0);
   if (!clean.length) return { ok: false, error: 'Add at least one debt with a balance above $0.' };
   for (const d of clean) {
+    if (!(d.apr >= 0) || d.apr > MAX_PERCENT) {
+      return { ok: false, error: `APR for “${d.name || 'each debt'}” must be between 0% and 100%.` };
+    }
     if (!(d.minPayment > 0)) return { ok: false, error: `Enter a minimum payment for “${d.name || 'each debt'}”.` };
     const firstInterest = d.balance * monthlyRate(d.apr);
     if (d.minPayment <= firstInterest && clean.length === 1 && extraMonthly <= 0) {
@@ -291,6 +300,9 @@ export function refinance({
   balance, currentApr, monthsRemaining, newApr, newMonths, closingCosts = 0, startDate = new Date(),
 }: RefinanceOptions): RefinanceResult {
   if (!(balance > 0)) return { ok: false, error: 'Enter a current balance greater than $0.' };
+  if (!(currentApr >= 0) || currentApr > MAX_PERCENT || !(newApr >= 0) || newApr > MAX_PERCENT) {
+    return { ok: false, error: 'Interest rates cannot be more than 100%. Enter rates between 0% and 100%.' };
+  }
   if (!(monthsRemaining > 0) || !(newMonths > 0)) return { ok: false, error: 'Enter the remaining term and the new term.' };
   const currentPayment = pmt(balance, currentApr, monthsRemaining);
   const newPayment = pmt(balance, newApr, newMonths);
