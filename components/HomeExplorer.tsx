@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from 'react';
 import Link from 'next/link';
-import { ArrowRight, Check, Search, X, Zap } from 'lucide-react';
+import { Check, Search, X, Zap } from 'lucide-react';
 import { CATEGORIES, type Calculator } from '@/lib/content';
 import CalcCard from './CalcCard';
 import { useI18n } from '@/lib/i18n';
@@ -49,7 +49,6 @@ export default function HomeExplorer({ calculators }: { calculators: Calculator[
                   <X size={15} strokeWidth={2.4} aria-hidden="true" />
                 </button>
               )}
-              <a className="btn btn-sm" href="#calculators">{t('browse')}</a>
             </div>
             <div className="hero-note">
               <span><Check size={15} strokeWidth={2} aria-hidden="true" /> Math shown openly</span>
@@ -93,13 +92,6 @@ export default function HomeExplorer({ calculators }: { calculators: Calculator[
             <div className="hero-stat"><span>Extra payment</span><b>$300/mo</b></div>
             <div className="hero-stat"><span>Interest saved</span><b>≈ $129,000</b></div>
             <div className="hero-stat"><span>Mortgage-free</span><b>≈ 7 years early</b></div>
-            <Link
-              className="btn"
-              style={{ marginTop: 18 }}
-              href="/calculators/mortgage-extra-payment-calculator/"
-            >
-              Try it with your numbers <ArrowRight size={17} strokeWidth={2} aria-hidden="true" />
-            </Link>
           </div>
         </div>
       </div>

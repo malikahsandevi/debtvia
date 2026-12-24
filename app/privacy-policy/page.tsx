@@ -133,7 +133,7 @@ export default function PrivacyPage() {
           settings at any time.
         </li>
         <li>
-          <strong>Requests:</strong> for anything else, contact us at the email below and we
+          <strong>Requests:</strong> for anything else, contact us through our Contact page and we
           will help.
         </li>
       </ul>
@@ -156,9 +156,12 @@ export default function PrivacyPage() {
 
       <h2>Contact</h2>
       <p>
-        Privacy questions or requests:{' '}
-        <a href="mailto:malikahsandevi@gmail.com">malikahsandevi@gmail.com</a>. See also our{' '}
-        <Link href="/terms/">Terms of Use</Link> and <Link href="/disclaimer/">Disclaimer</Link>.
+        Privacy questions or requests — <Link href="/contact/">contact us</Link> and we will
+        help.
+      </p>
+      <p>
+        See also our <Link href="/terms/">Terms of Use</Link> and{' '}
+        <Link href="/disclaimer/">Disclaimer</Link>.
       </p>
     </StaticPage>
   );

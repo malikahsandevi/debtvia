@@ -417,7 +417,6 @@ export default function ProfileClient() {
             </div>
             <div className="profile-saved-action">
               <Link className="btn btn-sm" href="/saved/">{t('saved')}</Link>
-              <Link className="btn btn-ghost btn-sm" href="/#calculators">Browse calculators</Link>
             </div>
           </div>
         </div>

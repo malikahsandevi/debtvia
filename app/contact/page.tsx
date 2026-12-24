@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { BRAND } from '@/lib/site';
 import { pageMetadata } from '@/lib/seo';
 import StaticPage from '@/components/StaticPage';
+import ContactButton from '@/components/ContactButton';
 
 export const metadata: Metadata = pageMetadata({
   title: `Contact ${BRAND} | ${BRAND}`,
@@ -17,8 +18,10 @@ export default function ContactPage() {
         Spotted a wrong number, want a new calculator, or have a question about how a formula
         works? We read every message.
       </p>
-      <h2>Email</h2>
-      <p><a href="mailto:malikahsandevi@gmail.com">malikahsandevi@gmail.com</a></p>
+      <h2>Send a message</h2>
+      <p>
+        <ContactButton label="Send us a message" subject="Debtvia message" />
+      </p>
       <p>
         For calculator errors, please include the calculator name, the numbers you entered, and
         the result you expected — that lets us reproduce and fix the issue quickly.

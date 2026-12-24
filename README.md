@@ -12,7 +12,15 @@ Tagline: *Loan & debt payoff calculators.*
 **Domain (final, owner decision 2026-12-24):** https://debtvia.web.app
 (Firebase Hosting). No custom domain will be purchased; this is the
 permanent canonical host everywhere (canonicals, Open Graph, sitemap,
-robots, print footer). Contact email: malikahsandevi@gmail.com.
+robots, print footer).
+
+**Contact email (hidden, owner decision 2026-12-24):** the address is
+never shown as plain text anywhere on the site (Contact, Privacy,
+footer, JSON-LD). The Contact page has one "Send us a message" button
+(Privacy only links to /contact/) (`components/ContactButton.tsx`) that assembles
+the mailto address in the browser only on click, split into pieces in
+code so scrapers cannot harvest it from the HTML. To change the
+address, edit the pieces in that component.
 
 ## What's inside
 
@@ -77,8 +85,8 @@ Node 20+ recommended.
 ## Remaining steps
 
 The site is live at https://debtvia.web.app (final domain — no custom
-domain purchase, no mailbox to create; Contact/Privacy use
-malikahsandevi@gmail.com).
+domain purchase, no mailbox to create; the contact address stays
+hidden behind the message button — see above).
 
 1. **GitHub auto-deploy** — finish the GitHub email verification so
    `firebase init hosting:github` completes and every push to `main`
