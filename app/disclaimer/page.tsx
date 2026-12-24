@@ -18,6 +18,11 @@ export default function DisclaimerPage() {
         Debtvia is a calculator publisher, not a financial advisor, lender or broker.
       </p>
       <p>
+        <strong>Important:</strong> These calculators provide educational estimates using
+        standard amortization formulas. They are not financial advice, and actual lender
+        figures may differ due to fees, taxes, variable rates and payment timing.
+      </p>
+      <p>
         All results are estimates based on the numbers you enter and the standard formulas
         documented in our <Link href="/methodology/">methodology</Link>. They do not account for
         every fee, tax, rate change or lender policy that may apply to your situation.

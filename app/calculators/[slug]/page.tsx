@@ -120,13 +120,6 @@ export default async function CalculatorPage({
             </p>
             <h2>Frequently asked questions</h2>
             <Faq faqs={calc.faqs} />
-            <div className="disclaimer-note">
-              <strong>Important:</strong> This calculator provides educational estimates using
-              standard amortization formulas. It is not financial advice, and actual lender
-              figures may differ due to fees, taxes, variable rates and payment timing. See our{' '}
-              <Link href="/methodology/">methodology</Link> and{' '}
-              <Link href="/disclaimer/">disclaimer</Link>.
-            </div>
             <p className="updated">
               Last updated {UPDATED} · Formula and assumptions reviewed against standard
               amortization practice.

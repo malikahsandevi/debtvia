@@ -695,10 +695,6 @@ tbody tr:hover{background:var(--brand-soft)}
 .faq.open .faq-a{max-height:460px;padding:0 23px 21px}
 .faq .faq-a p:last-child{margin-bottom:0}
 .related-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
-.disclaimer-note{
-  margin-top:36px;background:var(--amber-soft);
-  border:1px solid color-mix(in srgb,var(--amber) 45%,var(--line));border-radius:18px;padding:19px 22px;font-size:.9rem;color:var(--warn-text);
-}
 .updated{font-size:.86rem;color:var(--faint);margin-top:10px}
 
 /* ---------- Footer ---------- */
@@ -1319,7 +1315,6 @@ html[data-theme="dark"] .spin,html[data-theme="dark"] .auth-link,html[data-theme
 html[data-theme="dark"] .profile-verified,html[data-theme="dark"] .faq button svg{color:var(--mint)}
 html[data-theme="dark"] .tag{border-color:color-mix(in srgb,var(--brand) 45%,var(--line))}
 html[data-theme="dark"] .content .example{background:linear-gradient(150deg,var(--brand-soft),#0d2447)}
-html[data-theme="dark"] .disclaimer-note{border-color:#6b5320}
 html[data-theme="dark"] .error-box{border-color:#7a3434;color:#ffb4b4}
 html[data-theme="dark"] .search-box{background:var(--card)}
 html[data-theme="dark"] .search-box input{color:var(--text)}
