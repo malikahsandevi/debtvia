@@ -23,7 +23,7 @@ export function pageMetadata({
       description: meta,
       url,
       locale: 'en_US',
-      images: [{ url: `${SITE_URL}/assets/og.png`, width: 1200, height: 630, alt: `${BRAND} — ${title}` }],
+      images: [{ url: `${SITE_URL}/assets/og.png`, width: 1200, height: 630, alt: title }],
     },
     twitter: {
       card: 'summary_large_image',
@@ -34,12 +34,3 @@ export function pageMetadata({
   };
 }
 
-export const faqJsonLd = (faqs: [string, string][]) => ({
-  '@context': 'https://schema.org',
-  '@type': 'FAQPage',
-  mainEntity: faqs.map(([q, a]) => ({
-    '@type': 'Question',
-    name: q,
-    acceptedAnswer: { '@type': 'Answer', text: a },
-  })),
-});

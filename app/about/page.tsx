@@ -5,7 +5,7 @@ import { pageMetadata } from '@/lib/seo';
 import StaticPage from '@/components/StaticPage';
 
 export const metadata: Metadata = pageMetadata({
-  title: `About ${BRAND} | ${BRAND}`,
+  title: `About ${BRAND}`,
   meta: 'Debtvia builds free, transparent loan and debt payoff calculators. Learn who we are, how the calculators work, and how the site is funded.',
   path: '/about/',
 });

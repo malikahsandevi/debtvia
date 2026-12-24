@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { CALCULATORS, DEFAULT_DEBTS } from '@/lib/content';
 import { BRAND, SITE_URL, UPDATED } from '@/lib/site';
-import { faqJsonLd, pageMetadata } from '@/lib/seo';
+import { pageMetadata } from '@/lib/seo';
 import Calculator from '@/components/Calculator';
 import AdBanner, { AdSlot } from '@/components/AdBanner';
 import CalcCard from '@/components/CalcCard';
@@ -56,7 +56,6 @@ export default async function CalculatorPage({
       browserRequirements: 'Requires JavaScript',
       publisher: { '@type': 'Organization', name: BRAND, url: `${SITE_URL}/` },
     },
-    faqJsonLd(calc.faqs),
     {
       '@context': 'https://schema.org',
       '@type': 'BreadcrumbList',

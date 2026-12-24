@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { Calculator as CalculatorIcon, Eye, ShieldCheck } from 'lucide-react';
 import { CALCULATORS } from '@/lib/content';
 import { BRAND, SITE_URL, TAGLINE } from '@/lib/site';
-import { faqJsonLd, pageMetadata } from '@/lib/seo';
+import { pageMetadata } from '@/lib/seo';
 import HomeExplorer from '@/components/HomeExplorer';
 import AdBanner, { AdSlot } from '@/components/AdBanner';
 import Faq from '@/components/Faq';
@@ -25,7 +25,6 @@ export default function HomePage() {
   const jsonLd = [
     { '@context': 'https://schema.org', '@type': 'WebSite', name: BRAND, url: `${SITE_URL}/`, description: TAGLINE },
     { '@context': 'https://schema.org', '@type': 'Organization', name: BRAND, url: `${SITE_URL}/`, logo: `${SITE_URL}/assets/og.png`, description: TAGLINE },
-    faqJsonLd(HOME_FAQS),
   ];
 
   return (

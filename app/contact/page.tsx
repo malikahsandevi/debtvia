@@ -5,7 +5,7 @@ import StaticPage from '@/components/StaticPage';
 import ContactButton from '@/components/ContactButton';
 
 export const metadata: Metadata = pageMetadata({
-  title: `Contact ${BRAND} | ${BRAND}`,
+  title: `Contact ${BRAND}`,
   meta: 'Contact Debtvia about calculator errors, suggestions, or anything else. We read every message.',
   path: '/contact/',
 });

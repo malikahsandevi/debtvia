@@ -88,7 +88,7 @@ export default function PrintReport({
         <tbody>
           <tr>
             <td>
-      <h1 className="pr-title">{calc.name} Report</h1>
+      <p className="pr-title">{calc.name} Report</p>
       <p className="pr-lead">{calc.tagline}</p>
 
       <section className="pr-section">
