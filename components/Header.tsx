@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 import { ChevronDown, Menu, X } from 'lucide-react';
 import { CALCULATORS } from '@/lib/content';
 import { BRAND, TAGLINE } from '@/lib/site';
@@ -31,6 +32,9 @@ export default function Header() {
   const dropBtnRef = useRef<HTMLButtonElement>(null);
   const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const { user, openAuth } = useAuth();
+  const pathname = usePathname() ?? '/';
+  const navClass = (href: string) => (pathname === href ? 'active' : undefined);
+  const calcActive = pathname.startsWith('/calculators');
   const label = user
     ? user.displayName?.split(' ')[0] || user.email?.split('@')[0] || 'Account'
     : 'Log in';
@@ -108,7 +112,7 @@ export default function Header() {
           aria-expanded={menuOpen}
           onClick={() => setMenuOpen((v) => !v)}
         >
-          {menuOpen ? <X size={20} aria-hidden="true" /> : <Menu size={20} aria-hidden="true" />}
+          {menuOpen ? <X size={20} strokeWidth={2} aria-hidden="true" /> : <Menu size={20} strokeWidth={2} aria-hidden="true" />}
         </button>
         <nav className={`main-nav${menuOpen ? ' open' : ''}`} aria-label="Main">
           <div
@@ -120,7 +124,7 @@ export default function Header() {
             <button
               type="button"
               ref={dropBtnRef}
-              className="nav-drop-btn"
+              className={`nav-drop-btn${calcActive ? ' active' : ''}`}
               aria-haspopup="true"
               aria-expanded={dropOpen}
               onClick={() => {
@@ -129,7 +133,7 @@ export default function Header() {
               }}
             >
               Calculators
-              <ChevronDown size={15} aria-hidden="true" className="nav-drop-chev" />
+              <ChevronDown size={15} strokeWidth={2} aria-hidden="true" className="nav-drop-chev" />
             </button>
             <div className="nav-drop-panel" role="menu" aria-label="All calculators">
               {GROUPS.map((g) => (
@@ -153,9 +157,9 @@ export default function Header() {
               ))}
             </div>
           </div>
-          <Link href="/methodology/" onClick={closeAll}>Methodology</Link>
-          <Link href="/about/" onClick={closeAll}>About</Link>
-          <Link href="/saved/" onClick={closeAll}>Saved</Link>
+          <Link href="/methodology/" className={navClass('/methodology/')} aria-current={pathname === '/methodology/' ? 'page' : undefined} onClick={closeAll}>Methodology</Link>
+          <Link href="/about/" className={navClass('/about/')} aria-current={pathname === '/about/' ? 'page' : undefined} onClick={closeAll}>About</Link>
+          <Link href="/saved/" className={navClass('/saved/')} aria-current={pathname === '/saved/' ? 'page' : undefined} onClick={closeAll}>Saved</Link>
         </nav>
         <button
           type="button"

@@ -17,7 +17,7 @@
 :root{
   --ink:#071222; --ink2:#0d1f3a; --ink3:#17325c;
   --paper:#f4f6f2; --card:#ffffff; --line:#e2e9e1; --line2:#ccd8cc;
-  --text:#12203a; --muted:#54657e; --faint:#7e8fa8;
+  --text:#12203a; --muted:#4d5f78; --faint:#64788f;
   --brand:#00a86b; --brand-bright:#00c47c; --brand-dark:#00794d; --brand-soft:#e2f5ec;
   --mint:#2fe0a0; --teal:#19c2b8;
   --amber:#f5a623; --amber-soft:#fdf1da;
@@ -607,8 +607,8 @@ tbody tr:hover{background:#eef7f0}
 .auth-modal h2{font-size:1.55rem;margin-bottom:6px}
 .auth-sub{color:var(--muted);font-size:.95rem;margin-bottom:22px}
 .auth-close{
-  position:absolute;top:15px;right:15px;width:35px;height:35px;border-radius:10px;border:1.5px solid var(--line2);
-  background:#fff;color:var(--muted);cursor:pointer;font-size:.95rem;transition:all .15s;
+  position:absolute;top:15px;right:15px;width:38px;height:38px;border-radius:11px;border:1.5px solid var(--line2);
+  background:#fff;color:var(--muted);cursor:pointer;display:grid;place-items:center;padding:0;transition:all .15s;
 }
 .auth-close:hover{color:var(--ink);background:var(--paper);transform:rotate(90deg)}
 .auth-icon{
@@ -716,6 +716,44 @@ tbody tr:hover{background:#eef7f0}
   *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
   html{scroll-behavior:auto}
   .hero-curve .curve-line,.chart-box .chart-line{stroke-dashoffset:0}
+}
+
+
+/* ---------- Professional polish pass ---------- */
+/* Footer brand: same white wordmark as the header (footer link colour was
+   overriding it to grey). */
+.footer-brand .logo{color:#fff;font-size:1.38rem}
+.footer-bottom{color:#8ba0ba}
+/* Active nav item */
+.main-nav a.active,.nav-drop-btn.active{color:#fff;background:rgba(255,255,255,.12)}
+/* Numbers line up everywhere money is shown */
+.input-wrap input,.headline-num,.stat b,.hero-stat b,.result-grid b{font-variant-numeric:tabular-nums}
+/* Pressed + disabled states on every button-like control */
+.btn:active,.chip:active,.auth-btn:active{transform:translateY(0) scale(.985)}
+.btn:disabled,.chip:disabled{opacity:.55;cursor:not-allowed;transform:none;box-shadow:none}
+/* Empty / loading / error states get a proper icon treatment */
+.empty-icon{
+  width:62px;height:62px;border-radius:20px;display:grid;place-items:center;margin-bottom:18px;
+  color:var(--brand-dark);background:var(--brand-soft);border:1px solid #c4ead6;
+}
+.empty-icon.warn{color:#9a6508;background:var(--amber-soft);border-color:#f0d9a8}
+@keyframes spin{to{transform:rotate(360deg)}}
+.spin{animation:spin .9s linear infinite;color:var(--brand)}
+/* Trust cards: equal height, text starts at the same line */
+.trust-grid{align-items:stretch}
+.trust-item{display:flex;flex-direction:column;height:100%}
+/* Mobile menu rows get hairline dividers */
+@media(max-width:860px){
+  .main-nav>a,.main-nav .nav-drop{border-bottom:1px solid rgba(255,255,255,.07)}
+  .main-nav>a:last-child{border-bottom:0}
+}
+/* Schedule table fits a phone without sideways scrolling */
+@media(max-width:600px){
+  table{min-width:0;font-size:.78rem}
+  th{padding:9px 5px;font-size:.62rem;letter-spacing:.02em;white-space:normal}
+  td{padding:8px 5px}
+  th:first-child,td:first-child{padding-left:12px}
+  th:last-child,td:last-child{padding-right:12px}
 }
 
 /* Print report: hidden on screen; in print the whole site UI is hidden

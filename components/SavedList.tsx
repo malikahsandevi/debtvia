@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import type { QueryDocumentSnapshot } from 'firebase/firestore';
 import { useAuth } from './AuthProvider';
+import { Bookmark, FolderOpen, LoaderCircle, Pencil, Trash2, TriangleAlert } from 'lucide-react';
 
 interface SavedCalc {
   calculatorSlug: string;
@@ -57,6 +58,7 @@ export default function SavedList() {
   if (!user) {
     return (
       <div className="no-results empty-state">
+        <span className="empty-icon"><Bookmark size={26} strokeWidth={2} aria-hidden="true" /></span>
         <h3>Log in to see your saved calculations</h3>
         <p>Your saved scenarios live in your account and are only visible to you.</p>
         <p style={{ marginTop: 14 }}>
@@ -67,14 +69,29 @@ export default function SavedList() {
   }
 
   if (failed) {
-    return <p className="small">Could not load saved calculations. Check your connection and refresh.</p>;
+    return (
+      <div className="no-results empty-state">
+        <span className="empty-icon warn"><TriangleAlert size={26} strokeWidth={2} aria-hidden="true" /></span>
+        <h3>Could not load your saved calculations</h3>
+        <p>Check your connection and try again.</p>
+        <p style={{ marginTop: 14 }}>
+          <button type="button" className="btn" onClick={load}>Try again</button>
+        </p>
+      </div>
+    );
   }
   if (docs === null) {
-    return <p className="small">Loading your saved calculations…</p>;
+    return (
+      <div className="no-results empty-state" role="status">
+        <LoaderCircle className="spin" size={30} strokeWidth={2} aria-hidden="true" />
+        <p style={{ marginTop: 14 }}>Loading your saved calculations…</p>
+      </div>
+    );
   }
   if (docs.length === 0) {
     return (
       <div className="no-results empty-state">
+        <span className="empty-icon"><Bookmark size={26} strokeWidth={2} aria-hidden="true" /></span>
         <h3>Nothing saved yet</h3>
         <p>Open any calculator, set your numbers, and tap “Save calculation”.</p>
         <p style={{ marginTop: 14 }}>
@@ -110,7 +127,7 @@ export default function SavedList() {
                   window.location.href = d.url || `/calculators/${d.calculatorSlug}/`;
                 }}
               >
-                Reopen
+                <FolderOpen size={15} strokeWidth={2} aria-hidden="true" /> Reopen
               </button>
               <button
                 type="button"
@@ -123,7 +140,7 @@ export default function SavedList() {
                   load();
                 }}
               >
-                Rename
+                <Pencil size={15} strokeWidth={2} aria-hidden="true" /> Rename
               </button>
               <button
                 type="button"
@@ -136,7 +153,7 @@ export default function SavedList() {
                   load();
                 }}
               >
-                Delete
+                <Trash2 size={15} strokeWidth={2} aria-hidden="true" /> Delete
               </button>
             </div>
           </div>

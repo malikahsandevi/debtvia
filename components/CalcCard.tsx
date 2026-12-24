@@ -17,7 +17,7 @@ export default function CalcCard({ calc }: { calc: Calculator }) {
       <h3>{calc.name}</h3>
       <p>{calc.tagline}</p>
       <span className="go">
-        Calculate <ArrowRight size={16} aria-hidden="true" />
+        Calculate <ArrowRight size={16} strokeWidth={2} aria-hidden="true" />
       </span>
     </Link>
   );

@@ -15,7 +15,7 @@ export default function Faq({ faqs }: { faqs: [string, string][] }) {
             onClick={() => setOpen(open === i ? null : i)}
           >
             {q}
-            <ChevronDown size={19} aria-hidden="true" />
+            <ChevronDown size={19} strokeWidth={2} aria-hidden="true" />
           </button>
           <div className="faq-a">
             <p>{a}</p>

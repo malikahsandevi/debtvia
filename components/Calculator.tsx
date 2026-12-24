@@ -158,7 +158,7 @@ export default function Calculator({
                           title="Remove debt"
                           onClick={() => setDebts((prev) => prev!.filter((_, j) => j !== i))}
                         >
-                          <Trash2 size={16} aria-hidden="true" />
+                          <Trash2 size={16} strokeWidth={2} aria-hidden="true" />
                         </button>
                       </div>
                       <div className="debt-fields">
@@ -219,7 +219,7 @@ export default function Calculator({
                     ])
                   }
                 >
-                  <Plus size={16} aria-hidden="true" /> Add a debt
+                  <Plus size={16} strokeWidth={2} aria-hidden="true" /> Add a debt
                 </button>
               </>
             )}
@@ -260,13 +260,13 @@ export default function Calculator({
           )}
           <div className="result-actions">
             <button type="button" className="btn btn-sm" onClick={saveCurrent}>
-              <Bookmark size={16} aria-hidden="true" /> Save calculation
+              <Bookmark size={16} strokeWidth={2} aria-hidden="true" /> Save calculation
             </button>
             <button type="button" className="btn btn-sm btn-dark" onClick={copyLink}>
-              <Link2 size={16} aria-hidden="true" /> {copyLabel}
+              <Link2 size={16} strokeWidth={2} aria-hidden="true" /> {copyLabel}
             </button>
             <button type="button" className="btn btn-sm btn-dark" onClick={() => window.print()}>
-              <Printer size={16} aria-hidden="true" /> Print report
+              <Printer size={16} strokeWidth={2} aria-hidden="true" /> Print report
             </button>
           </div>
         </div>

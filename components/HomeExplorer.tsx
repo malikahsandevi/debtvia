@@ -27,7 +27,7 @@ export default function HomeExplorer({ calculators }: { calculators: Calculator[
         <div className="wrap hero-grid">
           <div>
             <span className="eyebrow">
-              <Zap size={14} aria-hidden="true" /> Free · No sign-up · Instant results
+              <Zap size={14} strokeWidth={2} aria-hidden="true" /> Free · No sign-up · Instant results
             </span>
             <h1>
               Find your fastest <span className="hl">way out of debt</span>
@@ -38,7 +38,7 @@ export default function HomeExplorer({ calculators }: { calculators: Calculator[
               change both.
             </p>
             <div className="search-box">
-              <Search size={20} aria-hidden="true" />
+              <Search size={20} strokeWidth={2} aria-hidden="true" />
               <input
                 type="search"
                 placeholder="Search calculators — try “snowball” or “mortgage”"
@@ -49,9 +49,9 @@ export default function HomeExplorer({ calculators }: { calculators: Calculator[
               <a className="btn btn-sm" href="#calculators">Browse</a>
             </div>
             <div className="hero-note">
-              <span><Check size={15} aria-hidden="true" /> Math shown openly</span>
-              <span><Check size={15} aria-hidden="true" /> Runs in your browser</span>
-              <span><Check size={15} aria-hidden="true" /> Printable reports</span>
+              <span><Check size={15} strokeWidth={2} aria-hidden="true" /> Math shown openly</span>
+              <span><Check size={15} strokeWidth={2} aria-hidden="true" /> Runs in your browser</span>
+              <span><Check size={15} strokeWidth={2} aria-hidden="true" /> Printable reports</span>
             </div>
           </div>
           <div className="hero-card">
@@ -95,7 +95,7 @@ export default function HomeExplorer({ calculators }: { calculators: Calculator[
               style={{ marginTop: 18 }}
               href="/calculators/mortgage-extra-payment-calculator/"
             >
-              Try it with your numbers <ArrowRight size={17} aria-hidden="true" />
+              Try it with your numbers <ArrowRight size={17} strokeWidth={2} aria-hidden="true" />
             </Link>
           </div>
         </div>

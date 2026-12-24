@@ -9,7 +9,7 @@ import {
   type FormEvent, type ReactNode,
 } from 'react';
 import Link from 'next/link';
-import { Eye, Lock, X } from 'lucide-react';
+import { Eye, EyeOff, Lock, X } from 'lucide-react';
 import type { Auth, User } from 'firebase/auth';
 import type { Firestore } from 'firebase/firestore';
 import { FIREBASE_CONFIG, isFirebaseConfigured } from '@/lib/firebase-config';
@@ -182,7 +182,7 @@ export default function AuthProvider({ children }: { children: ReactNode }) {
         >
           <div className="auth-modal" role="dialog" aria-modal="true" aria-labelledby="auth-title">
             <button type="button" className="auth-close" aria-label="Close" onClick={closeModal}>
-              <X size={16} aria-hidden="true" />
+              <X size={20} strokeWidth={2.2} aria-hidden="true" />
             </button>
             {modal.kind === 'coming-soon' && (
               <>
@@ -325,10 +325,10 @@ function AuthForm({
             <button
               type="button"
               className="auth-eye"
-              aria-label="Show password"
+              aria-label={showPassword ? 'Hide password' : 'Show password'}
               onClick={() => setShowPassword((v) => !v)}
             >
-              <Eye size={19} strokeWidth={1.9} aria-hidden="true" />
+              {showPassword ? <EyeOff size={19} strokeWidth={2} aria-hidden="true" /> : <Eye size={19} strokeWidth={2} aria-hidden="true" />}
             </button>
           </span>
         </label>

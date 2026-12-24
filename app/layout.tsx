@@ -1,4 +1,4 @@
-import type { Metadata } from 'next';
+import type { Metadata, Viewport } from 'next';
 import { Inter, Space_Grotesk } from 'next/font/google';
 import type { ReactNode } from 'react';
 import { BRAND, SITE_URL, TAGLINE } from '@/lib/site';
@@ -19,6 +19,8 @@ const display = Space_Grotesk({
   variable: '--font-display',
   weight: ['500', '600', '700'],
 });
+
+export const viewport: Viewport = { themeColor: '#0a1c34' };
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
