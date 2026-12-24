@@ -8,6 +8,7 @@ import { money, type Debt } from '@/lib/finance';
 import { useAuth } from './AuthProvider';
 import PrintReport from './PrintReport';
 import { useI18n } from '@/lib/i18n';
+import { loadLocalInputs, recordRecentCalculator, saveLocalInputs } from '@/lib/local';
 import { AdSlot } from './AdBanner';
 
 export default function Calculator({
@@ -57,28 +58,44 @@ export default function Calculator({
     };
   }, []);
 
-  // Restore shared-link params and saved debts after mount (keeps the
-  // statically generated HTML identical for every visitor).
+  // Restore after mount (keeps statically generated HTML identical for
+  // every visitor). Precedence: shared-link URL params > inputs saved
+  // on this device last visit > defaults. A reopened saved calculation
+  // (debtvia-restore-debts) wins over locally saved debts.
   useEffect(() => {
+    recordRecentCalculator(calc.slug);
+    const local = loadLocalInputs(calc.slug);
     const params = new URLSearchParams(window.location.search);
     setValues((prev) => {
       const next = { ...prev };
       for (const f of calc.fields) {
+        const fromLocal = local?.values?.[f.id];
+        if (typeof fromLocal === 'string' && fromLocal !== '') next[f.id] = fromLocal;
         const fromUrl = parseFloat(params.get(f.id) ?? '');
         if (Number.isFinite(fromUrl)) next[f.id] = String(fromUrl);
       }
       return next;
     });
     if (defaultDebts) {
+      let restored: unknown = null;
       try {
-        const restored = JSON.parse(localStorage.getItem('debtvia-restore-debts') || 'null');
-        if (Array.isArray(restored) && restored.length) setDebts(restored);
+        restored = JSON.parse(localStorage.getItem('debtvia-restore-debts') || 'null');
         localStorage.removeItem('debtvia-restore-debts');
       } catch { /* ignore */ }
+      if (Array.isArray(restored) && restored.length) setDebts(restored);
+      else if (Array.isArray(local?.debts) && local.debts.length) setDebts(local.debts as Debt[]);
     }
     hydrated.current = true;
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  // Auto-save inputs on this device (debounced) so a revisit picks up
+  // exactly where the visitor left off — no account, no server.
+  useEffect(() => {
+    if (!hydrated.current) return;
+    const timer = setTimeout(() => saveLocalInputs(calc.slug, values, debts), 400);
+    return () => clearTimeout(timer);
+  }, [calc.slug, values, debts]);
 
   const numeric = useMemo(
     () => Object.fromEntries(calc.fields.map((f) => [f.id, parseFloat(values[f.id])])),

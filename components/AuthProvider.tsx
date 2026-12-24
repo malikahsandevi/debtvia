@@ -14,6 +14,10 @@ import type { Auth, User } from 'firebase/auth';
 import type { Firestore } from 'firebase/firestore';
 import { FIREBASE_CONFIG, isFirebaseConfigured } from '@/lib/firebase-config';
 import type { Debt } from '@/lib/finance';
+import {
+  clearAuthHint, clearSavedCache, loadAuthHint, loadSavedCache, saveAuthHint, saveSavedCache,
+  type AuthHint,
+} from '@/lib/local';
 import { TextPromptModal } from './AppModal';
 
 export interface CurrentCalculation {
@@ -26,15 +30,21 @@ export interface CurrentCalculation {
   url: string;
 }
 
-interface FirebaseBundle {
+interface AuthBundle {
   auth: Auth;
-  db: Firestore;
   authMod: typeof import('firebase/auth');
+}
+
+interface FirebaseBundle extends AuthBundle {
+  db: Firestore;
   fsMod: typeof import('firebase/firestore');
 }
 
 interface AuthContextValue {
   user: User | null;
+  /** Cached signed-in identity for instant header rendering before (or
+   *  without) loading the Firebase SDK. */
+  authHint: AuthHint | null;
   /** False until Firebase reports the first auth state — prevents a
    *  logged-out flash for signed-in users on page load. */
   authReady: boolean;
@@ -47,6 +57,9 @@ interface AuthContextValue {
   toast: (msg: string) => void;
   registerCurrent: (calc: CurrentCalculation | null) => void;
   saveCurrent: () => Promise<void>;
+  /** Auth SDK only — no Firestore download. */
+  getAuthBundle: () => Promise<AuthBundle>;
+  /** Auth + Firestore; Firestore SDK loads only when saved data is used. */
   getFirebase: () => Promise<FirebaseBundle>;
 }
 
@@ -86,6 +99,7 @@ type ModalState =
 export default function AuthProvider({ children }: { children: ReactNode }) {
   const configured = isFirebaseConfigured();
   const [user, setUser] = useState<User | null>(null);
+  const [authHint, setAuthHint] = useState<AuthHint | null>(null);
   const [authReady, setAuthReady] = useState(false);
   const [, setAuthTick] = useState(0);
   const refreshAuthUser = useCallback(() => setAuthTick((t) => t + 1), []);
@@ -93,7 +107,9 @@ export default function AuthProvider({ children }: { children: ReactNode }) {
   const [saveNameFor, setSaveNameFor] = useState<CurrentCalculation | null>(null);
   const [toastMsg, setToastMsg] = useState<string | null>(null);
   const [toastShown, setToastShown] = useState(false);
+  const authRef = useRef<Promise<AuthBundle> | null>(null);
   const firebaseRef = useRef<Promise<FirebaseBundle> | null>(null);
+  const appRef = useRef<unknown>(null);
   const currentRef = useRef<CurrentCalculation | null>(null);
   const toastTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -107,40 +123,85 @@ export default function AuthProvider({ children }: { children: ReactNode }) {
     }, 3400);
   }, []);
 
-  const getFirebase = useCallback((): Promise<FirebaseBundle> => {
-    if (!firebaseRef.current) {
-      firebaseRef.current = (async () => {
-        const [appMod, authMod, fsMod] = await Promise.all([
+  // Firebase SDK is lazy: auth loads only when a signed-in hint exists,
+  // on account pages, or when the visitor opens login/save. Firestore
+  // loads only when saved calculations are actually read or written.
+  const getAuthBundle = useCallback((): Promise<AuthBundle> => {
+    if (!authRef.current) {
+      authRef.current = (async () => {
+        const [appMod, authMod] = await Promise.all([
           import('firebase/app'),
           import('firebase/auth'),
-          import('firebase/firestore'),
         ]);
         const app = appMod.initializeApp(FIREBASE_CONFIG);
+        appRef.current = app;
         const auth = authMod.getAuth(app);
-        const db = fsMod.getFirestore(app);
         authMod.onAuthStateChanged(auth, (u) => {
           setUser(u);
           setAuthReady(true);
+          if (u) {
+            const hint: AuthHint = {
+              uid: u.uid,
+              name: u.displayName || '',
+              email: u.email || '',
+              photo: u.photoURL || '',
+            };
+            setAuthHint(hint);
+            saveAuthHint(hint);
+          } else {
+            setAuthHint(null);
+            clearAuthHint();
+          }
         });
-        return { auth, db, authMod, fsMod };
+        return { auth, authMod };
+      })();
+    }
+    return authRef.current;
+  }, []);
+
+  const getFirebase = useCallback((): Promise<FirebaseBundle> => {
+    if (!firebaseRef.current) {
+      firebaseRef.current = (async () => {
+        const bundle = await getAuthBundle();
+        const fsMod = await import('firebase/firestore');
+        const db = fsMod.getFirestore(appRef.current as never);
+        return { ...bundle, db, fsMod };
       })();
     }
     return firebaseRef.current;
-  }, []);
+  }, [getAuthBundle]);
 
-  // Warm up auth state on load only when real config exists.
+  // On load: render from the local auth hint instantly. Load the auth
+  // SDK only if a hint exists or this is an account page — signed-out
+  // visitors browsing calculators never download Firebase at all.
   useEffect(() => {
-    if (configured) {
-      getFirebase().catch(() => setAuthReady(true));
+    if (!configured) {
+      setAuthReady(true);
+      return;
+    }
+    const hint = loadAuthHint();
+    if (hint) setAuthHint(hint);
+    const path = window.location.pathname;
+    if (hint || path.startsWith('/saved') || path.startsWith('/profile')) {
+      getAuthBundle().catch(() => setAuthReady(true));
     } else {
       setAuthReady(true);
     }
-  }, [configured, getFirebase]);
+  }, [configured, getAuthBundle]);
+
+  // If a session is discovered after the sign-in form opened, close it.
+  useEffect(() => {
+    if (user) setModal((m) => (m.kind === 'form' ? { kind: 'closed' } : m));
+  }, [user]);
 
   const signOutUser = useCallback(async () => {
-    const { auth, authMod } = await getFirebase();
+    const uid = user?.uid || authHint?.uid;
+    const { auth, authMod } = await getAuthBundle();
     await authMod.signOut(auth);
-  }, [getFirebase]);
+    if (uid) clearSavedCache(uid);
+    clearAuthHint();
+    setAuthHint(null);
+  }, [getAuthBundle, user, authHint]);
 
   const closeModal = useCallback(() => setModal({ kind: 'closed' }), []);
 
@@ -156,10 +217,17 @@ export default function AuthProvider({ children }: { children: ReactNode }) {
   }, [modal.kind, closeModal]);
 
   const openAuth = useCallback(() => {
-    if (!configured) setModal({ kind: 'coming-soon' });
-    else if (user) setModal({ kind: 'account' });
-    else setModal({ kind: 'form', mode: 'signin' });
-  }, [configured, user]);
+    if (!configured) { setModal({ kind: 'coming-soon' }); return; }
+    if (user || authHint) {
+      setModal({ kind: 'account' });
+      getAuthBundle().catch(() => undefined);
+      return;
+    }
+    // No hint: show the form and load auth in the background in case a
+    // session exists from before hints were introduced.
+    setModal({ kind: 'form', mode: 'signin' });
+    getAuthBundle().catch(() => undefined);
+  }, [configured, user, authHint, getAuthBundle]);
 
   const registerCurrent = useCallback((calc: CurrentCalculation | null) => {
     currentRef.current = calc;
@@ -168,14 +236,23 @@ export default function AuthProvider({ children }: { children: ReactNode }) {
   const saveCurrent = useCallback(async () => {
     if (!configured) { setModal({ kind: 'coming-soon' }); return; }
     if (!user) {
-      setModal({ kind: 'form', mode: 'signin' });
-      toast('Log in to save this calculation.');
-      return;
+      // Load auth on demand — a session may exist even without a hint.
+      try {
+        const { auth } = await getAuthBundle();
+        if (!auth.currentUser) {
+          setModal({ kind: 'form', mode: 'signin' });
+          toast('Log in to save this calculation.');
+          return;
+        }
+      } catch {
+        setModal({ kind: 'form', mode: 'signin' });
+        return;
+      }
     }
     const cur = currentRef.current;
     if (!cur) { toast('Run a calculation first.'); return; }
     setSaveNameFor(cur);
-  }, [configured, user, toast]);
+  }, [configured, user, toast, getAuthBundle]);
 
   const confirmSave = useCallback(async (name: string) => {
     const cur = saveNameFor;
@@ -183,10 +260,11 @@ export default function AuthProvider({ children }: { children: ReactNode }) {
     if (!cur || !user) return;
     try {
       const { db, fsMod } = await getFirebase();
-      await fsMod.addDoc(fsMod.collection(db, 'users', user.uid, 'calculations'), {
+      const cleanName = name.trim() || cur.calculatorName;
+      const ref = await fsMod.addDoc(fsMod.collection(db, 'users', user.uid, 'calculations'), {
         calculatorSlug: cur.slug,
         calculatorName: cur.calculatorName,
-        name: name.trim() || cur.calculatorName,
+        name: cleanName,
         inputs: cur.inputs,
         debts: cur.debts || null,
         headline: cur.headline,
@@ -194,6 +272,23 @@ export default function AuthProvider({ children }: { children: ReactNode }) {
         url: cur.url,
         createdAt: fsMod.serverTimestamp(),
       });
+      // Update the local cache in place — no Firestore re-read. If no
+      // cache exists yet, leave it absent so the Saved page does its
+      // one session read and gets the complete list.
+      const cache = loadSavedCache(user.uid);
+      if (cache) {
+        saveSavedCache(user.uid, [{
+          id: ref.id,
+          calculatorSlug: cur.slug,
+          calculatorName: cur.calculatorName,
+          name: cleanName,
+          headline: cur.headline,
+          headlineSub: cur.headlineSub,
+          url: cur.url,
+          debts: cur.debts || null,
+          createdAtMs: Date.now(),
+        }, ...cache]);
+      }
       toast('Calculation saved to your account.');
     } catch {
       toast('Could not save. Check your connection and try again.');
@@ -201,7 +296,8 @@ export default function AuthProvider({ children }: { children: ReactNode }) {
   }, [saveNameFor, user, getFirebase, toast]);
 
   const value: AuthContextValue = {
-    user, authReady, configured, signOutUser, refreshAuthUser, openAuth, toast, registerCurrent, saveCurrent, getFirebase,
+    user, authHint, authReady, configured, signOutUser, refreshAuthUser, openAuth, toast,
+    registerCurrent, saveCurrent, getAuthBundle, getFirebase,
   };
 
   return (
@@ -242,10 +338,10 @@ export default function AuthProvider({ children }: { children: ReactNode }) {
                 </button>
               </>
             )}
-            {modal.kind === 'account' && user && (
+            {modal.kind === 'account' && (user || authHint) && (
               <>
                 <h2 id="auth-title">Your account</h2>
-                <p className="auth-sub">Signed in as <strong>{user.email || ''}</strong></p>
+                <p className="auth-sub">Signed in as <strong>{user?.email || authHint?.email || ''}</strong></p>
                 <Link
                   className="btn w-full justify-center"
                   style={{ marginBottom: 11 }}
@@ -279,7 +375,7 @@ export default function AuthProvider({ children }: { children: ReactNode }) {
               <AuthForm
                 mode={modal.mode}
                 setMode={(mode) => setModal({ kind: 'form', mode })}
-                getFirebase={getFirebase}
+                getFirebase={getAuthBundle}
                 closeModal={closeModal}
                 toast={toast}
                 refreshAuthUser={refreshAuthUser}
@@ -298,7 +394,7 @@ function AuthForm({
 }: {
   mode: 'signin' | 'signup';
   setMode: (mode: 'signin' | 'signup') => void;
-  getFirebase: () => Promise<FirebaseBundle>;
+  getFirebase: () => Promise<AuthBundle>;
   closeModal: () => void;
   toast: (msg: string) => void;
   refreshAuthUser: () => void;

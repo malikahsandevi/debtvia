@@ -131,6 +131,40 @@ free, and Firestore's free quota covers far more saved calculations
 than a new site will see. Hitting a limit stops the service — it
 never auto-charges.
 
+### Local-first storage + Firebase request budget (2026-12-25)
+
+Owner rule: as much data as possible stays on the device, and Firebase
+requests are kept to a minimum (`lib/local.ts`):
+
+- **Calculator inputs** auto-save to `localStorage` per calculator
+  (debounced) and restore on revisit. URL share params win over local
+  inputs. Recently used calculators (home strip) and recent searches
+  (search dropdown) are local only.
+- **Saved calculations** are cached in `localStorage`
+  (`debtvia-saved-cache:<uid>`). The Saved page shows the cache
+  instantly and reads Firestore **at most once per browser session**
+  to sync. Save/rename/delete update the cache in place — no re-reads.
+  Profile saved-count comes from the cache (Firestore read only when
+  no cache exists, which then fills it). Sign-out clears the cache.
+- **Auth hint** (`debtvia-auth-hint`: name/email/avatar) renders the
+  signed-in header instantly. The Firebase **Auth SDK loads only**
+  when a hint exists, on `/saved`/`/profile`, or when login/save is
+  opened; the **Firestore SDK loads only** when saved data is read or
+  written. Signed-out calculator browsing makes **zero** Firebase
+  requests (verified by network log). No polling, no listeners
+  (`onSnapshot` is not used anywhere).
+- **Clear local data** on the Profile page wipes on-device calculator
+  data (inputs, recents, searches, saved cache); account data,
+  language/theme and the session are untouched.
+
+Firestore call inventory: saved-list `getDocs` ≤1/session (0 when the
+cache is already synced), profile count `getDocs` only on first-ever
+visit, `addDoc` per explicit save, `updateDoc` per rename,
+`deleteDoc` per delete, account deletion deletes by cached IDs
+(`getDocs` only if no cache). Auth: one `onAuthStateChanged`
+subscription when the SDK loads, plus explicit sign-in/out/profile/
+password actions.
+
 ## Deploy
 
 The deployable output is `out/` (Next.js static export, trailing-slash

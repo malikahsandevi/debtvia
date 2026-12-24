@@ -42,16 +42,22 @@ export default function Header() {
   const dropRef = useRef<HTMLDivElement>(null);
   const dropBtnRef = useRef<HTMLButtonElement>(null);
   const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const { user, openAuth, signOutUser, toast } = useAuth();
+  const { user, authHint, openAuth, signOutUser, toast } = useAuth();
+  // Instant signed-in header from the local auth hint; the real user
+  // object replaces it once the auth SDK loads.
+  const identity = user
+    ? { name: user.displayName || '', email: user.email || '', photo: user.photoURL || '' }
+    : authHint;
+  const signedIn = Boolean(identity);
   const { t, calcName } = useI18n();
   const [acctOpen, setAcctOpen] = useState(false);
   const acctRef = useRef<HTMLDivElement>(null);
   const pathname = usePathname() ?? '/';
   const navClass = (href: string) => (pathname === href ? 'active' : undefined);
   const calcActive = pathname.startsWith('/calculators');
-  const label = user
-    ? user.displayName?.split(' ')[0] || user.email?.split('@')[0] || 'Account'
-: t('login');
+  const label = identity
+    ? identity.name.split(' ')[0] || identity.email.split('@')[0] || 'Account'
+    : t('login');
 
   const cancelClose = () => {
     if (closeTimer.current) {
@@ -127,7 +133,7 @@ export default function Header() {
     };
   }, [acctOpen]);
 
-  const initials = (user?.displayName || user?.email || '?')
+  const initials = (identity?.name || identity?.email || '?')
     .split(/[\s@.]+/).filter(Boolean).slice(0, 2)
     .map((w) => w[0].toUpperCase()).join('') || '?';
 
@@ -200,26 +206,26 @@ export default function Header() {
           <Link href="/methodology/" className={navClass('/methodology/')} aria-current={pathname === '/methodology/' ? 'page' : undefined} onClick={closeAll}>{t('methodology')}</Link>
           <Link href="/about/" className={navClass('/about/')} aria-current={pathname === '/about/' ? 'page' : undefined} onClick={closeAll}>{t('about')}</Link>
           <Link href="/saved/" className={navClass('/saved/')} aria-current={pathname === '/saved/' ? 'page' : undefined} onClick={closeAll}>{t('saved')}</Link>
-          {user && (
+          {signedIn && (
             <Link href="/profile/" className={`nav-mobile-only${pathname === '/profile/' ? ' active' : ''}`} aria-current={pathname === '/profile/' ? 'page' : undefined} onClick={closeAll}>{t('profile')}</Link>
           )}
         </nav>
         <LanguageSelector />
         <ThemeSwitch />
-        {user ? (
+        {signedIn && identity ? (
           <div className={`acct-menu${acctOpen ? ' open' : ''}`} ref={acctRef}>
             <button
               type="button"
               className="auth-btn acct-btn"
-              data-tooltip={user.email || undefined}
+              data-tooltip={identity.email || undefined}
               aria-haspopup="true"
               aria-expanded={acctOpen}
               aria-label={`Account menu for ${label}`}
               onClick={() => setAcctOpen((v) => !v)}
             >
-              {user.photoURL ? (
+              {identity.photo ? (
                 // eslint-disable-next-line @next/next/no-img-element
-                <img className="acct-avatar" src={user.photoURL} alt="" width={26} height={26} referrerPolicy="no-referrer" />
+                <img className="acct-avatar" src={identity.photo} alt="" width={26} height={26} referrerPolicy="no-referrer" />
               ) : (
                 <span className="acct-avatar acct-initials" aria-hidden="true">{initials}</span>
               )}
@@ -228,8 +234,8 @@ export default function Header() {
             </button>
             <div className="acct-panel" role="menu" aria-label="Account">
               <span className="acct-panel-head">
-                <strong>{user.displayName || label}</strong>
-                <small>{user.email || ''}</small>
+                <strong>{identity.name || label}</strong>
+                <small>{identity.email || ''}</small>
               </span>
               <Link href="/profile/" role="menuitem" tabIndex={acctOpen ? 0 : -1} onClick={closeAll}>
                 <UserRound size={16} strokeWidth={2} aria-hidden="true" /> {t('profile')}

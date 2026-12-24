@@ -4,9 +4,11 @@ import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import Link from 'next/link';
 import {
   ArrowRight, BadgeCheck, Bookmark, Calculator, CalendarDays, Eye, EyeOff, FolderOpen, KeyRound, LoaderCircle, MonitorSmartphone,
-  LogOut, Mail, Pencil, ShieldCheck, Trash2, TriangleAlert, UserRound, X,
+  HardDrive, LogOut, Mail, Pencil, ShieldCheck, Trash2, TriangleAlert, UserRound, X,
 } from 'lucide-react';
 import { humanError, useAuth } from './AuthProvider';
+import { clearLocalData, clearSavedCache, loadSavedCache, markSavedSynced, saveSavedCache } from '@/lib/local';
+import { ConfirmModal } from './AppModal';
 import { useI18n } from '@/lib/i18n';
 
 function initialsOf(name: string): string {
@@ -15,7 +17,7 @@ function initialsOf(name: string): string {
 }
 
 export default function ProfileClient() {
-  const { user, authReady, configured, openAuth, toast, getFirebase, signOutUser, refreshAuthUser } = useAuth();
+  const { user, authReady, configured, openAuth, toast, getAuthBundle, getFirebase, signOutUser, refreshAuthUser } = useAuth();
   const { t } = useI18n();
   const [savedCount, setSavedCount] = useState<number | null>(null);
   const [countFailed, setCountFailed] = useState(false);
@@ -36,17 +38,43 @@ export default function ProfileClient() {
 
   // Delete account
   const [deleteOpen, setDeleteOpen] = useState(false);
+  const [clearOpen, setClearOpen] = useState(false);
   const [deletePw, setDeletePw] = useState('');
   const [deleteBusy, setDeleteBusy] = useState(false);
   const [deleteError, setDeleteError] = useState('');
 
+  // Count comes from the on-device cache. Firestore is read only when
+  // there is no cache yet (first visit), and that read fills the cache
+  // so the Saved page will not need another one this session.
   const loadCount = useCallback(async () => {
     if (!user) return;
+    const cache = loadSavedCache(user.uid);
+    if (cache) {
+      setSavedCount(cache.length);
+      setCountFailed(false);
+      return;
+    }
     try {
       const { db, fsMod } = await getFirebase();
-      const snap = await fsMod.getDocs(
+      const snap = await fsMod.getDocs(fsMod.query(
         fsMod.collection(db, 'users', user.uid, 'calculations'),
-      );
+        fsMod.orderBy('createdAt', 'desc'),
+      ));
+      saveSavedCache(user.uid, snap.docs.map((d) => {
+        const data = d.data();
+        return {
+          id: d.id,
+          calculatorSlug: data.calculatorSlug || '',
+          calculatorName: data.calculatorName || '',
+          name: data.name || '',
+          headline: data.headline || '',
+          headlineSub: data.headlineSub || '',
+          url: data.url || '',
+          debts: data.debts ?? null,
+          createdAtMs: data.createdAt?.toDate ? data.createdAt.toDate().getTime() : null,
+        };
+      }));
+      markSavedSynced(user.uid);
       setSavedCount(snap.size);
       setCountFailed(false);
     } catch {
@@ -124,7 +152,7 @@ export default function ProfileClient() {
     setNameBusy(true);
     setNameMsg(null);
     try {
-      const { authMod } = await getFirebase();
+      const { authMod } = await getAuthBundle();
       await authMod.updateProfile(user, { displayName: clean });
       await user.reload();
       refreshAuthUser();
@@ -156,7 +184,7 @@ export default function ProfileClient() {
     setPwBusy(true);
     setPwMsg(null);
     try {
-      const { authMod } = await getFirebase();
+      const { authMod } = await getAuthBundle();
       const cred = authMod.EmailAuthProvider.credential(user.email, currentPw);
       await authMod.reauthenticateWithCredential(user, cred);
       await authMod.updatePassword(user, newPw);
@@ -188,12 +216,16 @@ export default function ProfileClient() {
         await authMod.reauthenticateWithPopup(user, new authMod.GoogleAuthProvider());
       }
       // Best-effort: remove saved calculations and the user document.
+      // Cached IDs avoid a Firestore read; only fetch when no cache.
       try {
-        const snap = await fsMod.getDocs(
-          fsMod.collection(db, 'users', user.uid, 'calculations'),
-        );
-        await Promise.all(snap.docs.map((d) => fsMod.deleteDoc(d.ref)));
+        const cache = loadSavedCache(user.uid);
+        const ids = cache
+          ? cache.map((d) => d.id)
+          : (await fsMod.getDocs(fsMod.collection(db, 'users', user.uid, 'calculations'))).docs.map((d) => d.id);
+        await Promise.all(ids.map((id) =>
+          fsMod.deleteDoc(fsMod.doc(db, 'users', user.uid, 'calculations', id))));
         await fsMod.deleteDoc(fsMod.doc(db, 'users', user.uid)).catch(() => undefined);
+        clearSavedCache(user.uid);
       } catch { /* account deletion below is the important part */ }
       await authMod.deleteUser(user);
       setDeleteOpen(false);
@@ -431,6 +463,34 @@ export default function ProfileClient() {
             </div>
           </div>
         </div>
+
+        {/* Data stored on this device */}
+        <div className="profile-card profile-card-local">
+          <h3><HardDrive size={18} strokeWidth={2} aria-hidden="true" /> Data on this device</h3>
+          <p className="profile-card-text">
+            Calculator inputs, recently used calculators, recent searches and a copy of your
+            saved list are stored in this browser so Debtvia opens instantly and asks Firebase
+            as little as possible. Clearing removes that on-device data only — your account and
+            saved calculations in Firebase stay untouched.
+          </p>
+          <button type="button" className="btn btn-ghost btn-sm" onClick={() => setClearOpen(true)}>
+            <Trash2 size={15} strokeWidth={2} aria-hidden="true" /> Clear local data
+          </button>
+        </div>
+
+      {clearOpen && (
+        <ConfirmModal
+          title="Clear data on this device?"
+          message="Calculator inputs, recent calculators, recent searches and the cached saved list stored in this browser will be removed. Your account and saved calculations in Firebase are not affected."
+          confirmLabel="Clear local data"
+          onClose={() => setClearOpen(false)}
+          onConfirm={() => {
+            clearLocalData();
+            setClearOpen(false);
+            toast('Local data cleared.');
+          }}
+        />
+      )}
 
       {deleteOpen && (
         <div

@@ -2,31 +2,25 @@
 
 import { Fragment, useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
-import type { QueryDocumentSnapshot } from 'firebase/firestore';
 import { useAuth } from './AuthProvider';
+import {
+  loadSavedCache, markSavedSynced, saveSavedCache, savedSyncedThisSession,
+  type CachedSavedCalc,
+} from '@/lib/local';
 import { useI18n } from '@/lib/i18n';
 import { Bookmark, FolderOpen, LayoutGrid, List, LoaderCircle, Pencil, Trash2, TriangleAlert } from 'lucide-react';
 import { ConfirmModal, TextPromptModal } from './AppModal';
 import { AdSlot } from './AdBanner';
 
-interface SavedCalc {
-  calculatorSlug: string;
-  calculatorName: string;
-  name: string;
-  headline: string;
-  headlineSub: string;
-  url: string;
-  debts: unknown;
-  createdAt?: { toDate?: () => Date };
-}
+type SavedCalc = CachedSavedCalc;
 
 export default function SavedList() {
   const { user, authReady, configured, openAuth, toast, getFirebase } = useAuth();
   const { t } = useI18n();
-  const [docs, setDocs] = useState<QueryDocumentSnapshot[] | null>(null);
+  const [docs, setDocs] = useState<SavedCalc[] | null>(null);
   const [failed, setFailed] = useState(false);
-  const [renaming, setRenaming] = useState<QueryDocumentSnapshot | null>(null);
-  const [deleting, setDeleting] = useState<QueryDocumentSnapshot | null>(null);
+  const [renaming, setRenaming] = useState<SavedCalc | null>(null);
+  const [deleting, setDeleting] = useState<SavedCalc | null>(null);
   const [view, setView] = useState<'list' | 'grid'>('list');
 
   useEffect(() => {
@@ -40,8 +34,17 @@ export default function SavedList() {
     try { localStorage.setItem('debtvia-saved-view', next); } catch { /* storage unavailable */ }
   };
 
-  const load = useCallback(async () => {
+  // Local-first: show the on-device cache instantly; read Firestore at
+  // most once per browser session to sync, then serve from cache.
+  // Mutations below update state + cache in place — never a re-read.
+  const load = useCallback(async (force = false) => {
     if (!configured || !user) return;
+    const cache = loadSavedCache(user.uid);
+    if (cache) setDocs(cache);
+    if (!force && cache && savedSyncedThisSession(user.uid)) {
+      setFailed(false);
+      return;
+    }
     try {
       const { db, fsMod } = await getFirebase();
       const q = fsMod.query(
@@ -49,14 +52,35 @@ export default function SavedList() {
         fsMod.orderBy('createdAt', 'desc'),
       );
       const snap = await fsMod.getDocs(q);
-      setDocs(snap.docs);
+      const list: SavedCalc[] = snap.docs.map((d) => {
+        const data = d.data();
+        return {
+          id: d.id,
+          calculatorSlug: data.calculatorSlug || '',
+          calculatorName: data.calculatorName || '',
+          name: data.name || '',
+          headline: data.headline || '',
+          headlineSub: data.headlineSub || '',
+          url: data.url || '',
+          debts: data.debts ?? null,
+          createdAtMs: data.createdAt?.toDate ? data.createdAt.toDate().getTime() : null,
+        };
+      });
+      setDocs(list);
+      saveSavedCache(user.uid, list);
+      markSavedSynced(user.uid);
       setFailed(false);
     } catch {
-      setFailed(true);
+      if (!cache) setFailed(true);
     }
   }, [configured, user, getFirebase]);
 
   useEffect(() => { load(); }, [load]);
+
+  const applyLocal = useCallback((next: SavedCalc[]) => {
+    setDocs(next);
+    if (user) saveSavedCache(user.uid, next);
+  }, [user]);
 
   if (!authReady) {
     return (
@@ -102,7 +126,7 @@ export default function SavedList() {
         <h3>Could not load your saved calculations</h3>
         <p>Check your connection and try again.</p>
         <p style={{ marginTop: 14 }}>
-          <button type="button" className="btn" onClick={load}>Try again</button>
+          <button type="button" className="btn" onClick={() => load(true)}>Try again</button>
         </p>
       </div>
     );
@@ -158,13 +182,12 @@ export default function SavedList() {
         </div>
       </div>
       <div className={view === 'grid' ? 'saved-grid' : 'saved-list'}>
-      {docs.map((docSnap, index) => {
-        const d = docSnap.data() as SavedCalc;
-        const when = d.createdAt?.toDate
-          ? d.createdAt.toDate().toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' })
+      {docs.map((d, index) => {
+        const when = d.createdAtMs
+          ? new Date(d.createdAtMs).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' })
           : '';
         return (
-          <Fragment key={docSnap.id}>
+          <Fragment key={d.id}>
           <div className="saved-card">
             <div className="saved-main">
               <span className="tag">{d.calculatorName || 'Calculator'}</span>
@@ -188,14 +211,14 @@ export default function SavedList() {
               <button
                 type="button"
                 className="btn btn-sm btn-ghost"
-                onClick={() => setRenaming(docSnap)}
+                onClick={() => setRenaming(d)}
               >
                 <Pencil size={15} strokeWidth={2} aria-hidden="true" /> Rename
               </button>
               <button
                 type="button"
                 className="btn btn-sm btn-ghost"
-                onClick={() => setDeleting(docSnap)}
+                onClick={() => setDeleting(d)}
               >
                 <Trash2 size={15} strokeWidth={2} aria-hidden="true" /> Delete
               </button>
@@ -214,32 +237,34 @@ export default function SavedList() {
         <TextPromptModal
           title="Rename calculation"
           label="Calculation name"
-          initialValue={(renaming.data() as SavedCalc).name || ''}
+          initialValue={renaming.name || ''}
           submitLabel="Save name"
           icon="rename"
           maxLength={80}
           onClose={() => setRenaming(null)}
           onSubmit={async (clean) => {
+            const target = renaming;
             setRenaming(null);
-            const { fsMod } = await getFirebase();
-            await fsMod.updateDoc(renaming.ref, { name: clean });
+            const { db, fsMod } = await getFirebase();
+            await fsMod.updateDoc(fsMod.doc(db, 'users', user.uid, 'calculations', target.id), { name: clean });
+            applyLocal((docs || []).map((d) => (d.id === target.id ? { ...d, name: clean } : d)));
             toast('Renamed.');
-            load();
           }}
         />
       )}
       {deleting && (
         <ConfirmModal
           title="Delete this calculation?"
-          message={`“${(deleting.data() as SavedCalc).name}” will be permanently deleted. This cannot be undone.`}
+          message={`“${deleting.name}” will be permanently deleted. This cannot be undone.`}
           confirmLabel="Delete"
           onClose={() => setDeleting(null)}
           onConfirm={async () => {
+            const target = deleting;
             setDeleting(null);
-            const { fsMod } = await getFirebase();
-            await fsMod.deleteDoc(deleting.ref);
+            const { db, fsMod } = await getFirebase();
+            await fsMod.deleteDoc(fsMod.doc(db, 'users', user.uid, 'calculations', target.id));
+            applyLocal((docs || []).filter((d) => d.id !== target.id));
             toast('Deleted.');
-            load();
           }}
         />
       )}
