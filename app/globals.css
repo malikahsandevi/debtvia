@@ -119,6 +119,7 @@ small,.small{font-size:.85rem;color:var(--muted)}
 .menu-btn{display:none;margin-left:auto;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);color:#fff;border-radius:11px;width:43px;height:43px;cursor:pointer;place-items:center;transition:background .15s}
 .menu-btn:hover{background:rgba(255,255,255,.16)}
 .auth-btn{
+  display:inline-flex;align-items:center;justify-content:center;height:42px;
   background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.22);color:#fff;font:inherit;
   font-weight:700;font-size:.93rem;padding:9px 19px;border-radius:11px;cursor:pointer;white-space:nowrap;
   transition:background .15s,border-color .15s,transform .18s var(--ease);
@@ -809,7 +810,7 @@ tbody tr:hover{background:var(--brand-soft)}
 /* Numbers line up everywhere money is shown */
 .input-wrap input,.headline-num,.stat b,.hero-stat b,.result-grid b{font-variant-numeric:tabular-nums}
 /* Pressed + disabled states on every button-like control */
-.btn:active,.chip:active,.auth-btn:active{transform:translateY(0) scale(.985)}
+.btn:active,.chip:active,.auth-btn:active,.chrome-btn:active,.theme-switch:active{transform:translateY(0) scale(.985)}
 .btn:disabled,.chip:disabled{opacity:.55;cursor:not-allowed;transform:none;box-shadow:none}
 /* Empty / loading / error states get a proper icon treatment */
 .empty-icon{
@@ -1103,8 +1104,8 @@ html[data-theme="dark"] .profile-saved-points svg{color:var(--mint)}
 
 /* ---------- Language + theme controls ---------- */
 .chrome-ctl{position:relative;flex:none}
-.chrome-btn{display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.22);color:#fff;font:inherit;font-weight:650;font-size:.88rem;padding:8px 12px;border-radius:11px;cursor:pointer;white-space:nowrap}
-.chrome-btn:hover{background:rgba(255,255,255,.15)}
+.chrome-btn{display:inline-flex;align-items:center;gap:6px;height:42px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.22);color:#fff;font:inherit;font-weight:650;font-size:.88rem;padding:8px 12px;border-radius:11px;cursor:pointer;white-space:nowrap;transition:background .15s,border-color .15s,transform .18s var(--ease)}
+.chrome-btn:hover{background:rgba(255,255,255,.15);border-color:rgba(255,255,255,.4);transform:translateY(-1px)}
 .chrome-panel{position:absolute;top:calc(100% + 10px);inset-inline-end:0;z-index:90;width:260px;padding:12px;border-radius:16px;background:var(--card);color:var(--text);border:1px solid var(--line);box-shadow:var(--shadow-lg)}
 .chrome-panel-lang{width:300px}
 .chrome-search{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin-bottom:8px;color:var(--muted)}
@@ -1114,21 +1115,24 @@ html[data-theme="dark"] .profile-saved-points svg{color:var(--mint)}
 .chrome-item small{color:var(--faint);margin-inline-start:auto}
 .chrome-item:hover,.chrome-item.active{background:var(--brand-soft)}
 .chrome-empty{padding:10px;color:var(--muted)}
-/* Light/Dark switch: one toggle, sun/moon thumb slides across. */
+/* Light/Dark switch: same button shell as the language selector and
+   Log in (42px tall, 11px radius, same border/background/hover), with
+   the sun/moon thumb sliding inside it. */
 .theme-switch{
-  position:relative;flex:none;width:56px;height:32px;border-radius:999px;cursor:pointer;
-  border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.10);
-  transition:background .25s,border-color .25s;padding:0;
+  position:relative;flex:none;width:66px;height:42px;border-radius:11px;cursor:pointer;
+  border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.07);color:#fff;
+  font:inherit;padding:0;
+  transition:background .15s,border-color .15s,transform .18s var(--ease);
 }
-.theme-switch:hover{background:rgba(255,255,255,.18);border-color:rgba(255,255,255,.45)}
+.theme-switch:hover{background:rgba(255,255,255,.15);border-color:rgba(255,255,255,.4);transform:translateY(-1px)}
 .theme-switch .ts-track-icon{
   position:absolute;top:50%;transform:translateY(-50%);color:rgba(255,255,255,.55);
   display:grid;place-items:center;pointer-events:none;
 }
-.theme-switch .ts-sun{inset-inline-start:7px}
-.theme-switch .ts-moon{inset-inline-end:7px}
+.theme-switch .ts-sun{inset-inline-start:11px}
+.theme-switch .ts-moon{inset-inline-end:11px}
 .theme-switch .ts-thumb{
-  position:absolute;top:3px;inset-inline-start:3px;width:24px;height:24px;border-radius:50%;
+  position:absolute;top:6px;inset-inline-start:6px;width:28px;height:28px;border-radius:8px;
   display:grid;place-items:center;color:#7a4d00;
   background:linear-gradient(140deg,#ffe9a8,#ffc94d);
   box-shadow:0 3px 9px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.7);
@@ -1141,7 +1145,20 @@ html[data-theme="dark"] .profile-saved-points svg{color:var(--mint)}
 [dir="rtl"] .theme-switch[aria-checked="true"] .ts-thumb{transform:translateX(-24px)}
 .theme-switch .ts-thumb svg{transition:transform .32s var(--ease)}
 .theme-switch[aria-checked="true"] .ts-thumb svg{transform:rotate(-18deg)}
-@media (max-width:860px){.chrome-btn-label{display:none}.chrome-btn{padding:8px}.header-in{gap:8px}}
+@media (max-width:860px){
+  .chrome-btn-label{display:none}.chrome-btn{padding:8px 7px}
+  .header-in{gap:6px;padding:0 14px}
+  .menu-btn{flex:none;width:42px;height:42px}
+  .auth-btn{padding:9px 12px}
+  /* Same 42px-tall button shell, just narrower so logo + menu +
+     language + theme + Log in all fit a phone header. */
+  .theme-switch{width:56px}
+  .theme-switch .ts-thumb{width:24px;height:24px;top:8px;inset-inline-start:5px}
+  .theme-switch[aria-checked="true"] .ts-thumb{transform:translateX(20px)}
+  [dir="rtl"] .theme-switch[aria-checked="true"] .ts-thumb{transform:translateX(-20px)}
+  .theme-switch .ts-sun{inset-inline-start:10px}
+  .theme-switch .ts-moon{inset-inline-end:10px}
+}
 [dir="rtl"] .nav-drop-panel{left:auto;right:50%;transform:translateX(50%)}
 [dir="rtl"] body{text-align:right}
 
