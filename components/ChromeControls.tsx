@@ -1,17 +1,8 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { Check, Globe, Moon, Palette, Search, Sun } from 'lucide-react';
+import { Check, Globe, Moon, Search, Sun } from 'lucide-react';
 import { LANGS, useI18n } from '@/lib/i18n';
-
-const ACCENTS = [
-  { id: 'debtvia', name: 'Debtvia', color: '#00a86b' },
-  { id: 'emerald', name: 'Emerald', color: '#059669' },
-  { id: 'violet', name: 'Violet', color: '#7c3aed' },
-  { id: 'ocean', name: 'Ocean blue', color: '#0284c7' },
-  { id: 'sunset', name: 'Sunset orange', color: '#ea580c' },
-  { id: 'rose', name: 'Rose', color: '#e11d48' },
-];
 
 function useOutsideClose(open: boolean, close: () => void) {
   const ref = useRef<HTMLDivElement>(null);
@@ -73,63 +64,43 @@ export function LanguageSelector() {
   );
 }
 
-export function ThemeSelector() {
+/* Light/Dark switch: a single toggle in the header, the way users
+   expect it. Initial state follows the saved choice, else the system
+   preference (set before paint by the inline script in layout.tsx). */
+export function ThemeSwitch() {
   const { t } = useI18n();
-  const [open, setOpen] = useState(false);
-  const [mode, setMode] = useState('system');
-  const [accent, setAccent] = useState('debtvia');
-  const ref = useOutsideClose(open, () => setOpen(false));
+  const [dark, setDark] = useState(false);
 
   useEffect(() => {
-    setMode(localStorage.getItem('debtvia-theme') || 'system');
-    setAccent(localStorage.getItem('debtvia-accent') || 'debtvia');
+    setDark(document.documentElement.dataset.theme === 'dark');
+    // Accent themes are gone; drop any stored choice so the default
+    // Debtvia colours always apply.
+    try { localStorage.removeItem('debtvia-accent'); } catch { /* ignore */ }
+    delete document.documentElement.dataset.accent;
   }, []);
 
-  const applyMode = (m: string) => {
-    setMode(m);
-    try { localStorage.setItem('debtvia-theme', m); } catch { /* ignore */ }
-    const dark = m === 'dark' || (m === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
-    document.documentElement.dataset.theme = dark ? 'dark' : 'light';
-  };
-  const applyAccent = (a: string) => {
-    setAccent(a);
-    try { localStorage.setItem('debtvia-accent', a); } catch { /* ignore */ }
-    document.documentElement.dataset.accent = a;
+  const toggle = () => {
+    const next = !dark;
+    setDark(next);
+    document.documentElement.dataset.theme = next ? 'dark' : 'light';
+    try { localStorage.setItem('debtvia-theme', next ? 'dark' : 'light'); } catch { /* ignore */ }
   };
 
   return (
-    <div className="chrome-ctl" ref={ref}>
-      <button type="button" className="chrome-btn" aria-haspopup="menu" aria-expanded={open}
-        aria-label={t('theme')} onClick={() => setOpen((v) => !v)}>
-        <Palette size={17} strokeWidth={2} aria-hidden="true" />
-        <span className="chrome-btn-label">{t('theme')}</span>
-      </button>
-      {open && (
-        <div className="chrome-panel" role="menu" aria-label={t('theme')}>
-          <div className="chrome-modes">
-            {([
-              ['light', t('light'), Sun],
-              ['dark', t('dark'), Moon],
-              ['system', t('system'), Palette],
-            ] as const).map(([id, label, Icon]) => (
-              <button key={id} type="button" className={`chrome-mode${mode === id ? ' active' : ''}`}
-                onClick={() => applyMode(id)}>
-                <Icon size={16} strokeWidth={2} aria-hidden="true" /> {label}
-              </button>
-            ))}
-          </div>
-          <div className="chrome-accents">
-            {ACCENTS.map((a) => (
-              <button key={a.id} type="button" className={`chrome-accent${accent === a.id ? ' active' : ''}`}
-                aria-label={a.name} data-tooltip={a.name} onClick={() => applyAccent(a.id)}>
-                <span style={{ background: a.color }} />
-                {a.name}
-                {accent === a.id && <Check size={14} strokeWidth={2.4} aria-hidden="true" />}
-              </button>
-            ))}
-          </div>
-        </div>
-      )}
-    </div>
+    <button
+      type="button"
+      role="switch"
+      aria-checked={dark}
+      aria-label={`${t('theme')}: ${dark ? t('dark') : t('light')}`}
+      data-tooltip={dark ? t('light') : t('dark')}
+      className="theme-switch"
+      onClick={toggle}
+    >
+      <span className="ts-track-icon ts-sun" aria-hidden="true"><Sun size={13} strokeWidth={2.2} /></span>
+      <span className="ts-track-icon ts-moon" aria-hidden="true"><Moon size={13} strokeWidth={2.2} /></span>
+      <span className="ts-thumb" aria-hidden="true">
+        {dark ? <Moon size={14} strokeWidth={2.2} /> : <Sun size={14} strokeWidth={2.2} />}
+      </span>
+    </button>
   );
 }

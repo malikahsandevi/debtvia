@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import Link from 'next/link';
 import {
-  BadgeCheck, Bookmark, CalendarDays, Eye, EyeOff, KeyRound, LoaderCircle,
+  BadgeCheck, Bookmark, Calculator, CalendarDays, Eye, EyeOff, FolderOpen, KeyRound, LoaderCircle, MonitorSmartphone,
   LogOut, Mail, Pencil, ShieldCheck, Trash2, TriangleAlert, UserRound, X,
 } from 'lucide-react';
 import { humanError, useAuth } from './AuthProvider';
@@ -375,24 +375,51 @@ export default function ProfileClient() {
         {/* Saved calculations summary */}
         <div className="profile-card profile-card-saved">
           <h3><Bookmark size={18} strokeWidth={2} aria-hidden="true" /> Saved calculations</h3>
-          {countFailed ? (
-            <>
-              <p className="profile-card-text">Could not load your saved count.</p>
-              <button type="button" className="btn btn-ghost btn-sm" onClick={loadCount}>Try again</button>
-            </>
-          ) : savedCount === null ? (
-            <p className="profile-card-text" role="status">
-              <LoaderCircle className="spin" size={17} strokeWidth={2} aria-hidden="true" /> Loading…
-            </p>
-          ) : (
-            <>
-              <p className="profile-count">{savedCount}</p>
-              <p className="profile-card-text">
-                {savedCount === 1 ? 'calculation saved to your account.' : 'calculations saved to your account.'}
+          <div className="profile-saved-grid">
+            <div className="profile-saved-count">
+              {countFailed ? (
+                <>
+                  <p className="profile-card-text">Could not load your saved count.</p>
+                  <button type="button" className="btn btn-ghost btn-sm" onClick={loadCount}>Try again</button>
+                </>
+              ) : savedCount === null ? (
+                <p className="profile-card-text" role="status">
+                  <LoaderCircle className="spin" size={17} strokeWidth={2} aria-hidden="true" /> Loading…
+                </p>
+              ) : (
+                <>
+                  <p className="profile-count">{savedCount}</p>
+                  <p className="profile-card-text">
+                    {savedCount === 1 ? 'calculation saved to your account.' : 'calculations saved to your account.'}
+                  </p>
+                </>
+              )}
+            </div>
+            <div className="profile-saved-text">
+              <p>
+                Saved calculations keep your numbers and result together, so you can
+                pick up a payoff plan later instead of typing everything again.
               </p>
+              <ul className="profile-saved-points">
+                <li>
+                  <Calculator size={17} strokeWidth={2} aria-hidden="true" />
+                  <span>Run any calculator, then choose <strong>Save calculation</strong> under the result and give it a name.</span>
+                </li>
+                <li>
+                  <MonitorSmartphone size={17} strokeWidth={2} aria-hidden="true" />
+                  <span>They are stored with your account, so signing in on another phone or computer shows the same list.</span>
+                </li>
+                <li>
+                  <FolderOpen size={17} strokeWidth={2} aria-hidden="true" />
+                  <span>Open one from your Saved page to review it, change the numbers, rename it or delete it.</span>
+                </li>
+              </ul>
+            </div>
+            <div className="profile-saved-action">
               <Link className="btn btn-sm" href="/saved/">{t('saved')}</Link>
-            </>
-          )}
+              <Link className="btn btn-ghost btn-sm" href="/#calculators">Browse calculators</Link>
+            </div>
+          </div>
         </div>
 
       {deleteOpen && (

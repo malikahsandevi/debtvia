@@ -7,8 +7,8 @@ import { COMPUTE, type ChartSeries } from '@/lib/compute';
 import { money, type Debt } from '@/lib/finance';
 import { useAuth } from './AuthProvider';
 import PrintReport from './PrintReport';
-import { AdSlot } from './AdBanner';
 import { useI18n } from '@/lib/i18n';
+import { AdSlot } from './AdBanner';
 
 export default function Calculator({
   calc,

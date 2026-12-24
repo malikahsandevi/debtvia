@@ -64,7 +64,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
             style={{ display: 'none', visibility: 'hidden' }}
           />
         </noscript>
-        <script dangerouslySetInnerHTML={{ __html: `(function(){try{var t=localStorage.getItem('debtvia-theme')||'system';var d=t==='dark'||(t==='system'&&matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.dataset.theme=d?'dark':'light';document.documentElement.dataset.accent=localStorage.getItem('debtvia-accent')||'debtvia';var l=localStorage.getItem('debtvia-lang');if(l){document.documentElement.lang=l;if(['ar','ur','fa','he'].includes(l))document.documentElement.dir='rtl';}}catch(e){}})();` }} />
+        <script dangerouslySetInnerHTML={{ __html: `(function(){try{var t=localStorage.getItem('debtvia-theme')||'system';var d=t==='dark'||(t==='system'&&matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.dataset.theme=d?'dark':'light';var l=localStorage.getItem('debtvia-lang');if(l){document.documentElement.lang=l;if(['ar','ur','fa','he'].includes(l))document.documentElement.dir='rtl';}}catch(e){}})();` }} />
         <I18nProvider>
         <AuthProvider>
           <Header />

@@ -9,13 +9,22 @@ import { BRAND, TAGLINE } from '@/lib/site';
 import { CalcIcon, LogoMark } from './icons';
 import { useAuth } from './AuthProvider';
 import { useI18n } from '@/lib/i18n';
-import { LanguageSelector, ThemeSelector } from './ChromeControls';
+import { LanguageSelector, ThemeSwitch } from './ChromeControls';
 
-// All 12 calculators grouped by category for the nav mega-menu.
-const GROUPS = [...new Set(CALCULATORS.map((c) => c.category))].map((category) => ({
-  category,
-  items: CALCULATORS.filter((c) => c.category === category),
-}));
+// All 12 calculators in 3 balanced mega-menu columns, so no column
+// leaves an empty row underneath: Debt Payoff (5) | Refinance (1) +
+// Mortgage (2) | Auto (2) + Loans (2).
+const MENU_COLUMNS: string[][] = [
+  ['Debt Payoff'],
+  ['Refinance', 'Mortgage'],
+  ['Auto', 'Loans'],
+];
+const GROUPS = MENU_COLUMNS.map((categories) =>
+  categories.map((category) => ({
+    category,
+    items: CALCULATORS.filter((c) => c.category === category),
+  })),
+);
 
 export default function Header() {
   const [menuOpen, setMenuOpen] = useState(false);
@@ -163,7 +172,9 @@ export default function Header() {
               <ChevronDown size={15} strokeWidth={2} aria-hidden="true" className="nav-drop-chev" />
             </button>
             <div className="nav-drop-panel" role="menu" aria-label="All calculators">
-              {GROUPS.map((g) => (
+              {GROUPS.map((column, i) => (
+                <div className="nav-drop-col" key={i}>
+                {column.map((g) => (
                 <div className="nav-drop-group" key={g.category}>
                   <span className="nav-drop-cat">{g.category}</span>
                   {g.items.map((c) => (
@@ -181,6 +192,8 @@ export default function Header() {
                     </Link>
                   ))}
                 </div>
+                ))}
+                </div>
               ))}
             </div>
           </div>
@@ -192,7 +205,7 @@ export default function Header() {
           )}
         </nav>
         <LanguageSelector />
-        <ThemeSelector />
+        <ThemeSwitch />
         {user ? (
           <div className={`acct-menu${acctOpen ? ' open' : ''}`} ref={acctRef}>
             <button

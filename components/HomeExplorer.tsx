@@ -5,8 +5,8 @@ import Link from 'next/link';
 import { ArrowRight, Check, Search, X, Zap } from 'lucide-react';
 import { CATEGORIES, type Calculator } from '@/lib/content';
 import CalcCard from './CalcCard';
-import { AdSlot } from './AdBanner';
 import { useI18n } from '@/lib/i18n';
+import { AdSlot } from './AdBanner';
 
 export default function HomeExplorer({ calculators }: { calculators: Calculator[] }) {
   const { t } = useI18n();
