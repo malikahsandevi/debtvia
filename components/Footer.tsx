@@ -36,6 +36,8 @@ export default function Footer() {
           <div>
             <h3>Company</h3>
             <Link href="/about/">About</Link>
+            <Link href="/profile/">Profile</Link>
+            <Link href="/saved/">Saved calculations</Link>
             <Link href="/contact/">Contact</Link>
             <Link href="/methodology/">Methodology</Link>
             <Link href="/privacy-policy/">Privacy Policy</Link>

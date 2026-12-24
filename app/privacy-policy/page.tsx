@@ -33,8 +33,10 @@ export default function PrivacyPage() {
         Calculations you explicitly save are stored in Google Cloud Firestore under your account
         ID and are only accessible to you, enforced by security rules. We store the calculator
         type, the inputs you saved, the result headline and a timestamp — nothing else. You can
-        delete any saved calculation at any time from the Saved page. We do not sell this data
-        or use it for advertising.
+        delete any saved calculation at any time from the Saved page, and you can delete your
+        whole account — including your saved calculations — at any time from your Profile page.
+        Your account holds your name, email address and sign-in method, provided by you or by
+        Google sign-in. We do not sell this data or use it for advertising.
       </p>
       <h2>Cookies and advertising</h2>
       <p>

@@ -9,7 +9,7 @@ import {
   type FormEvent, type ReactNode,
 } from 'react';
 import Link from 'next/link';
-import { Eye, EyeOff, Lock, X } from 'lucide-react';
+import { Eye, EyeOff, Lock, User as UserIcon, X } from 'lucide-react';
 import type { Auth, User } from 'firebase/auth';
 import type { Firestore } from 'firebase/firestore';
 import { FIREBASE_CONFIG, isFirebaseConfigured } from '@/lib/firebase-config';
@@ -34,7 +34,14 @@ interface FirebaseBundle {
 
 interface AuthContextValue {
   user: User | null;
+  /** False until Firebase reports the first auth state — prevents a
+   *  logged-out flash for signed-in users on page load. */
+  authReady: boolean;
   configured: boolean;
+  signOutUser: () => Promise<void>;
+  /** Re-render consumers after profile fields (displayName) change —
+   *  Firebase mutates the User object without firing onAuthStateChanged. */
+  refreshAuthUser: () => void;
   openAuth: () => void;
   toast: (msg: string) => void;
   registerCurrent: (calc: CurrentCalculation | null) => void;
@@ -62,8 +69,11 @@ const ERRORS: Record<string, string> = {
   'auth/too-many-requests': 'Too many attempts. Wait a few minutes and try again.',
   'auth/operation-not-allowed': 'This sign-in method is not enabled yet. Please try again later.',
   'auth/unauthorized-domain': 'Sign-in is not enabled for this web address yet. Please try again later.',
+  'auth/requires-recent-login': 'For security, sign in again and then retry this change.',
+  'auth/user-mismatch': 'That password does not match this account.',
+  'auth/credential-already-in-use': 'That sign-in method is already linked to another account.',
 };
-const humanError = (e: unknown): string =>
+export const humanError = (e: unknown): string =>
   ERRORS[(e as { code?: string })?.code ?? ''] || 'Something went wrong. Please try again.';
 
 type ModalState =
@@ -75,6 +85,9 @@ type ModalState =
 export default function AuthProvider({ children }: { children: ReactNode }) {
   const configured = isFirebaseConfigured();
   const [user, setUser] = useState<User | null>(null);
+  const [authReady, setAuthReady] = useState(false);
+  const [, setAuthTick] = useState(0);
+  const refreshAuthUser = useCallback(() => setAuthTick((t) => t + 1), []);
   const [modal, setModal] = useState<ModalState>({ kind: 'closed' });
   const [toastMsg, setToastMsg] = useState<string | null>(null);
   const [toastShown, setToastShown] = useState(false);
@@ -103,7 +116,10 @@ export default function AuthProvider({ children }: { children: ReactNode }) {
         const app = appMod.initializeApp(FIREBASE_CONFIG);
         const auth = authMod.getAuth(app);
         const db = fsMod.getFirestore(app);
-        authMod.onAuthStateChanged(auth, (u) => setUser(u));
+        authMod.onAuthStateChanged(auth, (u) => {
+          setUser(u);
+          setAuthReady(true);
+        });
         return { auth, db, authMod, fsMod };
       })();
     }
@@ -112,8 +128,17 @@ export default function AuthProvider({ children }: { children: ReactNode }) {
 
   // Warm up auth state on load only when real config exists.
   useEffect(() => {
-    if (configured) getFirebase().catch(() => { /* login click retries */ });
+    if (configured) {
+      getFirebase().catch(() => setAuthReady(true));
+    } else {
+      setAuthReady(true);
+    }
   }, [configured, getFirebase]);
+
+  const signOutUser = useCallback(async () => {
+    const { auth, authMod } = await getFirebase();
+    await authMod.signOut(auth);
+  }, [getFirebase]);
 
   const closeModal = useCallback(() => setModal({ kind: 'closed' }), []);
 
@@ -169,7 +194,7 @@ export default function AuthProvider({ children }: { children: ReactNode }) {
   }, [configured, user, getFirebase, toast]);
 
   const value: AuthContextValue = {
-    user, configured, openAuth, toast, registerCurrent, saveCurrent, getFirebase,
+    user, authReady, configured, signOutUser, refreshAuthUser, openAuth, toast, registerCurrent, saveCurrent, getFirebase,
   };
 
   return (
@@ -204,6 +229,14 @@ export default function AuthProvider({ children }: { children: ReactNode }) {
                 <Link
                   className="btn w-full justify-center"
                   style={{ marginBottom: 11 }}
+                  href="/profile/"
+                  onClick={closeModal}
+                >
+                  View profile
+                </Link>
+                <Link
+                  className="btn btn-ghost w-full justify-center"
+                  style={{ marginBottom: 11 }}
                   href="/saved/"
                   onClick={closeModal}
                 >
@@ -213,8 +246,7 @@ export default function AuthProvider({ children }: { children: ReactNode }) {
                   type="button"
                   className="btn btn-ghost w-full justify-center"
                   onClick={async () => {
-                    const { auth, authMod } = await getFirebase();
-                    await authMod.signOut(auth);
+                    await signOutUser();
                     closeModal();
                     toast('Signed out.');
                   }}
@@ -230,6 +262,7 @@ export default function AuthProvider({ children }: { children: ReactNode }) {
                 getFirebase={getFirebase}
                 closeModal={closeModal}
                 toast={toast}
+                refreshAuthUser={refreshAuthUser}
               />
             )}
           </div>
@@ -241,14 +274,16 @@ export default function AuthProvider({ children }: { children: ReactNode }) {
 }
 
 function AuthForm({
-  mode, setMode, getFirebase, closeModal, toast,
+  mode, setMode, getFirebase, closeModal, toast, refreshAuthUser,
 }: {
   mode: 'signin' | 'signup';
   setMode: (mode: 'signin' | 'signup') => void;
   getFirebase: () => Promise<FirebaseBundle>;
   closeModal: () => void;
   toast: (msg: string) => void;
+  refreshAuthUser: () => void;
 }) {
+  const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
@@ -265,13 +300,33 @@ function AuthForm({
 
   const submit = async (e: FormEvent) => {
     e.preventDefault();
+    const cleanName = name.trim().replace(/\s+/g, ' ');
+    if (mode === 'signup' && cleanName.length < 2) {
+      setError('Enter your full name (at least 2 characters).');
+      return;
+    }
     if (!email.trim() || !password) { setError('Enter your email and password.'); return; }
     try {
       const { auth, authMod } = await getFirebase();
-      if (mode === 'signin') await authMod.signInWithEmailAndPassword(auth, email.trim(), password);
-      else await authMod.createUserWithEmailAndPassword(auth, email.trim(), password);
-      closeModal();
-      toast(mode === 'signin' ? 'Welcome back!' : 'Account created. Happy calculating!');
+      if (mode === 'signin') {
+        await authMod.signInWithEmailAndPassword(auth, email.trim(), password);
+        closeModal();
+        toast('Welcome back!');
+      } else {
+        const cred = await authMod.createUserWithEmailAndPassword(auth, email.trim(), password);
+        let nameSaved = true;
+        try {
+          await authMod.updateProfile(cred.user, { displayName: cleanName });
+          await cred.user.reload();
+          refreshAuthUser();
+        } catch {
+          nameSaved = false;
+        }
+        closeModal();
+        toast(nameSaved
+          ? 'Account created. Happy calculating!'
+          : 'Account created. Add your name from your profile page.');
+      }
     } catch (ex) { setError(humanError(ex)); }
   };
 
@@ -300,6 +355,24 @@ function AuthForm({
       </button>
       <div className="auth-divider"><span>or with email</span></div>
       <form onSubmit={submit} noValidate>
+        {mode === 'signup' && (
+          <label className="auth-label">
+            Full name
+            <span className="auth-field">
+              <UserIcon size={18} strokeWidth={2} aria-hidden="true" className="auth-field-icon" />
+              <input
+                type="text"
+                autoComplete="name"
+                required
+                minLength={2}
+                maxLength={60}
+                placeholder="Your name"
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+              />
+            </span>
+          </label>
+        )}
         <label className="auth-label">
           Email
           <input

@@ -18,7 +18,7 @@ interface SavedCalc {
 }
 
 export default function SavedList() {
-  const { user, configured, openAuth, toast, getFirebase } = useAuth();
+  const { user, authReady, configured, openAuth, toast, getFirebase } = useAuth();
   const [docs, setDocs] = useState<QueryDocumentSnapshot[] | null>(null);
   const [failed, setFailed] = useState(false);
 
@@ -39,6 +39,15 @@ export default function SavedList() {
   }, [configured, user, getFirebase]);
 
   useEffect(() => { load(); }, [load]);
+
+  if (!authReady) {
+    return (
+      <div className="no-results empty-state" role="status">
+        <LoaderCircle className="spin" size={30} strokeWidth={2} aria-hidden="true" />
+        <p style={{ marginTop: 14 }}>Loading your saved calculations…</p>
+      </div>
+    );
+  }
 
   if (!configured) {
     return (

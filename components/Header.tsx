@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { ChevronDown, Menu, X } from 'lucide-react';
+import { Bookmark, ChevronDown, LogOut, Menu, UserRound, X } from 'lucide-react';
 import { CALCULATORS } from '@/lib/content';
 import { BRAND, TAGLINE } from '@/lib/site';
 import { CalcIcon, LogoMark } from './icons';
@@ -31,7 +31,9 @@ export default function Header() {
   const dropRef = useRef<HTMLDivElement>(null);
   const dropBtnRef = useRef<HTMLButtonElement>(null);
   const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const { user, openAuth } = useAuth();
+  const { user, openAuth, signOutUser, toast } = useAuth();
+  const [acctOpen, setAcctOpen] = useState(false);
+  const acctRef = useRef<HTMLDivElement>(null);
   const pathname = usePathname() ?? '/';
   const navClass = (href: string) => (pathname === href ? 'active' : undefined);
   const calcActive = pathname.startsWith('/calculators');
@@ -93,7 +95,29 @@ export default function Header() {
     cancelClose();
     setDropOpen(false);
     setMenuOpen(false);
+    setAcctOpen(false);
   };
+
+  // Account menu: outside click / Escape closes it, like the calculators menu.
+  useEffect(() => {
+    if (!acctOpen) return;
+    const onPointer = (e: PointerEvent) => {
+      if (!acctRef.current?.contains(e.target as Node)) setAcctOpen(false);
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setAcctOpen(false);
+    };
+    document.addEventListener('pointerdown', onPointer);
+    document.addEventListener('keydown', onKey);
+    return () => {
+      document.removeEventListener('pointerdown', onPointer);
+      document.removeEventListener('keydown', onKey);
+    };
+  }, [acctOpen]);
+
+  const initials = (user?.displayName || user?.email || '?')
+    .split(/[\s@.]+/).filter(Boolean).slice(0, 2)
+    .map((w) => w[0].toUpperCase()).join('') || '?';
 
   return (
     <header className={`site-header${scrolled ? ' scrolled' : ''}`}>
@@ -160,15 +184,64 @@ export default function Header() {
           <Link href="/methodology/" className={navClass('/methodology/')} aria-current={pathname === '/methodology/' ? 'page' : undefined} onClick={closeAll}>Methodology</Link>
           <Link href="/about/" className={navClass('/about/')} aria-current={pathname === '/about/' ? 'page' : undefined} onClick={closeAll}>About</Link>
           <Link href="/saved/" className={navClass('/saved/')} aria-current={pathname === '/saved/' ? 'page' : undefined} onClick={closeAll}>Saved</Link>
+          {user && (
+            <Link href="/profile/" className={`nav-mobile-only${pathname === '/profile/' ? ' active' : ''}`} aria-current={pathname === '/profile/' ? 'page' : undefined} onClick={closeAll}>Profile</Link>
+          )}
         </nav>
-        <button
-          type="button"
-          className="auth-btn"
-          title={user?.email || ''}
-          onClick={openAuth}
-        >
-          {label}
-        </button>
+        {user ? (
+          <div className={`acct-menu${acctOpen ? ' open' : ''}`} ref={acctRef}>
+            <button
+              type="button"
+              className="auth-btn acct-btn"
+              title={user.email || ''}
+              aria-haspopup="true"
+              aria-expanded={acctOpen}
+              aria-label={`Account menu for ${label}`}
+              onClick={() => setAcctOpen((v) => !v)}
+            >
+              {user.photoURL ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img className="acct-avatar" src={user.photoURL} alt="" width={26} height={26} referrerPolicy="no-referrer" />
+              ) : (
+                <span className="acct-avatar acct-initials" aria-hidden="true">{initials}</span>
+              )}
+              <span className="acct-name">{label}</span>
+              <ChevronDown size={15} strokeWidth={2} aria-hidden="true" className="nav-drop-chev" />
+            </button>
+            <div className="acct-panel" role="menu" aria-label="Account">
+              <span className="acct-panel-head">
+                <strong>{user.displayName || label}</strong>
+                <small>{user.email || ''}</small>
+              </span>
+              <Link href="/profile/" role="menuitem" tabIndex={acctOpen ? 0 : -1} onClick={closeAll}>
+                <UserRound size={16} strokeWidth={2} aria-hidden="true" /> Profile
+              </Link>
+              <Link href="/saved/" role="menuitem" tabIndex={acctOpen ? 0 : -1} onClick={closeAll}>
+                <Bookmark size={16} strokeWidth={2} aria-hidden="true" /> Saved calculations
+              </Link>
+              <button
+                type="button"
+                role="menuitem"
+                tabIndex={acctOpen ? 0 : -1}
+                onClick={async () => {
+                  closeAll();
+                  await signOutUser();
+                  toast('Signed out.');
+                }}
+              >
+                <LogOut size={16} strokeWidth={2} aria-hidden="true" /> Sign out
+              </button>
+            </div>
+          </div>
+        ) : (
+          <button
+            type="button"
+            className="auth-btn"
+            onClick={openAuth}
+          >
+            {label}
+          </button>
+        )}
       </div>
     </header>
   );
