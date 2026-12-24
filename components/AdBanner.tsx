@@ -23,9 +23,11 @@ import { usePathname } from 'next/navigation';
  * ad's size — this is required, because ad networks visibility-gate
  * their fill: a height-0 clipped slot looks invisible to them, so
  * the ad never fills and the slot could never expand (deadlock,
- * proven 2026-12-25). If a real ad fills, the slot stays expanded;
- * if nothing fills within the load window it collapses back to
- * height 0 and leaves no gap. Fill is detected by watching the
+ * proven 2026-12-25). Once a real ad fills, the slot is LATCHED
+ * expanded forever — no timer may ever collapse or shrink it
+ * (owner, 2026-12-25: ads came, then disappeared). Only a slot
+ * that never fills collapses, after a long wait, and even then a
+ * late fill re-expands it and latches. Fill is detected by watching the
  * native container's height and by inspecting the banner iframe's
  * document for a real ad element (sized iframe/img/link).
  */
@@ -103,15 +105,16 @@ function useLazyLoad(
 
 type SlotPhase = 'idle' | 'loading' | 'filled' | 'empty';
 /** How long an expanded slot waits for a fill before collapsing. */
-const FILL_WINDOW_MS = 12000;
+const FILL_WINDOW_MS = 20000;
 /** Late fills are still honoured for this long after load starts. */
-const WATCH_WINDOW_MS = 60000;
+const WATCH_WINDOW_MS = 120000;
 
 function NativeSlot() {
   const boxRef = useRef<HTMLDivElement>(null);
   const [containerId, setContainerId] = useState<string | null>(null);
   const [phase, setPhase] = useState<SlotPhase>('idle');
   const [filledHeight, setFilledHeight] = useState(0);
+  const filledRef = useRef(false);
   useLazyLoad(boxRef, () => {
     const box = boxRef.current;
     if (!box) return;
@@ -147,7 +150,10 @@ function NativeSlot() {
       });
       const hasLinks = !!container.querySelector('a[href], img[src], iframe[src]');
       if (h > 10 || hasLinks) {
-        setFilledHeight(h > 10 ? h : 180);
+        // Latch: once filled, never collapse and never shrink —
+        // later measurements may only grow the slot.
+        filledRef.current = true;
+        setFilledHeight((prev) => Math.min(340, Math.max(prev, h > 10 ? h : 180)));
         setPhase('filled');
       }
     };
@@ -161,7 +167,7 @@ function NativeSlot() {
     }
     const poll = window.setInterval(check, 500);
     const collapse = window.setTimeout(() => {
-      setPhase((p) => (p === 'filled' ? p : 'empty'));
+      if (!filledRef.current) setPhase('empty');
     }, FILL_WINDOW_MS);
     const stop = window.setTimeout(() => {
       mo.disconnect();
@@ -178,7 +184,7 @@ function NativeSlot() {
   }, [containerId]);
   return (
     <aside
-      className={`ad-slot${phase === 'filled' ? ' ad-filled' : ''}${phase === 'loading' ? ' ad-loading' : ''}`}
+      className={`ad-slot ad-native${phase === 'filled' ? ' ad-filled' : ''}${phase === 'loading' ? ' ad-loading' : ''}`}
       aria-label="Advertisement"
       style={
         phase === 'filled'
@@ -201,6 +207,7 @@ function BannerSlot({ unit, className }: { unit: keyof Omit<AdSet, 'native'>; cl
   const [srcDoc, setSrcDoc] = useState<string | null>(null);
   const [size, setSize] = useState<{ width: number; height: number } | null>(null);
   const [phase, setPhase] = useState<SlotPhase>('idle');
+  const filledRef = useRef(false);
   // Leaderboard (728 wide) never loads on small screens — the native and
   // box slots already cover mobile, and a second 300x250 would duplicate
   // the box unit on the same page.
@@ -237,6 +244,7 @@ function BannerSlot({ unit, className }: { unit: keyof Omit<AdSet, 'native'>; cl
         const doc = frame.contentDocument;
         if (!doc) {
           // Frame navigated cross-origin — only a real ad does that.
+          filledRef.current = true;
           setPhase('filled');
           return true;
         }
@@ -265,25 +273,30 @@ function BannerSlot({ unit, className }: { unit: keyof Omit<AdSet, 'native'>; cl
             const structured = el.children.length > 0
               || /width|height|background|position/.test(style);
             if (realSrc || ((h > 10 || w > 10) && hasContent) || structured) {
+              filledRef.current = true;
               setPhase('filled');
               return true;
             }
           }
         }
       } catch {
+        filledRef.current = true;
         setPhase('filled');
         return true;
       }
       return false;
     };
+    // Poll for a fill for the whole watch window — including after
+    // an empty collapse, so a late fill re-expands and latches.
+    // Once filled, polling stops and nothing may collapse the slot.
     if (check()) return;
     const poll = window.setInterval(() => {
-      if (check() || Date.now() - started > WATCH_WINDOW_MS) {
+      if (filledRef.current || check() || Date.now() - started > WATCH_WINDOW_MS) {
         window.clearInterval(poll);
       }
     }, 250);
     const collapse = window.setTimeout(() => {
-      setPhase((p) => (p === 'filled' ? p : 'empty'));
+      if (!filledRef.current) setPhase('empty');
     }, FILL_WINDOW_MS);
     return () => {
       window.clearInterval(poll);

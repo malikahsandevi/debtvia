@@ -426,6 +426,31 @@ section{padding:72px 0}
   display:flex;align-items:center;justify-content:center;
 }
 .ad-slot-box>*{max-width:100%}
+/* Native ads must look like ads, not main content: the widget's
+   cards are laid out in a capped grid (4 across desktop, 2 across
+   tablet/mobile) with capped image height, whatever markup the
+   network injects into its container. */
+.ad-native{max-height:340px;font-size:14px;line-height:1.4}
+.ad-native .ad-slot-box>[id^="container-"]{
+  display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;
+  width:100%;max-width:980px;margin:0 auto;max-height:340px;overflow:hidden;
+}
+.ad-native .ad-slot-box>[id^="container-"]>*{
+  position:relative!important;min-width:0;max-height:340px;overflow:hidden;
+}
+.ad-native img{
+  width:100%!important;height:auto!important;max-height:150px;
+  aspect-ratio:16/10;object-fit:cover;display:block;
+}
+@media(max-width:1020px){
+  .ad-native .ad-slot-box>[id^="container-"]{grid-template-columns:repeat(2,minmax(0,1fr));max-width:640px}
+  .ad-native img{max-height:130px}
+}
+@media(max-width:600px){
+  .ad-native{max-height:320px}
+  .ad-native .ad-slot-box>[id^="container-"]{gap:8px;max-height:320px}
+  .ad-native img{max-height:84px}
+}
 section:has(> .wrap > .ad-slot:not(.ad-filled):not(.ad-loading):only-child){padding-top:0!important;padding-bottom:0!important}
 div:has(> .ad-slot:not(.ad-filled):not(.ad-loading)){margin-top:0!important;margin-bottom:0!important}
 @media(max-width:759px){.ad-leaderboard{display:none}}
@@ -898,7 +923,7 @@ tbody tr:hover{background:var(--brand-soft)}
 /* Numbers line up everywhere money is shown */
 .input-wrap input,.headline-num,.stat b,.hero-stat b,.result-grid b{font-variant-numeric:tabular-nums}
 /* Pressed + disabled states on every button-like control */
-.btn:active,.chip:active,.auth-btn:active,.chrome-btn:active,.theme-switch:active{transform:translateY(0) scale(.985)}
+.btn:active,.chip:active,.auth-btn:active,.chrome-btn:active,.theme-btn:active{transform:translateY(0) scale(.985)}
 .btn:disabled,.chip:disabled{opacity:.55;cursor:not-allowed;transform:none;box-shadow:none}
 /* Empty / loading / error states get a proper icon treatment */
 .empty-icon{
@@ -1064,7 +1089,7 @@ tbody tr:hover{background:var(--brand-soft)}
 .acct-name{max-width:120px;overflow:hidden;text-overflow:ellipsis}
 .acct-menu.open .nav-drop-chev{transform:rotate(180deg)}
 .acct-panel{
-  position:absolute;top:calc(100% + 12px);right:0;z-index:70;width:248px;
+  position:absolute;top:calc(100% + 12px);right:0;z-index:70;width:min(248px,calc(100vw - 24px));max-width:calc(100vw - 24px);
   padding:10px;border-radius:18px;
   background:linear-gradient(165deg,#0b1e3a,#08182f);
   border:1px solid rgba(255,255,255,.12);
@@ -1233,8 +1258,8 @@ html[data-theme="dark"] .profile-saved-point-icon{color:var(--mint)}
 .chrome-ctl{position:relative;flex:none}
 .chrome-btn{display:inline-flex;align-items:center;gap:6px;height:42px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.22);color:#fff;font:inherit;font-weight:650;font-size:.88rem;padding:8px 12px;border-radius:11px;cursor:pointer;white-space:nowrap;transition:background .15s,border-color .15s,transform .18s var(--ease)}
 .chrome-btn:hover{background:rgba(255,255,255,.15);border-color:rgba(255,255,255,.4);transform:translateY(-1px)}
-.chrome-panel{position:absolute;top:calc(100% + 10px);inset-inline-end:0;z-index:90;width:260px;padding:12px;border-radius:16px;background:var(--card);color:var(--text);border:1px solid var(--line);box-shadow:var(--shadow-lg)}
-.chrome-panel-lang{width:300px}
+.chrome-panel{position:absolute;top:calc(100% + 10px);inset-inline-end:0;z-index:90;width:min(260px,calc(100vw - 24px));max-width:calc(100vw - 24px);padding:12px;border-radius:16px;background:var(--card);color:var(--text);border:1px solid var(--line);box-shadow:var(--shadow-lg)}
+.chrome-panel-lang{width:min(300px,calc(100vw - 24px))}
 .chrome-search{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin-bottom:8px;color:var(--muted)}
 .chrome-search input{border:0;outline:0;background:transparent;color:var(--text);font:inherit;width:100%}
 .chrome-list{max-height:320px;overflow:auto;display:flex;flex-direction:column}
@@ -1242,49 +1267,54 @@ html[data-theme="dark"] .profile-saved-point-icon{color:var(--mint)}
 .chrome-item small{color:var(--faint);margin-inline-start:auto}
 .chrome-item:hover,.chrome-item.active{background:var(--brand-soft)}
 .chrome-empty{padding:10px;color:var(--muted)}
-/* Light/Dark switch: same button shell as the language selector and
-   Log in (42px tall, 11px radius, same border/background/hover), with
-   the sun/moon thumb sliding inside it. */
-.theme-switch{
-  position:relative;flex:none;width:66px;height:42px;border-radius:11px;cursor:pointer;
+/* Light/Dark: one icon button, same shell as the language selector
+   and Log in (42px tall, 11px radius, same border/background/hover).
+   Sun and moon swap with a diagonal slide-and-rotate. */
+.theme-btn{
+  position:relative;flex:none;width:42px;height:42px;border-radius:11px;cursor:pointer;
+  display:grid;place-items:center;overflow:hidden;
   border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.07);color:#fff;
   font:inherit;padding:0;
   transition:background .15s,border-color .15s,transform .18s var(--ease);
 }
-.theme-switch:hover{background:rgba(255,255,255,.15);border-color:rgba(255,255,255,.4);transform:translateY(-1px)}
-.theme-switch .ts-track-icon{
-  position:absolute;top:50%;transform:translateY(-50%);color:rgba(255,255,255,.55);
-  display:grid;place-items:center;pointer-events:none;
+.theme-btn:hover{background:rgba(255,255,255,.15);border-color:rgba(255,255,255,.4);transform:translateY(-1px)}
+.theme-icons{position:relative;width:18px;height:18px;display:block}
+.theme-icon{
+  position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;
+  transition:transform .45s var(--ease),opacity .3s ease;
 }
-.theme-switch .ts-sun{inset-inline-start:11px}
-.theme-switch .ts-moon{inset-inline-end:11px}
-.theme-switch .ts-thumb{
-  position:absolute;top:6px;inset-inline-start:6px;width:28px;height:28px;border-radius:8px;
-  display:grid;place-items:center;color:#7a4d00;
-  background:linear-gradient(140deg,#ffe9a8,#ffc94d);
-  box-shadow:0 3px 9px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.7);
-  transition:transform .32s var(--ease),background .32s,color .32s;
-}
-.theme-switch[aria-checked="true"] .ts-thumb{
-  transform:translateX(24px);color:#dbeafe;
-  background:linear-gradient(140deg,#3b5bdb,#1c2f5e);
-}
-[dir="rtl"] .theme-switch[aria-checked="true"] .ts-thumb{transform:translateX(-24px)}
-.theme-switch .ts-thumb svg{transition:transform .32s var(--ease)}
-.theme-switch[aria-checked="true"] .ts-thumb svg{transform:rotate(-18deg)}
+.theme-icon-sun{color:#ffc94d;transform:translate(0,0) rotate(0deg);opacity:1}
+.theme-icon-moon{color:#dbeafe;transform:translate(-150%,150%) rotate(-120deg);opacity:0}
+.theme-icons.is-dark .theme-icon-sun{transform:translate(150%,-150%) rotate(120deg);opacity:0}
+.theme-icons.is-dark .theme-icon-moon{transform:translate(0,0) rotate(0deg);opacity:1}
+/* Mobile: language + theme both stay in the header bar, sized down
+   with the logo/menu/Log in so nothing is cut off on a phone. */
 @media (max-width:860px){
   .chrome-btn-label{display:none}.chrome-btn{padding:8px 7px}
+  .chrome-panel{position:fixed;top:78px;left:12px;right:12px;width:auto;max-width:none}
+  .chrome-list{max-height:min(320px,calc(100dvh - 190px))}
   .header-in{gap:6px;padding:0 14px}
   .menu-btn{flex:none;width:42px;height:42px}
   .auth-btn{padding:9px 12px}
-  /* Same 42px-tall button shell, just narrower so logo + menu +
-     language + theme + Log in all fit a phone header. */
-  .theme-switch{width:56px}
-  .theme-switch .ts-thumb{width:24px;height:24px;top:8px;inset-inline-start:5px}
-  .theme-switch[aria-checked="true"] .ts-thumb{transform:translateX(20px)}
-  [dir="rtl"] .theme-switch[aria-checked="true"] .ts-thumb{transform:translateX(-20px)}
-  .theme-switch .ts-sun{inset-inline-start:10px}
-  .theme-switch .ts-moon{inset-inline-end:10px}
+}
+@media (max-width:480px){
+  .header-in{gap:5px;padding:0 12px}
+  .logo{gap:8px;font-size:1.15rem}
+  .logo-mark{width:36px;height:36px;border-radius:10px}
+  .menu-btn{width:40px;height:40px}
+  .theme-btn{width:40px;height:40px}
+  .chrome-btn{height:40px;padding:8px 6px}
+  .auth-btn{height:40px;padding:8px 10px;font-size:.88rem}
+  .acct-name{display:none}
+}
+@media (max-width:360px){
+  .header-in{gap:4px;padding:0 10px}
+  .logo{gap:6px;font-size:1.05rem}
+  .logo-mark{width:32px;height:32px;border-radius:9px}
+  .menu-btn{width:38px;height:38px}
+  .theme-btn{width:38px;height:38px}
+  .chrome-btn{height:38px;padding:7px 5px}
+  .auth-btn{height:38px;padding:7px 8px;font-size:.85rem}
 }
 [dir="rtl"] .nav-drop-panel{left:auto;right:50%;transform:translateX(50%)}
 [dir="rtl"] body{text-align:right}
@@ -1338,7 +1368,7 @@ html[data-theme="dark"] input:-webkit-autofill{-webkit-text-fill-color:#e8f2ff;-
     --heading:#071222;--text:#12203a;--muted:#43566f;--faint:#54687f;
     --line:#e2e9e1;--line2:#ccd8cc;--brand-soft:#e2f5ec;--link:#006b45;
   }
-  .chrome-ctl,.theme-switch{display:none!important}
+  .chrome-ctl,.theme-btn{display:none!important}
 }
 
 /* ---------- No browser-default UI anywhere ---------- */

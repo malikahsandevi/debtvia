@@ -64,43 +64,61 @@ export function LanguageSelector() {
   );
 }
 
-/* Light/Dark switch: a single toggle in the header, the way users
-   expect it. Initial state follows the saved choice, else the system
-   preference (set before paint by the inline script in layout.tsx). */
-export function ThemeSwitch() {
-  const { t } = useI18n();
+/* Light/Dark: a single icon button in the header, same shell as the
+   other header buttons. Clicking swaps sun/moon with a diagonal
+   slide-and-rotate; language and theme both stay in the mobile
+   header bar. Initial state follows
+   the saved choice, else the system preference (set before paint by
+   the inline script in layout.tsx); print always stays light. */
+function useTheme() {
   const [dark, setDark] = useState(false);
 
   useEffect(() => {
-    setDark(document.documentElement.dataset.theme === 'dark');
+    const sync = () => setDark(document.documentElement.dataset.theme === 'dark');
+    sync();
     // Accent themes are gone; drop any stored choice so the default
     // Debtvia colours always apply.
     try { localStorage.removeItem('debtvia-accent'); } catch { /* ignore */ }
     delete document.documentElement.dataset.accent;
+    // Header button and mobile-menu row stay in sync.
+    window.addEventListener('debtvia-theme-change', sync);
+    return () => window.removeEventListener('debtvia-theme-change', sync);
   }, []);
 
   const toggle = () => {
-    const next = !dark;
-    setDark(next);
+    const next = document.documentElement.dataset.theme !== 'dark';
     document.documentElement.dataset.theme = next ? 'dark' : 'light';
     try { localStorage.setItem('debtvia-theme', next ? 'dark' : 'light'); } catch { /* ignore */ }
+    window.dispatchEvent(new Event('debtvia-theme-change'));
   };
+
+  return { dark, toggle };
+}
+
+function ThemeIcons({ dark }: { dark: boolean }) {
+  return (
+    <span className={`theme-icons${dark ? ' is-dark' : ''}`} aria-hidden="true">
+      <span className="theme-icon theme-icon-sun"><Sun size={18} strokeWidth={2} /></span>
+      <span className="theme-icon theme-icon-moon"><Moon size={18} strokeWidth={2} /></span>
+    </span>
+  );
+}
+
+export function ThemeSwitch() {
+  const { t } = useI18n();
+  const { dark, toggle } = useTheme();
+  const label = `${t('theme')}: ${dark ? t('dark') : t('light')}`;
 
   return (
     <button
       type="button"
-      role="switch"
-      aria-checked={dark}
-      aria-label={`${t('theme')}: ${dark ? t('dark') : t('light')}`}
+      aria-label={label}
+      aria-pressed={dark}
       data-tooltip={dark ? t('light') : t('dark')}
-      className="theme-switch"
+      className="theme-btn"
       onClick={toggle}
     >
-      <span className="ts-track-icon ts-sun" aria-hidden="true"><Sun size={13} strokeWidth={2.2} /></span>
-      <span className="ts-track-icon ts-moon" aria-hidden="true"><Moon size={13} strokeWidth={2.2} /></span>
-      <span className="ts-thumb" aria-hidden="true">
-        {dark ? <Moon size={14} strokeWidth={2.2} /> : <Sun size={14} strokeWidth={2.2} />}
-      </span>
+      <ThemeIcons dark={dark} />
     </button>
   );
 }
