@@ -6,6 +6,7 @@ import type { Calculator as CalculatorDef } from '@/lib/content';
 import { COMPUTE, type ChartSeries } from '@/lib/compute';
 import { money, type Debt } from '@/lib/finance';
 import { useAuth } from './AuthProvider';
+import PrintReport from './PrintReport';
 
 export default function Calculator({
   calc,
@@ -278,7 +279,7 @@ export default function Calculator({
               <Download size={16} aria-hidden="true" /> Download CSV
             </button>
             <button type="button" className="btn btn-sm btn-dark" onClick={() => window.print()}>
-              <Printer size={16} aria-hidden="true" /> Print
+              <Printer size={16} aria-hidden="true" /> Print report
             </button>
           </div>
         </div>
@@ -302,6 +303,8 @@ export default function Calculator({
           </div>
         </div>
       )}
+
+      <PrintReport calc={calc} numeric={numeric} debts={debts} result={result} />
     </>
   );
 }

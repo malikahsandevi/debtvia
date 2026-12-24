@@ -622,11 +622,105 @@ tbody tr:hover{background:#eef7f0}
   .hero-curve .curve-line,.chart-box .chart-line{stroke-dashoffset:0}
 }
 
+/* Print report: hidden on screen; in print the whole site UI is hidden
+   and only the dedicated report document (components/PrintReport.tsx)
+   is printed — never the calculator page itself. */
+.print-report{display:none}
 @media print{
-  .site-header,.site-footer,.result-actions,.main-nav,.menu-btn{display:none!important}
-  body{background:#fff}
-  .results-panel{position:static;background:#fff;color:var(--text);border:1px solid var(--line);box-shadow:none}
-  .results-panel h2,.result-box .v{color:var(--ink)}
-  .headline-num{background:none;color:var(--brand-dark);-webkit-text-fill-color:var(--brand-dark)}
-  .panel{box-shadow:none;animation:none}
+  @page{
+    size:A4;
+    margin:14mm 14mm 16mm;
+    @bottom-left{content:"Debtvia — debtvia.vercel.app";font-family:var(--font);font-size:8.5pt;color:#7e8fa8}
+    @bottom-right{content:"Page " counter(page) " of " counter(pages);font-family:var(--font);font-size:8.5pt;color:#7e8fa8}
+  }
+  html,body{background:#fff!important}
+  body{background-image:none!important}
+  .site-header,.site-footer,.auth-overlay,.toast,
+  main>*:not(.calc-shell),
+  .calc-shell>*:not(.print-report){display:none!important}
+  .calc-shell{max-width:none;margin:0;padding:0}
+  .print-report{
+    display:block;color:var(--text);font-size:10.5pt;line-height:1.5;
+    -webkit-print-color-adjust:exact;print-color-adjust:exact;
+  }
+  .print-report *{animation:none!important;transition:none!important}
+  .pr-head{
+    display:flex;justify-content:space-between;align-items:center;gap:16px;
+    padding-bottom:12px;border-bottom:2.5px solid var(--brand);
+  }
+  .pr-brand{display:flex;align-items:center;gap:11px}
+  .pr-brand .logo-mark{width:38px;height:38px;border-radius:11px;box-shadow:none}
+  .pr-brand-name{font-family:var(--display);font-size:20pt;font-weight:700;letter-spacing:-.02em;color:var(--ink);line-height:1.05}
+  .pr-brand-name small{display:block;font-family:var(--font);font-size:7.5pt;font-weight:650;letter-spacing:.16em;text-transform:uppercase;color:var(--brand-dark);margin-top:2px}
+  .pr-head-meta{display:flex;flex-direction:column;align-items:flex-end;gap:2px;font-size:9.5pt;color:var(--muted)}
+  .pr-head-kicker{font-size:8pt;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--brand-dark)}
+  .pr-title{font-size:19pt;margin:18px 0 4px}
+  .pr-lead{color:var(--muted);font-size:10.5pt;margin-bottom:6px}
+  .pr-section{padding:0;margin-top:16px}
+  .pr-section h2{
+    font-size:11pt;letter-spacing:.08em;text-transform:uppercase;color:var(--brand-dark);
+    padding-bottom:5px;border-bottom:1px solid var(--line);margin-bottom:11px;
+    break-after:avoid;
+  }
+  .pr-inputs{display:grid;grid-template-columns:1fr 1fr;gap:0 28px}
+  .pr-input{
+    display:flex;justify-content:space-between;align-items:baseline;gap:14px;
+    padding:6px 0;border-bottom:1px dotted var(--line2);break-inside:avoid;
+  }
+  .pr-input dt{color:var(--muted)}
+  .pr-input dd{font-weight:700;color:var(--ink);white-space:nowrap;font-variant-numeric:tabular-nums}
+  .pr-table{width:100%;border-collapse:collapse;font-size:9.8pt;font-variant-numeric:tabular-nums}
+  .pr-table th{
+    text-align:left;font-size:8.2pt;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);
+    padding:6px 8px;border-bottom:1.5px solid var(--line2);background:var(--brand-soft);
+  }
+  .pr-table td{padding:5.5px 8px;border-bottom:1px solid var(--line)}
+  .pr-table th:not(:first-child),.pr-table td:not(:first-child){text-align:right}
+  .pr-table thead{display:table-header-group}
+  .pr-table tr{break-inside:avoid}
+  .pr-debts{margin-top:12px}
+  .pr-total-row td{font-weight:700;color:var(--ink);border-top:1.5px solid var(--line2);border-bottom:none}
+  .pr-headline{
+    display:flex;flex-direction:column;gap:1px;padding:13px 16px;margin-bottom:11px;
+    background:var(--brand-soft);border:1px solid #bfe6d2;border-radius:12px;break-inside:avoid;
+  }
+  .pr-headline-label{font-size:8.2pt;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--brand-dark)}
+  .pr-headline-num{font-family:var(--display);font-size:24pt;font-weight:700;letter-spacing:-.02em;color:var(--ink);line-height:1.1}
+  .pr-headline-sub{color:var(--muted);font-size:10pt}
+  .pr-boxes{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+  .pr-box{
+    display:flex;flex-direction:column;gap:1px;padding:9px 12px;
+    border:1px solid var(--line);border-radius:10px;break-inside:avoid;
+  }
+  .pr-box-k{font-size:8pt;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--muted)}
+  .pr-box-v{font-family:var(--display);font-size:14.5pt;font-weight:700;color:var(--ink);line-height:1.15}
+  .pr-box.good .pr-box-v{color:var(--brand-dark)}
+  .pr-box.warn .pr-box-v{color:#b25e00}
+  .pr-box-s{font-size:8.8pt;color:var(--muted)}
+  .pr-verdict{
+    margin-top:11px;padding:10px 14px;border-radius:10px;break-inside:avoid;
+    background:var(--brand-soft);border-left:3.5px solid var(--brand);
+  }
+  .pr-verdict.warn{background:var(--amber-soft);border-left-color:var(--amber)}
+  .pr-error{
+    padding:12px 15px;border-radius:10px;background:var(--red-soft);
+    border-left:3.5px solid var(--red);color:#8f2b2b;font-weight:600;break-inside:avoid;
+  }
+  .pr-note{color:var(--muted);font-size:9.5pt;margin-bottom:9px}
+  .pr-chart-section{break-inside:avoid}
+  .pr-chart{border:1px solid var(--line);border-radius:12px;padding:12px 14px 8px}
+  .pr-legend{display:flex;gap:20px;font-size:9.5pt;color:var(--muted);padding:6px 2px 2px}
+  .pr-legend span{display:inline-flex;align-items:center;gap:7px}
+  .pr-legend i{width:16px;height:3.5px;border-radius:2px;display:inline-block}
+  .pr-method{break-inside:avoid}
+  .pr-formula{
+    white-space:pre-line;font-size:9.8pt;color:var(--text);
+    background:#f7faf7;border:1px solid var(--line);border-radius:10px;padding:10px 14px;
+  }
+  .pr-foot{
+    margin-top:22px;padding-top:11px;border-top:1.5px solid var(--line2);
+    font-size:8.8pt;color:var(--muted);break-inside:avoid;
+  }
+  .pr-foot p+p{margin-top:4px}
+  .pr-foot strong{color:var(--ink)}
 }
