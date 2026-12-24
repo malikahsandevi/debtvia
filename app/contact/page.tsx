@@ -18,7 +18,7 @@ export default function ContactPage() {
         works? We read every message.
       </p>
       <h2>Email</h2>
-      <p><a href="mailto:hello@debtvia.com">hello@debtvia.com</a></p>
+      <p><a href="mailto:malikahsandevi@gmail.com">malikahsandevi@gmail.com</a></p>
       <p>
         For calculator errors, please include the calculator name, the numbers you entered, and
         the result you expected — that lets us reproduce and fix the issue quickly.

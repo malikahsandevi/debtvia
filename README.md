@@ -9,9 +9,10 @@ from the browser SDK.
 **Brand:** Debtvia (debt + via — the path out of debt).
 Tagline: *Loan & debt payoff calculators.*
 
-**Domain candidates** (availability NOT confirmed — check at purchase time;
-buying a domain needs Ahsan's approval and payment):
-`debtvia.com` · `getdebtvia.com` · `debtvia.io`
+**Domain (final, owner decision 2026-12-24):** https://debtvia.web.app
+(Firebase Hosting). No custom domain will be purchased; this is the
+permanent canonical host everywhere (canonicals, Open Graph, sitemap,
+robots, print footer). Contact email: malikahsandevi@gmail.com.
 
 ## What's inside
 
@@ -52,7 +53,7 @@ lib/finance.ts     math engine (pure, tested)
 lib/compute.ts     per-calculator result builders
 lib/firebase-config.ts  Firebase web config (project debtvia, set 2026-12-24)
 .firebaserc         Firebase CLI default project (debtvia)
-lib/site.ts        SITE_URL + brand constants (change domain here)
+lib/site.ts        SITE_URL (https://debtvia.web.app, final) + brand constants
 public/assets/     og.png, favicon.svg
 tests/             automated math tests (node --test)
 out/               static export (generated, what gets hosted; not in git)
@@ -73,17 +74,20 @@ npm run preview                         # serve out/ on :8931
 
 Node 20+ recommended.
 
-## Before going live (owner steps)
+## Remaining steps
 
-1. **Buy the domain** (candidates above). Then set `SITE_URL` in
-   `lib/site.ts` to the real domain and rebuild (`npm run build`) — canonicals, Open Graph,
-   sitemap and robots all update from that one line. The current value
-   `https://debtvia.web.app` is the live canonical host until then.
-2. **Create the mailbox** `hello@<domain>` (or a forwarding alias) — the
-   Contact and Privacy pages point to it.
-3. **Firebase console steps** (below) — the web config is already in
-   the code, so the login form is real; sign-in starts working once
-   the Authentication providers are enabled in the console.
+The site is live at https://debtvia.web.app (final domain — no custom
+domain purchase, no mailbox to create; Contact/Privacy use
+malikahsandevi@gmail.com).
+
+1. **GitHub auto-deploy** — finish the GitHub email verification so
+   `firebase init hosting:github` completes and every push to `main`
+   deploys to Firebase Hosting automatically (until then, deploy
+   manually with `firebase deploy --only hosting`).
+2. **Google Search Console** — add https://debtvia.web.app, submit
+   https://debtvia.web.app/sitemap.xml, request indexing.
+3. **AdSense later** — apply once traffic is steady (see sequence
+   below).
 
 ## Firebase setup (accounts + saved calculations + hosting)
 
@@ -103,8 +107,7 @@ Remaining console steps (owner, in this order):
    **Email/Password** providers.
 2. **Authentication → Settings → Authorized domains** → add
    `debtvia.vercel.app` and `debtvia.web.app` (the `*.firebaseapp.com`
-   auth domain is added automatically), and later the real custom
-   domain when bought.
+   auth domain is added automatically).
 3. **Firestore Database** → Create database → production mode →
    pick a US region (e.g. `nam5` / `us-central`).
 4. Deploy the owner-only security rules from this repo:
@@ -145,39 +148,32 @@ npm run build
 firebase deploy --only hosting
 ```
 
-Expected live URLs after the first deploy:
-**https://debtvia.web.app** and https://debtvia.firebaseapp.com
-(the same site on both). A custom domain can be connected later in
-Firebase Console → Hosting → Add custom domain; then also update
-`SITE_URL` in `lib/site.ts`, the authorized domains (step 2 above),
-and Adsterra (below), and rebuild/redeploy.
+Live URLs: **https://debtvia.web.app** (final canonical domain) and
+https://debtvia.firebaseapp.com (same site, Firebase default twin —
+cannot be removed; all links/canonicals use web.app).
 
 ### Vercel (current live host — keeps working)
 
 The site is live at https://debtvia.vercel.app/ (Vercel project
 `debtvia`, auto-deploys on push to `main`). Moving to Firebase
 Hosting does not break it: both can serve the same `out/` build.
-Vercel stays live until the owner decides to switch the real domain /
-DNS over; only then retire one of them so search engines see a single
-canonical host.
+Vercel stays live as a mirror; the canonical host for search engines
+is debtvia.web.app (SITE_URL), so there is a single canonical host.
 
 **Adsterra note:** both `debtvia.vercel.app` and `debtvia.web.app`
 are listed in Adsterra with their own ad units; the site picks the
 matching set by hostname (see "Adsterra advertising" below).
 
-After the real domain is connected (either host), force HTTPS and
-redirect the non-www / www variant to one canonical host.
-
 ## Search Console + AdSense sequence
 
-1. Deploy on the real domain first — AdSense and Search Console need the
-   live site, not a preview URL.
-2. **Google Search Console:** add the domain property, verify via DNS TXT,
-   submit `https://<domain>/sitemap.xml`, then request indexing for the
-   home page and the 12 calculator pages.
+1. The site is live on its final domain https://debtvia.web.app.
+2. **Google Search Console:** add the URL-prefix property
+   https://debtvia.web.app, verify ownership, submit
+   `https://debtvia.web.app/sitemap.xml`, then request indexing for
+   the home page and the 12 calculator pages.
 3. Let the site collect a few weeks of real usage. Check Search Console
    for impressions/queries; fix any coverage errors.
-4. **AdSense:** apply at https://adsense.google.com with the live domain.
+4. **AdSense:** apply at https://adsense.google.com with debtvia.web.app.
    The site already has the pages reviewers look for (About, Contact,
    Privacy, Terms, Disclaimer, Methodology) and original tool content.
    Approval is Google's decision and is never guaranteed; thin or
@@ -206,7 +202,7 @@ Strategy: long-tail first. Head terms like "mortgage calculator"
 starts where a new domain can actually rank: payoff, extra-payment,
 snowball/avalanche, refinance break-even and similar specific tools.
 
-- **Days 1–30:** Launch on the real domain. Search Console + sitemap.
+- **Days 1–30:** Live on debtvia.web.app. Search Console + sitemap.
   Firebase accounts live. Share calculators where genuinely helpful
   (Reddit personal-finance threads, Quora answers with the tool linked
   only when it answers the question). Watch which pages get impressions.
@@ -331,8 +327,7 @@ global `atOptions` never clashes between units on the same page):
 - **Consent:** no separate cookie-consent banner; the Privacy Policy
   discloses Adsterra cookies and opt-out. If EEA/UK traffic becomes
   significant, add a consent banner and update the policy.
-- **When the real domain goes live:** add it as a website in
-  Adsterra, create the same five units, add a third set in
-  `components/AdBanner.tsx` keyed to that hostname, and update this
-  section. Calculator results are never influenced by ads.
+- **Domain is final:** debtvia.web.app (no custom domain), already
+  listed in Adsterra with its own unit set. Calculator results are
+  never influenced by ads.
 

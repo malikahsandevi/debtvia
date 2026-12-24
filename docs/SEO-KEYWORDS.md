@@ -72,4 +72,4 @@ payment trap", "smallest balance first", "highest interest first",
   (calculator directories, relevant forums — no spam).
 - **90 days:** balance-transfer + minimum-payment calculators; review
   rankings per keyword map; prune/merge cannibalising pages; AdSense
-  application once traffic + custom domain are in place.
+  application once traffic is in place (final domain: debtvia.web.app).

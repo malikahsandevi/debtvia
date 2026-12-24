@@ -157,7 +157,7 @@ export default function PrivacyPage() {
       <h2>Contact</h2>
       <p>
         Privacy questions or requests:{' '}
-        <a href="mailto:hello@debtvia.com">hello@debtvia.com</a>. See also our{' '}
+        <a href="mailto:malikahsandevi@gmail.com">malikahsandevi@gmail.com</a>. See also our{' '}
         <Link href="/terms/">Terms of Use</Link> and <Link href="/disclaimer/">Disclaimer</Link>.
       </p>
     </StaticPage>
