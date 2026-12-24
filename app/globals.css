@@ -63,6 +63,7 @@ small,.small{font-size:.85rem;color:var(--muted)}
 @keyframes draw-line{to{stroke-dashoffset:0}}
 @keyframes pulse-dot{0%{box-shadow:0 0 0 0 rgba(47,224,160,.55)}70%{box-shadow:0 0 0 8px rgba(47,224,160,0)}100%{box-shadow:0 0 0 0 rgba(47,224,160,0)}}
 @keyframes modal-in{from{opacity:0;transform:translateY(16px) scale(.97)}to{opacity:1;transform:none}}
+@keyframes overlay-in{from{opacity:0}to{opacity:1}}
 
 /* ---------- Header: floating glass ---------- */
 .site-header{
@@ -591,12 +592,20 @@ tbody tr:hover{background:#eef7f0}
 
 /* ---------- Auth / saved ---------- */
 .auth-overlay{
-  position:fixed;inset:0;background:rgba(4,11,22,.66);backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px);
+  position:fixed;inset:0;height:100dvh;
+  /* Rich navy dim: the page behind reads as deep ink, never washed grey. */
+  background:
+    radial-gradient(900px 560px at 50% 38%,rgba(16,52,96,.5),transparent 70%),
+    rgba(2,8,17,.91);
+  backdrop-filter:blur(16px) saturate(1.1);-webkit-backdrop-filter:blur(16px) saturate(1.1);
   z-index:100;display:grid;place-items:center;padding:18px;
+  animation:overlay-in .28s ease both;
 }
 .auth-overlay[hidden]{display:none}
 .auth-modal{
-  position:relative;overflow:hidden;background:#fff;border-radius:28px;box-shadow:var(--shadow-lg);
+  position:relative;overflow:hidden;background:#fff;border-radius:28px;
+  border:1px solid rgba(255,255,255,.65);
+  box-shadow:0 2px 8px rgba(2,8,18,.35),0 36px 90px -18px rgba(2,8,18,.75),0 0 0 1px rgba(3,10,20,.25);
   max-width:430px;width:100%;padding:38px 34px 30px;max-height:92vh;overflow-y:auto;
   animation:modal-in .35s var(--ease) both;
 }
