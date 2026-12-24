@@ -5,6 +5,7 @@ import Link from 'next/link';
 import type { QueryDocumentSnapshot } from 'firebase/firestore';
 import { useAuth } from './AuthProvider';
 import { Bookmark, FolderOpen, LoaderCircle, Pencil, Trash2, TriangleAlert } from 'lucide-react';
+import { ConfirmModal, TextPromptModal } from './AppModal';
 
 interface SavedCalc {
   calculatorSlug: string;
@@ -21,6 +22,8 @@ export default function SavedList() {
   const { user, authReady, configured, openAuth, toast, getFirebase } = useAuth();
   const [docs, setDocs] = useState<QueryDocumentSnapshot[] | null>(null);
   const [failed, setFailed] = useState(false);
+  const [renaming, setRenaming] = useState<QueryDocumentSnapshot | null>(null);
+  const [deleting, setDeleting] = useState<QueryDocumentSnapshot | null>(null);
 
   const load = useCallback(async () => {
     if (!configured || !user) return;
@@ -141,28 +144,14 @@ export default function SavedList() {
               <button
                 type="button"
                 className="btn btn-sm btn-ghost"
-                onClick={async () => {
-                  const name = window.prompt('Rename calculation (max 80 characters):', d.name || '');
-                  const clean = name?.trim().replace(/\s+/g, ' ') || '';
-                  if (!clean) return;
-                  if (clean.length > 80) { toast('Name is too long — use 80 characters or fewer.'); return; }
-                  const { fsMod } = await getFirebase();
-                  await fsMod.updateDoc(docSnap.ref, { name: clean });
-                  load();
-                }}
+                onClick={() => setRenaming(docSnap)}
               >
                 <Pencil size={15} strokeWidth={2} aria-hidden="true" /> Rename
               </button>
               <button
                 type="button"
                 className="btn btn-sm btn-ghost"
-                onClick={async () => {
-                  if (!window.confirm(`Delete “${d.name}”? This cannot be undone.`)) return;
-                  const { fsMod } = await getFirebase();
-                  await fsMod.deleteDoc(docSnap.ref);
-                  toast('Deleted.');
-                  load();
-                }}
+                onClick={() => setDeleting(docSnap)}
               >
                 <Trash2 size={15} strokeWidth={2} aria-hidden="true" /> Delete
               </button>
@@ -170,6 +159,39 @@ export default function SavedList() {
           </div>
         );
       })}
+      {renaming && (
+        <TextPromptModal
+          title="Rename calculation"
+          label="Calculation name"
+          initialValue={(renaming.data() as SavedCalc).name || ''}
+          submitLabel="Save name"
+          icon="rename"
+          maxLength={80}
+          onClose={() => setRenaming(null)}
+          onSubmit={async (clean) => {
+            setRenaming(null);
+            const { fsMod } = await getFirebase();
+            await fsMod.updateDoc(renaming.ref, { name: clean });
+            toast('Renamed.');
+            load();
+          }}
+        />
+      )}
+      {deleting && (
+        <ConfirmModal
+          title="Delete this calculation?"
+          message={`“${(deleting.data() as SavedCalc).name}” will be permanently deleted. This cannot be undone.`}
+          confirmLabel="Delete"
+          onClose={() => setDeleting(null)}
+          onConfirm={async () => {
+            setDeleting(null);
+            const { fsMod } = await getFirebase();
+            await fsMod.deleteDoc(deleting.ref);
+            toast('Deleted.');
+            load();
+          }}
+        />
+      )}
     </>
   );
 }

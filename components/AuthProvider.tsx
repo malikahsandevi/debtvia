@@ -14,6 +14,7 @@ import type { Auth, User } from 'firebase/auth';
 import type { Firestore } from 'firebase/firestore';
 import { FIREBASE_CONFIG, isFirebaseConfigured } from '@/lib/firebase-config';
 import type { Debt } from '@/lib/finance';
+import { TextPromptModal } from './AppModal';
 
 export interface CurrentCalculation {
   slug: string;
@@ -89,6 +90,7 @@ export default function AuthProvider({ children }: { children: ReactNode }) {
   const [, setAuthTick] = useState(0);
   const refreshAuthUser = useCallback(() => setAuthTick((t) => t + 1), []);
   const [modal, setModal] = useState<ModalState>({ kind: 'closed' });
+  const [saveNameFor, setSaveNameFor] = useState<CurrentCalculation | null>(null);
   const [toastMsg, setToastMsg] = useState<string | null>(null);
   const [toastShown, setToastShown] = useState(false);
   const firebaseRef = useRef<Promise<FirebaseBundle> | null>(null);
@@ -172,8 +174,13 @@ export default function AuthProvider({ children }: { children: ReactNode }) {
     }
     const cur = currentRef.current;
     if (!cur) { toast('Run a calculation first.'); return; }
-    const name = window.prompt('Name this calculation:', `${cur.calculatorName} — ${cur.headline}`);
-    if (name === null) return;
+    setSaveNameFor(cur);
+  }, [configured, user, toast]);
+
+  const confirmSave = useCallback(async (name: string) => {
+    const cur = saveNameFor;
+    setSaveNameFor(null);
+    if (!cur || !user) return;
     try {
       const { db, fsMod } = await getFirebase();
       await fsMod.addDoc(fsMod.collection(db, 'users', user.uid, 'calculations'), {
@@ -191,7 +198,7 @@ export default function AuthProvider({ children }: { children: ReactNode }) {
     } catch {
       toast('Could not save. Check your connection and try again.');
     }
-  }, [configured, user, getFirebase, toast]);
+  }, [saveNameFor, user, getFirebase, toast]);
 
   const value: AuthContextValue = {
     user, authReady, configured, signOutUser, refreshAuthUser, openAuth, toast, registerCurrent, saveCurrent, getFirebase,
@@ -200,6 +207,19 @@ export default function AuthProvider({ children }: { children: ReactNode }) {
   return (
     <AuthContext.Provider value={value}>
       {children}
+      {saveNameFor && (
+        <TextPromptModal
+          title="Save this calculation"
+          subtitle="Give it a name so you can find it later in your saved calculations."
+          label="Calculation name"
+          initialValue={`${saveNameFor.calculatorName} — ${saveNameFor.headline}`}
+          submitLabel="Save calculation"
+          icon="save"
+          maxLength={80}
+          onSubmit={confirmSave}
+          onClose={() => setSaveNameFor(null)}
+        />
+      )}
       {modal.kind !== 'closed' && (
         <div
           className="auth-overlay"
