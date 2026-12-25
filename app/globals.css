@@ -1455,3 +1455,11 @@ input:focus,textarea:focus,select:focus{box-shadow:0 0 0 4px rgba(0,196,124,.18)
 table{font-variant-numeric:tabular-nums}
 .site-footer{box-shadow:inset 0 1px 0 rgba(255,255,255,.07)}
 @media(prefers-reduced-motion:reduce){.calc-card:hover,.saved-card:hover,.btn:hover{transform:none}}
+
+/* Google Translate: hide its banner, gadget box, tooltip and highlight;
+   our own language picker drives it. */
+.goog-te-banner-frame,.goog-te-gadget,.goog-te-gadget-icon,#goog-gt-tt,.goog-tooltip,.goog-tooltip:hover{display:none!important}
+.goog-text-highlight{background:none!important;box-shadow:none!important}
+body{top:0!important;position:static!important}
+.skiptranslate{display:none!important}
+font{font:inherit!important}

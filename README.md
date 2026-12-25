@@ -59,11 +59,12 @@ Strategy (detail: `docs/SEO-KEYWORDS.md`):
   the browser, printable report, shareable URL, optional saved calculations,
   side-by-side method comparison, 46-language selector. Major languages
   (Spanish, Arabic, Urdu, French, German, Hindi, Portuguese, Italian, Dutch,
-  Turkish, Russian, Japanese, Korean, Chinese) translate the full visible UI
-  — nav, home, calculator names/taglines/leads, inputs, results, FAQ
-  questions, footer, saved/profile/auth; long-form articles fall back to
-  English. Other selector languages translate the core interface. RTL only
-  for Arabic, Urdu, Persian and Hebrew.
+  Turkish, Russian, Japanese, Korean, Chinese) translate the full visible
+  copy — nav, home, calculators, inputs, results, FAQ answers, articles and
+  static pages. Full-page machine translation uses Google Translate, loaded
+  lazily only when a language is selected and driven by our own picker
+  (Google banner/box hidden, choice persisted, English restores the
+  original). RTL only for Arabic, Urdu, Persian and Hebrew.
 - **Honest limits:** new site, no traffic history, head terms out of reach
   for now; growth comes from long-tail rankings + Search Console data over
   30/60/90 days, then AdSense. No fake reviews, ratings or statistics, ever.

@@ -125,12 +125,15 @@ interface Ctx { lang:string; setLang:(c:string)=>void; t:(k:Key)=>string; tr:(te
 const I18nCtx = createContext<Ctx>({ lang:'en', setLang:()=>{}, t:(k)=>DICT.en[k]||k, tr:(s)=>s, calcName:(_s,f)=>f, fieldLabel:(l)=>l });
 export const useI18n = () => useContext(I18nCtx);
 
+
 /* DOM translation for server-rendered visible UI (home sections, calculator
    hero/headings, static-page headings, footer) that cannot call hooks.
-   Ads, scripts, form values, FAQ answers and long article paragraphs are
-   never touched; originals are restored when switching back to English. */
-const SKIP_SELECTOR='script,style,iframe,noscript,[aria-label="Advertisement"],.ad-slot,.ad-banner,[data-no-translate],.faq-a,.formula,.example p';
-const LONG_FORM_SELECTOR='.content p,.content li';
+   Ads, scripts and form values are never touched; all visible copy
+   including articles and FAQ answers translates. This dictionary layer
+   covers the 14 major languages instantly and stays as fallback if the
+   Google Translate script cannot load; once Google is ready it restores
+   the originals and Google machine-translates the full page. */
+const SKIP_SELECTOR='script,style,iframe,noscript,[aria-label="Advertisement"],.ad-slot,.ad-banner,[data-no-translate]';
 const ATTRS=['placeholder','title','aria-label','data-tooltip'] as const;
 
 function useDomTranslation(lang:string, phrases:PhraseDict){
@@ -147,12 +150,7 @@ function useDomTranslation(lang:string, phrases:PhraseDict){
     const skipped=(node:Node)=>{
       const el=node.nodeType===Node.ELEMENT_NODE?(node as Element):node.parentElement;
       if(!el) return true;
-      if(el.closest(SKIP_SELECTOR)) return true;
-      // Long-form article copy falls back to English by design, except
-      // short list items / paragraphs that are exact UI phrases.
-      const longForm=el.closest(LONG_FORM_SELECTOR);
-      if(longForm && (longForm.textContent||'').trim().length>180) return true;
-      return false;
+      return !!el.closest(SKIP_SELECTOR);
     };
 
     const apply=()=>{
@@ -197,17 +195,84 @@ function useDomTranslation(lang:string, phrases:PhraseDict){
   },[lang,phrases]);
 }
 
+/* Google Translate machine translation for the full page (articles, FAQ
+   answers and static pages included), driven by our own language picker.
+   The Google script loads lazily only when a non-English language is
+   selected (or restored from storage); its banner/box is hidden in CSS. */
+const GT_CODE: Record<string,string> = { zh:'zh-CN', tl:'fil', he:'iw', no:'no' };
+const gtCode=(c:string)=>GT_CODE[c]||c;
+let gtLoading: Promise<void>|null=null;
+function loadGoogleTranslate():Promise<void>{
+  if((window as any).google?.translate?.TranslateElement) return Promise.resolve();
+  if(gtLoading) return gtLoading;
+  gtLoading=new Promise((resolve)=>{
+    (window as any).__debtviaGtInit=()=>{
+      try{
+        new (window as any).google.translate.TranslateElement({
+          pageLanguage:'en',
+          includedLanguages: LANGS.filter(l=>l.code!=='en').map(l=>gtCode(l.code)).join(','),
+          autoDisplay:false,
+        },'google_translate_element');
+      }catch{}
+      resolve();
+    };
+    const script=document.createElement('script');
+    script.src='https://translate.google.com/translate_a/element.js?cb=__debtviaGtInit';
+    script.async=true;
+    script.onerror=()=>resolve();
+    document.head.appendChild(script);
+  });
+  return gtLoading;
+}
+function applyGoogleLanguage(lang:string){
+  const combo=document.querySelector<HTMLSelectElement>('.goog-te-combo');
+  if(!combo) return false;
+  combo.value=lang==='en'?'':gtCode(lang);
+  combo.dispatchEvent(new Event('change',{bubbles:true}));
+  return true;
+}
+function useGoogleTranslate(lang:string,onReady:()=>void){
+  const wasTranslated=useRef(false);
+  useEffect(()=>{
+    if(lang==='en'){
+      document.cookie='googtrans=/en/en;path=/';
+      if(wasTranslated.current){
+        wasTranslated.current=false;
+        if(!applyGoogleLanguage('en')) return;
+        // Google sometimes leaves translated nodes behind; one clean
+        // reload guarantees the original English page is restored.
+        setTimeout(()=>{ if(document.documentElement.classList.contains('translated-ltr')||document.documentElement.classList.contains('translated-rtl')) window.location.reload(); },600);
+      }
+      return;
+    }
+    wasTranslated.current=true;
+    document.cookie=`googtrans=/en/${gtCode(lang)};path=/`;
+    let cancelled=false; let tries=0;
+    loadGoogleTranslate().then(()=>{ if((window as any).google?.translate?.TranslateElement) onReady();
+      const tick=()=>{
+        if(cancelled) return;
+        if(applyGoogleLanguage(lang)) return;
+        if(++tries<40) setTimeout(tick,250);
+      };
+      setTimeout(tick,700);
+    });
+    return ()=>{cancelled=true;};
+  },[lang]);
+}
+
 export function I18nProvider({children}:{children:ReactNode}){
   const [lang,setLangState]=useState('en');
   const [phrases,setPhrases]=useState<PhraseDict>({});
   useEffect(()=>{ let live=true; loadPhrases(lang).then(d=>{ if(live) setPhrases(d); }).catch(()=>{ if(live) setPhrases({}); }); return ()=>{ live=false; }; },[lang]);
   useEffect(()=>{ const fromUrl=new URLSearchParams(window.location.search).get('lang'); const saved=fromUrl||localStorage.getItem('debtvia-lang'); if(saved&&LANGS.some(l=>l.code===saved)){ setLangState(saved); try{localStorage.setItem('debtvia-lang',saved);}catch{} } },[]);
   useEffect(()=>{ const meta=LANGS.find(l=>l.code===lang); document.documentElement.lang=lang; document.documentElement.dir=meta?.rtl?'rtl':'ltr'; },[lang]);
-  useDomTranslation(lang,phrases);
+  const [gtReady,setGtReady]=useState(false);
+  useDomTranslation(gtReady?'en':lang,phrases);
+  useGoogleTranslate(lang,()=>setGtReady(true));
   const setLang=(c:string)=>{ setLangState(c); try{localStorage.setItem('debtvia-lang',c);}catch{} };
   const t=(k:Key)=>DICT[lang]?.[k]||DICT.en[k]||k;
   const tr=(text:string)=>translateText(text,lang,phrases);
   const calcName=(slug:string,fallback:string)=>CALC_NAMES[lang]?.[slug]||fallback;
   const fieldLabel=(label:string)=>phrases[label]||FIELD_LABELS[label]?.[lang]||label;
-  return <I18nCtx.Provider value={{lang,setLang,t,tr,calcName,fieldLabel}}>{children}</I18nCtx.Provider>;
+  return <I18nCtx.Provider value={{lang,setLang,t,tr,calcName,fieldLabel}}><div id="google_translate_element" aria-hidden="true" style={{display:'none'}} />{children}</I18nCtx.Provider>;
 }
