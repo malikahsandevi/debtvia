@@ -717,6 +717,9 @@ input[type=range]::-moz-range-thumb{
 .content>p,.content>ul,.content>ol{max-width:72ch}
 .byline{font-size:.92rem;color:var(--muted);margin:10px 0 18px;padding-bottom:16px;border-bottom:1px solid var(--line)}
 .byline strong{color:var(--heading)}
+.page-hero .byline{color:#a9bcd4;border-bottom:0;padding-bottom:0;margin:14px 0 0}
+.page-hero .byline strong{color:#fff}
+.page-hero .byline a{color:#7ee8c3;text-decoration:underline;text-underline-offset:3px}
 .content h2{margin-top:1.55em}
 .content h2:first-child{margin-top:0}
 .content ul,.content ol{margin:0 0 1em 1.25em}

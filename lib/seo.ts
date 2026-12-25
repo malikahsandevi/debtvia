@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { AUTHOR_GITHUB, AUTHOR_LINKEDIN, AUTHOR_NAME, AUTHOR_ROLE, BRAND, SITE_URL } from './site';
+import { AUTHOR_GITHUB, AUTHOR_LINKEDIN, AUTHOR_NAME, AUTHOR_NOTE, AUTHOR_ROLE, BRAND, SITE_URL } from './site';
 
 /** Per-page metadata matching the original static site exactly. */
 export function pageMetadata({
@@ -15,6 +15,8 @@ export function pageMetadata({
   return {
     title,
     description: meta,
+    authors: [{ name: AUTHOR_NAME, url: `${SITE_URL}/about/` }],
+    creator: AUTHOR_NAME,
     alternates: { canonical: url, languages: { en: url, 'x-default': url } },
     openGraph: {
       type: 'website',
@@ -42,6 +44,8 @@ export const AUTHOR_JSON_LD = {
   '@id': `${SITE_URL}/about/#author`,
   name: AUTHOR_NAME,
   jobTitle: AUTHOR_ROLE,
+  description: `${AUTHOR_NAME} is a ${AUTHOR_NOTE.charAt(0).toLowerCase()}${AUTHOR_NOTE.slice(1)}. He builds and maintains Debtvia's calculators; formulas are standard amortization mathematics, published and test-verified.`,
+  knowsAbout: ['Software development', 'Web applications', 'Amortization calculations'],
   url: `${SITE_URL}/about/`,
   sameAs: [AUTHOR_LINKEDIN, AUTHOR_GITHUB],
   worksFor: { '@type': 'Organization', name: BRAND, url: `${SITE_URL}/` },

@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { AUTHOR_GITHUB, AUTHOR_LINKEDIN, AUTHOR_NAME, AUTHOR_ROLE, BRAND, REVIEWED } from '@/lib/site';
 import { AUTHOR_JSON_LD, pageMetadata } from '@/lib/seo';
 import StaticPage from '@/components/StaticPage';
+import AuthorByline from '@/components/AuthorByline';
 
 export const metadata: Metadata = pageMetadata({
   title: `About ${BRAND}`,
@@ -18,10 +19,7 @@ export default function AboutPage() {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(AUTHOR_JSON_LD) }}
       />
       <h1>About Debtvia</h1>
-      <p className="byline">
-        Built and maintained by <strong>{AUTHOR_NAME}</strong> · {AUTHOR_ROLE} · Last reviewed{' '}
-        {REVIEWED}
-      </p>
+      <AuthorByline verb="Built and maintained by" />
       <p className="lead">
         Debtvia exists for one reason: people make better money decisions when they can see the
         real numbers — the payoff date, the total interest, and what one extra payment actually
@@ -52,6 +50,25 @@ export default function AboutPage() {
           GitHub
         </a>
         .
+      </p>
+      <h2>About the author</h2>
+      <p>
+        {AUTHOR_NAME} is a {AUTHOR_ROLE.replace('Software', 'software')} who builds web
+        applications with JavaScript, React, Node.js, Express and MongoDB. Debtvia is his
+        independent project: he writes the calculator code, the explanations and the worked
+        examples, and he reviews every formula against standard amortization mathematics
+        before it is published. He is <strong>not a licensed financial advisor</strong>, holds
+        no finance certification, and does not give personal financial advice — Debtvia is a
+        calculation tool with published formulas, not an advisory service. That limit is
+        stated on purpose: the numbers here should be checked against the formula shown on
+        each page and confirmed with your lender, not trusted because of a credential.
+      </p>
+      <p>
+        There is no separate external reviewer. Review means: each calculator is checked
+        against independently recomputed sample values and known loan-payment figures, the
+        automated test suite must pass, and the review date above is updated when content
+        changes. If you spot an error, the corrections route below reaches {AUTHOR_NAME}{' '}
+        directly.
       </p>
       <h2>How we work</h2>
       <ul>

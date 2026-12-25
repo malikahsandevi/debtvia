@@ -39,6 +39,29 @@ Login is **optional**. Calculators work fully without an account (important
 for SEO and AdSense). Logged-in users can save calculations to Firestore
 under their own user ID and reopen / rename / delete them.
 
+## Competition & differentiation
+
+Bankrate, NerdWallet and Calculator.net own the head keywords ("mortgage
+calculator", "car loan calculator") — Debtvia does not fight them there.
+Strategy (detail: `docs/SEO-KEYWORDS.md`):
+
+- **Long-tail first:** specific payoff questions the big sites answer
+  generically — credit-card payoff time/cost, snowball vs avalanche on the
+  user's own debts, refinance break-even including lifetime cost, biweekly
+  vs monthly. Best early target: credit-card payoff (~25K/mo, KD ~39 est.).
+- **Tool-first pages:** calculator above the fold, then formula, worked
+  example, assumptions, FAQ — no advice articles, no invented expertise.
+- **Trust as the differentiator (YMYL):** named author on every calculator
+  (Ahsan Ali, software developer, explicitly not a licensed financial
+  advisor), published formulas, independently verified sample values
+  (`docs/CALCULATOR-VERIFICATION.md`), review dates, corrections route.
+- **Utility the giants gate:** no sign-up to calculate, inputs never leave
+  the browser, printable report, shareable URL, optional saved calculations,
+  side-by-side method comparison, 46-language interface.
+- **Honest limits:** new site, no traffic history, head terms out of reach
+  for now; growth comes from long-tail rankings + Search Console data over
+  30/60/90 days, then AdSense. No fake reviews, ratings or statistics, ever.
+
 ## Stack
 
 **Next.js (App Router) + React + TypeScript + Tailwind CSS + Lucide icons.**

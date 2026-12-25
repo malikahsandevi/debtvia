@@ -115,3 +115,56 @@ test('durationText and money formatting', () => {
   assert.equal(money(1234567), '$1,234,567');
   assert.equal(money(-500), '-$500');
 });
+
+// --- Verification samples (docs/CALCULATOR-VERIFICATION.md, 2026-12-25) ---
+// Expected values recomputed independently of this engine.
+test('verification: known payments $200k/6%/360 and $100k/5%/180', () => {
+  near(pmt(200000, 6, 360), 1199.10, 0.01);
+  near(pmt(100000, 5, 180), 790.79, 0.01);
+});
+
+test('verification: loan payoff + credit card worked examples', () => {
+  const loan = amortize({ principal: 25000, apr: 9.5, payment: 550 });
+  assert.equal(loan.periods, 57); near(loan.totalInterest, 6112, 1);
+  const loanExtra = amortize({ principal: 25000, apr: 9.5, payment: 550, extraMonthly: 150 });
+  assert.equal(loanExtra.periods, 43); near(loan.totalInterest - loanExtra.totalInterest, 1612, 1);
+  const card = amortize({ principal: 6500, apr: 24.99, payment: 250 });
+  assert.equal(card.periods, 38); near(card.totalInterest, 2957, 1);
+});
+
+test('verification: snowball/avalanche default debts, $300 extra', () => {
+  const ds = [
+    { name: 'Store card', balance: 800, apr: 26.99, minPayment: 35 },
+    { name: 'Credit card', balance: 4500, apr: 21.99, minPayment: 110 },
+    { name: 'Personal loan', balance: 9000, apr: 11.5, minPayment: 220 },
+  ];
+  for (const strat of ['snowball', 'avalanche']) {
+    const r = simulateDebts(ds, 300, strat);
+    assert.equal(r.months, 25); near(r.totalInterest, 2222, 1);
+    assert.equal(r.debts[0].paidOffMonth, 3);
+  }
+});
+
+test('verification: refinance + car refinance worked examples', () => {
+  const r = refinance({ balance: 320000, currentApr: 7.5, monthsRemaining: 324, newApr: 6.25, newMonths: 360, closingCosts: 6500 });
+  near(r.monthlySavings, 336.05, 0.05); near(r.breakEvenMonths, 19.3, 0.1); near(r.lifetimeSavings, 31451, 2);
+  const car = refinance({ balance: 24000, currentApr: 11.5, monthsRemaining: 48, newApr: 7.5, newMonths: 48, closingCosts: 0 });
+  near(car.currentPayment, 626.14, 0.01); near(car.newPayment, 580.29, 0.01);
+});
+
+test('verification: mortgage extra, biweekly, amortization examples', () => {
+  const pay = pmt(340000, 6.75, 336); near(pay, 2254.97, 0.01);
+  const base = amortize({ principal: 340000, apr: 6.75, payment: pay });
+  const extra = amortize({ principal: 340000, apr: 6.75, payment: pay, extraMonthly: 300 });
+  assert.equal(extra.periods, 247); near(base.totalInterest - extra.totalInterest, 128873, 2);
+  const bi = biweekly({ balance: 300000, apr: 6.5, years: 30 });
+  near(bi.monthlyPayment, 1896.20, 0.01); near(bi.interestSaved, 88122, 2);
+  near(pmt(250000, 6.25, 360), 1539.29, 0.01);
+});
+
+test('verification: personal + auto loan examples', () => {
+  near(pmt(15000, 11.9, 48), 394.27, 0.01);
+  const financed = 35000 + 35000 * 0.07 + 400 - 5000;
+  assert.equal(financed, 32850);
+  near(pmt(financed, 7.9, 60), 664.51, 0.01);
+});

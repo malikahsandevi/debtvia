@@ -2,12 +2,13 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { CALCULATORS, DEFAULT_DEBTS } from '@/lib/content';
-import { BRAND, SITE_URL, UPDATED } from '@/lib/site';
+import { AUTHOR_NAME, BRAND, REVIEWED, SITE_URL, UPDATED } from '@/lib/site';
 import { pageMetadata } from '@/lib/seo';
 import Calculator from '@/components/Calculator';
 import AdBanner, { AdSlot } from '@/components/AdBanner';
 import CalcCard from '@/components/CalcCard';
 import Faq from '@/components/Faq';
+import AuthorByline from '@/components/AuthorByline';
 
 export function generateStaticParams() {
   return CALCULATORS.map((c) => ({ slug: c.slug }));
@@ -54,7 +55,9 @@ export default async function CalculatorPage({
       inLanguage: 'en',
       isAccessibleForFree: true,
       browserRequirements: 'Requires JavaScript',
+      author: { '@type': 'Person', '@id': `${SITE_URL}/about/#author`, name: AUTHOR_NAME, url: `${SITE_URL}/about/` },
       publisher: { '@type': 'Organization', name: BRAND, url: `${SITE_URL}/` },
+      dateModified: '2026-12-25',
     },
     {
       '@context': 'https://schema.org',
@@ -86,6 +89,7 @@ export default async function CalculatorPage({
           </nav>
           <h1>{calc.name}</h1>
           <p className="lead">{calc.lead}</p>
+          <AuthorByline />
         </div>
       </div>
 
@@ -121,8 +125,10 @@ export default async function CalculatorPage({
             <h2>Frequently asked questions</h2>
             <Faq faqs={calc.faqs} />
             <p className="updated">
-              Last updated {UPDATED} · Formula and assumptions reviewed against standard
-              amortization practice.
+              Last updated {UPDATED} · Written and reviewed by {AUTHOR_NAME} (software
+              developer, not a licensed financial advisor) on {REVIEWED}. Formula and
+              assumptions checked against standard amortization practice and the sample
+              values in our <Link href="/methodology/">methodology</Link>.
             </p>
           </div>
         </section>
