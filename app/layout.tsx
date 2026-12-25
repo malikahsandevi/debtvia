@@ -30,6 +30,7 @@ export const metadata: Metadata = {
   description:
     'Free loan and debt payoff calculators: credit card payoff, debt snowball & avalanche, mortgage extra payment, refinance break-even, amortization and more. Instant, private, no sign-up.',
   icons: { icon: [{ url: '/assets/favicon.svg', type: 'image/svg+xml' }] },
+  verification: { google: '7IpyhSDkVzuRTd--TD9Kouiz707yVT0TTRFmbwzQGTk' },
   openGraph: {
     type: 'website',
     siteName: BRAND,
