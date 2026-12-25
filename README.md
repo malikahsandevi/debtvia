@@ -318,7 +318,7 @@ Adsterra dashboard does not need to be opened for normal site work.
 
 | Placement | Format | Ad unit ID | Key |
 |---|---|---|---|
-| Native (in-content) | Native Banner 4:1 | 33073077 | `0e5b645a5ca13339f0744afec7a76993` |
+| Native (UNUSED since 2026-12-25, kept for reference) | Native Banner 4:1 | 33073077 | `0e5b645a5ca13339f0744afec7a76993` |
 | Left rail | Banner 160x600 | 33074072 | `9fa743ddfb100f7b6bd5acfebba13828` |
 | Right rail | Banner 160x300 | 33074073 | `65484fb476319e1af213e3e38873c851` |
 | Leaderboard | Banner 728x90 | 33074074 | `942f406d395d13fdaa56d0b04881d69a` |
@@ -328,23 +328,15 @@ Adsterra dashboard does not need to be opened for normal site work.
 
 | Placement | Format | Ad unit ID | Key |
 |---|---|---|---|
-| Native (in-content) | Native Banner 4:1 | 33074033 | `94c3bfd61839d445ae3843c436735530` |
+| Native (UNUSED since 2026-12-25, kept for reference) | Native Banner 4:1 | 33074033 | `94c3bfd61839d445ae3843c436735530` |
 | Left rail | Banner 160x600 | 33074208 | `a57a4f9a4b82cbc8914615f0bc0f03f7` |
 | Right rail | Banner 160x300 | 33074209 | `9dbefc71811a84842cc2146921999026` |
 | Leaderboard | Banner 728x90 | 33074210 | `ddbeb2095febf26ffc30f9554dc83e23` |
 | Box | Banner 300x250 | 33074211 | `1145b964c228c04b4010bfb964b8ad28` |
 
-Adsterra allows only **one Native Banner unit per website**, which is
-why the extra placements are Banner units.
+**Native ads were removed everywhere on 2026-12-25** (owner: cards kept rendering text-only). Every former native slot now serves the 728x90 leaderboard banner (300x250 box unit on mobile), isolated in its own srcdoc iframe like every banner. Native unit IDs/keys above are kept only as a record.
 
 ### Exact ad code patterns
-
-Native Banner (script immediately before its container):
-
-```html
-<script async fetchpriority="high" data-cfasync="false" src="https://bauval.org/21/<KEY>"></script>
-<div id="container-<KEY>"></div>
-```
 
 Banner (each unit isolated in its own srcdoc iframe in code, so the
 global `atOptions` never clashes between units on the same page):
@@ -372,14 +364,14 @@ global `atOptions` never clashes between units on the same page):
   on every page. Rails start below the page hero section entirely
   (never beside the header or hero), stick 220px below the viewport
   top while scrolling, and stop before the footer. Home:
-  leaderboard after the hero, native after the calculator grid,
+  leaderboard after the hero, leaderboard banner after the calculator grid,
   300x250 box after the trust band. Calculator pages: leaderboard
-  after the result, box in the how-it-works section, native after
+  after the result, box in the how-it-works section, leaderboard banner after
   the FAQ. Static pages (About, Contact, Methodology, Privacy,
   Terms, Disclaimer), Saved and Profile: NO above-the-fold
   leaderboard (removed 2026-12-24 for Google page-experience /
-  ad-density) — only the native slot below the content; Saved also
-  has an in-feed 300x250 after every 6 saved records. 404: native
+  ad-density) — only the leaderboard banner below the content; Saved also
+  has an in-feed 300x250 after every 6 saved records. 404: leaderboard banner
   below the button. Leaderboard does not load under 760px wide.
 
 ### Changing / removing

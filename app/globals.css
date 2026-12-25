@@ -429,8 +429,7 @@ section{padding:72px 0}
    empty ad leaves no gap anywhere on the page. */
 .ad-slot{
   /* position:relative contains absolutely-positioned creatives
-     (the native widget's are) inside the slot instead of letting
-     them size against the page and overflow it. */
+     inside the slot instead of letting them size against the page. */
   position:relative;
   width:100%;margin:0;overflow:hidden;background:transparent;border:0;
   transition:height .45s var(--ease),margin .45s var(--ease);
@@ -446,92 +445,6 @@ section{padding:72px 0}
    its true pixel size and is transform-scaled, never clipped). */
 .ad-banner-scale{position:relative;flex:none;overflow:hidden}
 .ad-banner-scale>iframe{position:absolute;left:0;top:0}
-/* Native ads must look like ads, not main content: the widget's
-   cards are laid out in a capped grid (4 across desktop, 2 across
-   tablet/mobile) with capped image height, whatever markup the
-   network injects into its container. */
-/* Native host must NEVER shrink-wrap (owner screenshots 2026-12-25:
-   desktop cards squeezed into a ~270px cluster). The slot, its box
-   and the network container are plain full-width blocks — the old
-   flex-centered .ad-slot-box let the container shrink to the
-   network's own measured width, and Adsterra then fixed its cards
-   at that narrow size. Block + width:100% + align-self:stretch at
-   every level, so the container's final width is the full content
-   width before the script is even injected (AdBanner.tsx also
-   waits for that width before injecting). */
-.ad-native{display:block;width:100%;align-self:stretch;font-size:15px;line-height:1.4}
-.ad-native .ad-slot-box{display:block;width:100%;align-self:stretch}
-div:has(>.ad-native){width:100%}
-.ad-native .ad-slot-box>[id^="container-"]{
-  display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;
-  flex:1 1 100%;align-self:stretch;min-width:0;
-  position:relative!important;left:auto!important;right:auto!important;
-  float:none!important;transform:none!important;
-  width:100%!important;max-width:none!important;margin:0!important;padding:0!important;
-  max-height:none!important;overflow:visible!important;
-}
-/* Real Adsterra markup (owner screenshot 2026-12-25) breaks the
-   gentle version: cards arrive absolutely positioned / inline-sized
-   and stack huge at the right with giant empty space. Hard-cap
-   every descendant: nothing may position itself, float, or exceed
-   the container width, whatever inline styles the network writes. */
-.ad-native .ad-slot-box>[id^="container-"] *{
-  box-sizing:border-box!important;max-width:100%!important;min-width:0!important;
-  float:none!important;transform:none!important;
-  white-space:normal!important;overflow-wrap:break-word!important;
-  word-break:normal!important;text-overflow:clip!important;
-}
-.ad-native .ad-slot-box>[id^="container-"] div,
-.ad-native .ad-slot-box>[id^="container-"] a,
-.ad-native .ad-slot-box>[id^="container-"] span,
-.ad-native .ad-slot-box>[id^="container-"] p{
-  position:static!important;left:auto!important;right:auto!important;
-  top:auto!important;bottom:auto!important;margin:0!important;padding:0!important;
-  width:auto!important;height:auto!important;max-height:none!important;
-  text-align:left!important;font-size:15px!important;line-height:1.4!important;
-}
-.ad-native .ad-slot-box>[id^="container-"]>*{
-  position:relative!important;min-width:0;width:auto!important;
-  max-height:none!important;overflow:hidden!important;
-}
-/* If the network wraps all cards in one div, that wrapper becomes
-   the grid itself, spanning the full container width. (AdBanner.tsx
-   also normalizes this in JS with inline !important styles, because
-   a wrapper that is not an :only-child — e.g. beside a script tag —
-   otherwise lands in ONE grid column and squeezes every card into
-   it: owner screenshot 2026-12-25, desktop cards ~50px wide with
-   clipped text.) */
-.ad-native .ad-slot-box>[id^="container-"]>*:only-child{
-  display:grid!important;grid-template-columns:inherit;gap:inherit;
-  grid-column:1/-1;width:100%!important;max-height:none!important;
-}
-.ad-native .ad-slot-box>[id^="container-"] a{display:block!important;width:100%!important}
-/* Card photos must actually show (owner screenshots 2026-12-25:
-   four native cards rendered text-only). Photos arrive as <img>
-   and/or as background-image on an empty div/a — the background
-   case is pinned in AdBanner.tsx normalizeNative (CSS cannot
-   select by background), and nothing here or there may wipe
-   backgrounds or collapse the photo container to height 0. */
-.ad-native img{
-  width:100%!important;height:auto!important;max-height:170px!important;
-  min-height:170px!important;aspect-ratio:16/10;
-  object-fit:cover!important;object-position:center!important;
-  display:block!important;visibility:visible!important;opacity:1!important;
-}
-@media(max-width:1020px){
-  .ad-native .ad-slot-box>[id^="container-"]{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-  .ad-native img{max-height:140px!important;min-height:140px!important}
-}
-@media(max-width:767px){
-  .ad-native .ad-slot-box>[id^="container-"]{
-    grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;
-  }
-  .ad-native .ad-slot-box>[id^="container-"] div,
-  .ad-native .ad-slot-box>[id^="container-"] a,
-  .ad-native .ad-slot-box>[id^="container-"] span,
-  .ad-native .ad-slot-box>[id^="container-"] p{font-size:14px!important}
-  .ad-native img{max-height:84px!important;min-height:84px!important;height:84px!important}
-}
 section:has(> .wrap > .ad-slot:not(.ad-filled):not(.ad-loading):only-child){padding-top:0!important;padding-bottom:0!important}
 div:has(> .ad-slot:not(.ad-filled):not(.ad-loading)){margin-top:0!important;margin-bottom:0!important}
 /* Desktop side rails: only where the side margins truly fit a 160px
@@ -1499,3 +1412,43 @@ input[type=checkbox]:checked,input[type=radio]:checked{background:var(--brand);b
 input[type=checkbox]:checked::after{content:"";width:10px;height:6px;border-left:2.5px solid #fff;border-bottom:2.5px solid #fff;transform:rotate(-45deg) translate(1px,-1px)}
 input[type=radio]:checked::after{content:"";width:8px;height:8px;border-radius:50%;background:#fff}
 textarea{resize:vertical}
+
+/* ---------- Premium polish (owner, 2026-12-25: site must look
+   high-worth) — deeper type scale, richer depth, finer hovers.
+   Brand unchanged; no fake stats; print unaffected. ---------- */
+:root{
+  --shadow:0 1px 2px rgba(7,18,34,.05),0 2px 6px rgba(7,18,34,.04),0 18px 42px -18px rgba(7,18,34,.22);
+  --shadow-lg:0 2px 6px rgba(7,18,34,.06),0 8px 20px -8px rgba(7,18,34,.14),0 38px 72px -24px rgba(7,18,34,.38);
+  --shadow-glow:0 22px 52px -18px rgba(0,168,107,.55);
+}
+body{letter-spacing:-.003em;text-rendering:optimizeLegibility}
+h1{font-size:clamp(2.3rem,5vw,3.65rem);letter-spacing:-.032em}
+h2{font-size:clamp(1.75rem,3.4vw,2.5rem);letter-spacing:-.03em}
+h3{font-size:1.2rem;letter-spacing:-.02em}
+.lead{font-size:1.19rem;line-height:1.68}
+section{padding:84px 0}
+@media(max-width:767px){section{padding:56px 0}h1{font-size:clamp(2rem,9vw,2.5rem)}}
+/* Hero richness: deeper gradient, finer glow, glass edge light */
+.hero{background:linear-gradient(168deg,#040b18 0%,#071222 40%,#0b2a52 78%,#0a2547 100%);padding:96px 0 108px}
+@media(max-width:767px){.hero{padding:64px 0 72px}}
+.hero h1{font-size:clamp(2.85rem,5.9vw,4.6rem);line-height:1.04}
+.hero .lead{font-size:1.22rem}
+.hero-card{backdrop-filter:blur(14px);border-radius:26px}
+.page-hero{padding-top:64px;padding-bottom:64px}
+/* Cards: layered depth + lift */
+.calc-card{border-radius:24px;padding:28px}
+.calc-card:hover{transform:translateY(-8px)}
+.saved-card,.faq{transition:transform .2s var(--ease),box-shadow .2s,border-color .2s}
+.saved-card:hover{transform:translateY(-3px);box-shadow:var(--shadow-lg)}
+.faq:hover{box-shadow:var(--shadow)}
+/* Buttons: richer press/hover */
+.btn{border-radius:14px;padding:14px 26px;font-size:1rem}
+.btn:hover{transform:translateY(-2px) scale(1.01)}
+.btn:active{transform:translateY(0) scale(.99)}
+.chip{transition:all .18s var(--ease)}
+/* Panels & inputs depth */
+input,textarea,select{transition:border-color .15s,box-shadow .15s}
+input:focus,textarea:focus,select:focus{box-shadow:0 0 0 4px rgba(0,196,124,.18)}
+table{font-variant-numeric:tabular-nums}
+.site-footer{box-shadow:inset 0 1px 0 rgba(255,255,255,.07)}
+@media(prefers-reduced-motion:reduce){.calc-card:hover,.saved-card:hover,.btn:hover{transform:none}}
