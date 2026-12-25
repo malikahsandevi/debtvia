@@ -76,7 +76,7 @@ h1{font-size:clamp(2.15rem,4.8vw,3.4rem);font-weight:700}
 h2{font-size:clamp(1.6rem,3.2vw,2.3rem);font-weight:700;margin-bottom:.5em}
 h3{font-size:1.14rem;font-weight:650;margin-bottom:.4em}
 p{margin-bottom:1em}
-.lead{font-size:1.14rem;color:var(--muted);max-width:44em;line-height:1.65}
+.lead{font-size:1.14rem;color:var(--muted);line-height:1.65}
 small,.small{font-size:.85rem;color:var(--muted)}
 :focus-visible{outline:2.5px solid var(--brand-bright);outline-offset:2px;border-radius:6px}
 
@@ -359,7 +359,7 @@ small,.small{font-size:.85rem;color:var(--muted)}
 
 /* ---------- Sections & cards ---------- */
 section{padding:72px 0}
-.section-head{max-width:46em;margin-bottom:36px}
+.section-head{margin-bottom:36px}
 .section-head p{color:var(--muted);font-size:1.06rem}
 .kicker{
   display:inline-flex;align-items:center;gap:8px;font-size:.74rem;font-weight:750;letter-spacing:.15em;
@@ -526,7 +526,7 @@ div:has(> .ad-slot:not(.ad-filled):not(.ad-loading)){margin-top:0!important;marg
 .page-hero h1{color:#fff;font-size:clamp(2rem,4.4vw,3rem)}
 .page-hero .lead{color:#a9bcd4;margin-top:12px}
 .page-hero .wrap{animation:fade-up .7s var(--ease) both}
-.crumbs{font-size:.88rem;color:#8fa3bd;margin-bottom:18px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.crumbs{font-size:.88rem;color:#a9bcd4;margin-bottom:18px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .crumbs a{color:#b9c9de;font-weight:600}
 .crumbs a:hover{color:var(--mint);text-decoration:none}
 .calc-shell{margin-top:-60px;position:relative;z-index:2}
@@ -650,7 +650,7 @@ input[type=range]::-moz-range-thumb{
    edge-to-edge with the schedule card; only prose keeps a readable
    measure inside it. */
 .content{max-width:none}
-.content>p,.content>ul,.content>ol{max-width:72ch}
+.content>p,.content>ul,.content>ol{max-width:none;text-align:justify;hyphens:auto}
 .byline{font-size:.92rem;color:var(--muted);margin:10px 0 18px;padding-bottom:16px;border-bottom:1px solid var(--line)}
 .byline strong{color:var(--heading)}
 .page-hero .byline{color:#a9bcd4;border-bottom:0;padding-bottom:0;margin:14px 0 0}
@@ -819,7 +819,7 @@ tbody tr:hover{background:var(--brand-soft)}
 .saved-toolbar{display:flex;align-items:flex-end;justify-content:space-between;gap:18px;flex-wrap:wrap;margin-bottom:20px}
 .saved-toolbar-text{min-width:0}
 .saved-toolbar-text h2{margin:0 0 5px;font-size:1.45rem}
-.saved-toolbar-text p{margin:0;color:var(--muted);max-width:58ch}
+.saved-toolbar-text p{margin:0;color:var(--muted)}
 .saved-view-toggle{display:inline-flex;gap:4px;padding:4px;border:1px solid var(--line);border-radius:13px;background:var(--card);box-shadow:var(--shadow);flex:none}
 .saved-view-toggle button{display:inline-flex;align-items:center;gap:7px;border:0;background:transparent;color:var(--muted);font:inherit;font-weight:650;font-size:.9rem;padding:8px 15px;border-radius:9px;cursor:pointer;transition:background .2s var(--ease),color .2s var(--ease)}
 .saved-view-toggle button:hover{color:var(--heading)}
@@ -1201,7 +1201,7 @@ html[data-theme="dark"] .profile-saved-count .profile-count{color:var(--mint)}
 .profile-saved-status .spin{display:inline-block}
 .profile-saved-btn{margin-top:auto;align-self:stretch;justify-content:center;gap:7px}
 .profile-saved-text{display:flex;flex-direction:column;min-width:0}
-.profile-saved-intro{color:var(--muted);font-size:1.02rem;line-height:1.65;margin-bottom:16px;max-width:72ch}
+.profile-saved-intro{color:var(--muted);font-size:1.02rem;line-height:1.65;margin-bottom:16px}
 .profile-saved-points{
   list-style:none;margin:0;padding:0;flex:1;
   display:grid;grid-template-columns:repeat(3,1fr);gap:14px;
@@ -1463,3 +1463,10 @@ table{font-variant-numeric:tabular-nums}
 body{top:0!important;position:static!important}
 .skiptranslate{display:none!important}
 font{font:inherit!important}
+
+.content p,.faq-a p{text-align:justify;hyphens:auto}
+[dir=rtl] .content p,[dir=rtl] .faq-a p{text-align:justify}
+
+.page-hero .crumbs:only-child{margin-bottom:0}
+[dir=rtl] h1,[dir=rtl] h2,[dir=rtl] h3{line-height:1.55}
+[dir=rtl] body{line-height:1.75}

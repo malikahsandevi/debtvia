@@ -11,16 +11,16 @@ export default function StaticPage({
 }) {
   return (
     <>
-      <div className="page-hero" style={{ paddingBottom: 56 }}>
+      <div className="page-hero" style={{ paddingTop: 26, paddingBottom: 26 }}>
         <div className="wrap">
           <nav className="crumbs" aria-label="Breadcrumb">
             <Link href="/">Home</Link> <span>/</span> <span>{crumb}</span>
           </nav>
         </div>
       </div>
-      <section style={{ paddingTop: 44 }}>
+      <section style={{ paddingTop: 28 }}>
         <div className="wrap">
-          <div style={{ marginBottom: 28 }}>
+          <div style={{ marginBottom: 20 }}>
             <AdSlot kind="leaderboard" />
           </div>
           <div className="content content-card">{children}</div>

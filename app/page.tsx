@@ -50,7 +50,7 @@ export default function HomePage() {
           <div className="trust-band">
             <span className="kicker" style={{ color: '#7df0c2' }}>Why Debtvia</span>
             <h2>Built to be checked, not just believed</h2>
-            <p style={{ color: '#a9bcd4', maxWidth: '44em' }}>
+            <p style={{ color: '#a9bcd4' }}>
               Finance tools should show their work. Ours do — every formula, assumption and
               limitation is published, and the math is verified by automated tests.
             </p>
