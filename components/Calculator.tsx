@@ -120,6 +120,8 @@ export default function Calculator({
   useEffect(() => {
     if (!hydrated.current) return;
     const qs = new URLSearchParams();
+    const langParam = new URLSearchParams(window.location.search).get('lang');
+    if (langParam) qs.set('lang', langParam);
     for (const f of calc.fields) {
       if (numeric[f.id] !== f.def && Number.isFinite(numeric[f.id])) {
         qs.set(f.id, String(numeric[f.id]));

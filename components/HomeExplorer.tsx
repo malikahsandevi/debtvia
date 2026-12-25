@@ -153,7 +153,7 @@ export default function HomeExplorer({ calculators }: { calculators: Calculator[
                       onClick={() => { setQuery(q); setActive(0); inputRef.current?.focus(); }}
                     >
                       <History size={16} strokeWidth={2} aria-hidden="true" />
-                      <span>{q}</span>
+                      <span data-no-translate>{q}</span>
                     </button>
                   ))}
                 </div>

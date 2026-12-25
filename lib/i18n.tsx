@@ -1,5 +1,16 @@
 'use client';
-import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
+import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
+export const MAJOR_LANGS = ['es','ar','ur','fr','de','hi','pt','it','nl','tr','ru','ja','ko','zh'] as const;
+type PhraseDict = Record<string,string>;
+const phraseCache: Record<string,PhraseDict> = {};
+async function loadPhrases(lang:string):Promise<PhraseDict>{
+  if(!(MAJOR_LANGS as readonly string[]).includes(lang)) return {};
+  if(!phraseCache[lang]){
+    const mod=await import(`./translations/${lang}.ts`);
+    phraseCache[lang]=mod.default as PhraseDict;
+  }
+  return phraseCache[lang];
+}
 export const KEYS = ["calculators", "methodology", "about", "saved", "login", "logout", "profile", "home", "searchPh", "browse", "allCalculators", "popular", "moreCalculators", "company", "contact", "privacy", "terms", "disclaimer", "calculate", "yourNumbers", "yourResult", "saveCalc", "copyLink", "printReport", "heroTitle", "heroLead", "freeInstant", "language", "theme", "light", "dark", "system", "related", "faq", "howWorks", "email", "password", "createAccount", "displayName", "changePassword", "deleteAccount", "cancel", "save", "balance"] as const;
 export type Key = typeof KEYS[number];
 export interface Lang { code:string; name:string; native:string; rtl:boolean }
@@ -8,16 +19,195 @@ const DICT: Record<string, Partial<Record<Key,string>>> = {"en": {"calculators":
 const CALC_NAMES: Record<string, Record<string,string>> = {"es": {"loan-payoff-calculator": "Calculadora de liquidación de préstamos", "extra-payment-calculator": "Calculadora de pago extra", "credit-card-payoff-calculator": "Calculadora de pago de tarjeta de crédito", "debt-snowball-calculator": "Calculadora bola de nieve de deuda", "debt-avalanche-calculator": "Calculadora avalancha de deuda", "refinance-break-even-calculator": "Calculadora de equilibrio de refinanciación", "car-loan-refinance-calculator": "Calculadora de refinanciación de auto", "mortgage-extra-payment-calculator": "Calculadora de pago extra de hipoteca", "biweekly-mortgage-calculator": "Calculadora de hipoteca quincenal", "amortization-calculator": "Calculadora de amortización", "personal-loan-calculator": "Calculadora de préstamo personal", "auto-loan-calculator": "Calculadora de préstamo de auto"}, "pt": {"loan-payoff-calculator": "Calculadora de quitação de empréstimo", "extra-payment-calculator": "Calculadora de pagamento extra", "credit-card-payoff-calculator": "Calculadora de cartão de crédito", "debt-snowball-calculator": "Calculadora bola de neve de dívidas", "debt-avalanche-calculator": "Calculadora avalanche de dívidas", "refinance-break-even-calculator": "Calculadora de equilíbrio de refinanciamento", "car-loan-refinance-calculator": "Calculadora de refinanciamento de carro", "mortgage-extra-payment-calculator": "Calculadora de pagamento extra de hipoteca", "biweekly-mortgage-calculator": "Calculadora de hipoteca quinzenal", "amortization-calculator": "Calculadora de amortização", "personal-loan-calculator": "Calculadora de empréstimo pessoal", "auto-loan-calculator": "Calculadora de financiamento de carro"}, "fr": {"loan-payoff-calculator": "Calculatrice de remboursement de prêt", "extra-payment-calculator": "Calculatrice de paiement supplémentaire", "credit-card-payoff-calculator": "Calculatrice de carte de crédit", "debt-snowball-calculator": "Calculatrice boule de neige", "debt-avalanche-calculator": "Calculatrice avalanche de dettes", "refinance-break-even-calculator": "Calculatrice de seuil de refinancement", "car-loan-refinance-calculator": "Calculatrice de refinancement auto", "mortgage-extra-payment-calculator": "Calculatrice de remboursement anticipé hypothécaire", "biweekly-mortgage-calculator": "Calculatrice hypothécaire bimensuelle", "amortization-calculator": "Calculatrice d'amortissement", "personal-loan-calculator": "Calculatrice de prêt personnel", "auto-loan-calculator": "Calculatrice de prêt auto"}, "de": {"loan-payoff-calculator": "Kreditablöserechner", "extra-payment-calculator": "Sondertilgungsrechner", "credit-card-payoff-calculator": "Kreditkarten-Ablöserechner", "debt-snowball-calculator": "Schulden-Schneeball-Rechner", "debt-avalanche-calculator": "Schulden-Lawinen-Rechner", "refinance-break-even-calculator": "Umschuldungs-Break-even-Rechner", "car-loan-refinance-calculator": "Auto-Umschuldungsrechner", "mortgage-extra-payment-calculator": "Hypotheken-Sondertilgungsrechner", "biweekly-mortgage-calculator": "Zweiwöchentlicher Hypothekenrechner", "amortization-calculator": "Tilgungsrechner", "personal-loan-calculator": "Privatkreditrechner", "auto-loan-calculator": "Autokreditrechner"}, "it": {"loan-payoff-calculator": "Calcolatrice estinzione prestito", "extra-payment-calculator": "Calcolatrice pagamento extra", "credit-card-payoff-calculator": "Calcolatrice carta di credito", "debt-snowball-calculator": "Calcolatrice palla di neve debiti", "debt-avalanche-calculator": "Calcolatrice valanga debiti", "refinance-break-even-calculator": "Calcolatrice pareggio rifinanziamento", "car-loan-refinance-calculator": "Calcolatrice rifinanziamento auto", "mortgage-extra-payment-calculator": "Calcolatrice pagamento extra mutuo", "biweekly-mortgage-calculator": "Calcolatrice mutuo quindicinale", "amortization-calculator": "Calcolatrice ammortamento", "personal-loan-calculator": "Calcolatrice prestito personale", "auto-loan-calculator": "Calcolatrice prestito auto"}, "nl": {"loan-payoff-calculator": "Lening afloscalculator", "extra-payment-calculator": "Extra aflossing calculator", "credit-card-payoff-calculator": "Creditcard afloscalculator", "debt-snowball-calculator": "Schulden sneeuwbal calculator", "debt-avalanche-calculator": "Schulden lawine calculator", "refinance-break-even-calculator": "Herfinanciering break-even calculator", "car-loan-refinance-calculator": "Auto herfinanciering calculator", "mortgage-extra-payment-calculator": "Hypotheek extra aflossing calculator", "biweekly-mortgage-calculator": "Tweewekelijkse hypotheek calculator", "amortization-calculator": "Amortisatie calculator", "personal-loan-calculator": "Persoonlijke lening calculator", "auto-loan-calculator": "Autolening calculator"}, "pl": {"loan-payoff-calculator": "Kalkulator spłaty kredytu", "extra-payment-calculator": "Kalkulator nadpłaty", "credit-card-payoff-calculator": "Kalkulator spłaty karty kredytowej", "debt-snowball-calculator": "Kalkulator kuli śnieżnej długów", "debt-avalanche-calculator": "Kalkulator lawiny długów", "refinance-break-even-calculator": "Kalkulator progu refinansowania", "car-loan-refinance-calculator": "Kalkulator refinansowania auta", "mortgage-extra-payment-calculator": "Kalkulator nadpłaty hipoteki", "biweekly-mortgage-calculator": "Kalkulator hipoteki dwutygodniowej", "amortization-calculator": "Kalkulator amortyzacji", "personal-loan-calculator": "Kalkulator kredytu osobistego", "auto-loan-calculator": "Kalkulator kredytu samochodowego"}, "tr": {"loan-payoff-calculator": "Kredi kapatma hesaplayıcı", "extra-payment-calculator": "Ek ödeme hesaplayıcı", "credit-card-payoff-calculator": "Kredi kartı ödeme hesaplayıcı", "debt-snowball-calculator": "Borç kartopu hesaplayıcı", "debt-avalanche-calculator": "Borç çığı hesaplayıcı", "refinance-break-even-calculator": "Yeniden finansman başabaş hesaplayıcı", "car-loan-refinance-calculator": "Araç kredisi yeniden finansman hesaplayıcı", "mortgage-extra-payment-calculator": "Konut kredisi ek ödeme hesaplayıcı", "biweekly-mortgage-calculator": "İki haftalık konut kredisi hesaplayıcı", "amortization-calculator": "Amortisman hesaplayıcı", "personal-loan-calculator": "Kişisel kredi hesaplayıcı", "auto-loan-calculator": "Taşıt kredisi hesaplayıcı"}, "ar": {"loan-payoff-calculator": "حاسبة سداد القرض", "extra-payment-calculator": "حاسبة الدفع الإضافي", "credit-card-payoff-calculator": "حاسبة سداد بطاقة الائتمان", "debt-snowball-calculator": "حاسبة كرة الثلج للديون", "debt-avalanche-calculator": "حاسبة انهيار الديون", "refinance-break-even-calculator": "حاسبة نقطة تعادل إعادة التمويل", "car-loan-refinance-calculator": "حاسبة إعادة تمويل السيارة", "mortgage-extra-payment-calculator": "حاسبة الدفع الإضافي للرهن", "biweekly-mortgage-calculator": "حاسبة الرهن نصف الشهري", "amortization-calculator": "حاسبة الإطفاء", "personal-loan-calculator": "حاسبة القرض الشخصي", "auto-loan-calculator": "حاسبة قرض السيارة"}, "ur": {"loan-payoff-calculator": "قرض ادائیگی کیلکولیٹر", "extra-payment-calculator": "اضافی ادائیگی کیلکولیٹر", "credit-card-payoff-calculator": "کریڈٹ کارڈ ادائیگی کیلکولیٹر", "debt-snowball-calculator": "قرض سنو بال کیلکولیٹر", "debt-avalanche-calculator": "قرض ایولانچ کیلکولیٹر", "refinance-break-even-calculator": "ری فنانس بریک ایون کیلکولیٹر", "car-loan-refinance-calculator": "کار قرض ری فنانس کیلکولیٹر", "mortgage-extra-payment-calculator": "رہن اضافی ادائیگی کیلکولیٹر", "biweekly-mortgage-calculator": "دو ہفتہ وار رہن کیلکولیٹر", "amortization-calculator": "امورٹائزیشن کیلکولیٹر", "personal-loan-calculator": "ذاتی قرض کیلکولیٹر", "auto-loan-calculator": "آٹو قرض کیلکولیٹر"}, "hi": {"loan-payoff-calculator": "ऋण भुगतान कैलकुलेटर", "extra-payment-calculator": "अतिरिक्त भुगतान कैलकुलेटर", "credit-card-payoff-calculator": "क्रेडिट कार्ड भुगतान कैलकुलेटर", "debt-snowball-calculator": "ऋण स्नोबॉल कैलकुलेटर", "debt-avalanche-calculator": "ऋण एवलांच कैलकुलेटर", "refinance-break-even-calculator": "पुनर्वित्त ब्रेक-ईवन कैलकुलेटर", "car-loan-refinance-calculator": "कार ऋण पुनर्वित्त कैलकुलेटर", "mortgage-extra-payment-calculator": "बंधक अतिरिक्त भुगतान कैलकुलेटर", "biweekly-mortgage-calculator": "पाक्षिक बंधक कैलकुलेटर", "amortization-calculator": "परिशोधन कैलकुलेटर", "personal-loan-calculator": "व्यक्तिगत ऋण कैलकुलेटर", "auto-loan-calculator": "ऑटो ऋण कैलकुलेटर"}, "id": {"loan-payoff-calculator": "Kalkulator pelunasan pinjaman", "extra-payment-calculator": "Kalkulator pembayaran ekstra", "credit-card-payoff-calculator": "Kalkulator pelunasan kartu kredit", "debt-snowball-calculator": "Kalkulator bola salju utang", "debt-avalanche-calculator": "Kalkulator longsoran utang", "refinance-break-even-calculator": "Kalkulator titik impas refinancing", "car-loan-refinance-calculator": "Kalkulator refinancing mobil", "mortgage-extra-payment-calculator": "Kalkulator pembayaran ekstra hipotek", "biweekly-mortgage-calculator": "Kalkulator hipotek dua mingguan", "amortization-calculator": "Kalkulator amortisasi", "personal-loan-calculator": "Kalkulator pinjaman pribadi", "auto-loan-calculator": "Kalkulator pinjaman mobil"}, "ja": {"loan-payoff-calculator": "ローン完済計算機", "extra-payment-calculator": "追加返済計算機", "credit-card-payoff-calculator": "クレジットカード返済計算機", "debt-snowball-calculator": "借金スノーボール計算機", "debt-avalanche-calculator": "借金アバランチ計算機", "refinance-break-even-calculator": "借り換え損益分岐計算機", "car-loan-refinance-calculator": "自動車ローン借り換え計算機", "mortgage-extra-payment-calculator": "住宅ローン繰上返済計算機", "biweekly-mortgage-calculator": "隔週住宅ローン計算機", "amortization-calculator": "償却計算機", "personal-loan-calculator": "個人ローン計算機", "auto-loan-calculator": "自動車ローン計算機"}, "ko": {"loan-payoff-calculator": "대출 상환 계산기", "extra-payment-calculator": "추가 상환 계산기", "credit-card-payoff-calculator": "신용카드 상환 계산기", "debt-snowball-calculator": "부채 스노우볼 계산기", "debt-avalanche-calculator": "부채 애벌랜치 계산기", "refinance-break-even-calculator": "재융자 손익분기 계산기", "car-loan-refinance-calculator": "자동차 대출 재융자 계산기", "mortgage-extra-payment-calculator": "주택담보대출 추가 상환 계산기", "biweekly-mortgage-calculator": "격주 주택담보대출 계산기", "amortization-calculator": "상환 스케줄 계산기", "personal-loan-calculator": "개인 대출 계산기", "auto-loan-calculator": "자동차 대출 계산기"}, "zh": {"loan-payoff-calculator": "贷款还清计算器", "extra-payment-calculator": "额外还款计算器", "credit-card-payoff-calculator": "信用卡还款计算器", "debt-snowball-calculator": "债务雪球计算器", "debt-avalanche-calculator": "债务雪崩计算器", "refinance-break-even-calculator": "再融资盈亏平衡计算器", "car-loan-refinance-calculator": "汽车贷款再融资计算器", "mortgage-extra-payment-calculator": "房贷额外还款计算器", "biweekly-mortgage-calculator": "双周房贷计算器", "amortization-calculator": "摊销计算器", "personal-loan-calculator": "个人贷款计算器", "auto-loan-calculator": "汽车贷款计算器"}};
 const FIELD_LABELS: Record<string, Record<string,string>> = {"Current loan balance": {"es": "Saldo actual del préstamo", "ar": "رصيد القرض الحالي", "ur": "موجودہ قرض بیلنس", "fr": "Solde actuel du prêt", "de": "Aktueller Kreditsaldo", "hi": "वर्तमान ऋण शेष"}, "Interest rate (APR)": {"es": "Tasa de interés (APR)", "ar": "سعر الفائدة", "ur": "شرح سود", "fr": "Taux d'intérêt", "de": "Zinssatz", "hi": "ब्याज दर"}, "Monthly payment": {"es": "Pago mensual", "ar": "الدفع الشهري", "ur": "ماہانہ ادائیگی", "fr": "Paiement mensuel", "de": "Monatliche Rate", "hi": "मासिक भुगतान"}, "Extra payment each month": {"es": "Pago extra mensual", "ar": "دفع إضافي شهري", "ur": "ہر ماہ اضافی ادائیگی", "fr": "Paiement supplémentaire mensuel", "de": "Monatliche Sondertilgung", "hi": "हर महीने अतिरिक्त भुगतान"}, "Card balance": {"es": "Saldo de la tarjeta", "ar": "رصيد البطاقة", "ur": "کارڈ بیلنس", "fr": "Solde de la carte", "de": "Kartensaldo", "hi": "कार्ड शेष"}, "Card APR": {"es": "APR de la tarjeta", "ar": "فائدة البطاقة", "ur": "کارڈ شرح سود", "fr": "Taux de la carte", "de": "Karten-Zinssatz", "hi": "कार्ड ब्याज दर"}, "Extra money each month": {"es": "Dinero extra mensual", "ar": "مبلغ إضافي شهري", "ur": "ہر ماہ اضافی رقم", "fr": "Montant supplémentaire mensuel", "de": "Zusätzlicher Monatsbetrag", "hi": "हर महीने अतिरिक्त राशि"}, "Mortgage balance": {"es": "Saldo de la hipoteca", "ar": "رصيد الرهن", "ur": "رہن بیلنس", "fr": "Solde hypothécaire", "de": "Hypothekensaldo", "hi": "बंधक शेष"}, "Mortgage rate": {"es": "Tasa hipotecaria", "ar": "سعر الرهن", "ur": "رہن شرح", "fr": "Taux hypothécaire", "de": "Hypothekenzins", "hi": "बंधक दर"}, "Years remaining": {"es": "Años restantes", "ar": "السنوات المتبقية", "ur": "باقی سال", "fr": "Années restantes", "de": "Verbleibende Jahre", "hi": "शेष वर्ष"}, "Loan amount": {"es": "Monto del préstamo", "ar": "مبلغ القرض", "ur": "قرض کی رقم", "fr": "Montant du prêt", "de": "Kreditbetrag", "hi": "ऋण राशि"}, "Loan term": {"es": "Plazo del préstamo", "ar": "مدة القرض", "ur": "قرض کی مدت", "fr": "Durée du prêt", "de": "Kreditlaufzeit", "hi": "ऋण अवधि"}, "Car price": {"es": "Precio del auto", "ar": "سعر السيارة", "ur": "کار کی قیمت", "fr": "Prix de la voiture", "de": "Autopreis", "hi": "कार की कीमत"}, "Down payment": {"es": "Pago inicial", "ar": "الدفعة الأولى", "ur": "ابتدائی ادائیگی", "fr": "Apport", "de": "Anzahlung", "hi": "डाउन पेमेंट"}, "Trade-in value": {"es": "Valor de intercambio", "ar": "قيمة الاستبدال", "ur": "ٹریڈ اِن قیمت", "fr": "Valeur de reprise", "de": "Inzahlungnahme", "hi": "ट्रेड-इन मूल्य"}, "Sales tax": {"es": "Impuesto sobre ventas", "ar": "ضريبة المبيعات", "ur": "سیلز ٹیکس", "fr": "Taxe de vente", "de": "Verkaufssteuer", "hi": "बिक्री कर"}, "Current APR": {"es": "APR actual", "ar": "الفائدة الحالية", "ur": "موجودہ شرح سود", "fr": "Taux actuel", "de": "Aktueller Zinssatz", "hi": "वर्तमान ब्याज दर"}, "New APR offered": {"es": "Nuevo APR ofrecido", "ar": "الفائدة الجديدة", "ur": "نئی شرح سود", "fr": "Nouveau taux offert", "de": "Neuer Zinssatz", "hi": "नई ब्याज दर"}, "Closing costs & fees": {"es": "Costos de cierre y tarifas", "ar": "تكاليف الإغلاق والرسوم", "ur": "کلوزنگ لاگت اور فیس", "fr": "Frais de clôture", "de": "Abschlusskosten und Gebühren", "hi": "समापन लागत और शुल्क"}, "Origination fee": {"es": "Comisión de apertura", "ar": "رسوم الإنشاء", "ur": "اوریجنیشن فیس", "fr": "Frais de dossier", "de": "Bearbeitungsgebühr", "hi": "ओरिजिनेशन शुल्क"}};
 
-interface Ctx { lang:string; setLang:(c:string)=>void; t:(k:Key)=>string; calcName:(slug:string,fallback:string)=>string; fieldLabel:(label:string)=>string }
-const I18nCtx = createContext<Ctx>({ lang:'en', setLang:()=>{}, t:(k)=>DICT.en[k]||k, calcName:(_s,f)=>f, fieldLabel:(l)=>l });
+const EN_CALC_NAMES: Record<string,string> = {
+  'Loan Payoff Calculator':'loan-payoff-calculator',
+  'Extra Payment Calculator':'extra-payment-calculator',
+  'Credit Card Payoff Calculator':'credit-card-payoff-calculator',
+  'Debt Snowball Calculator':'debt-snowball-calculator',
+  'Debt Avalanche Calculator':'debt-avalanche-calculator',
+  'Refinance Break-Even Calculator':'refinance-break-even-calculator',
+  'Car Loan Refinance Calculator':'car-loan-refinance-calculator',
+  'Mortgage Extra Payment Calculator':'mortgage-extra-payment-calculator',
+  'Biweekly Mortgage Calculator':'biweekly-mortgage-calculator',
+  'Amortization Calculator':'amortization-calculator',
+  'Personal Loan Calculator':'personal-loan-calculator',
+  'Auto Loan Calculator':'auto-loan-calculator',
+};
+
+// Russian calculator names (the other major languages already ship above).
+CALC_NAMES.ru = {
+  'loan-payoff-calculator':'Калькулятор погашения кредита',
+  'extra-payment-calculator':'Калькулятор дополнительного платежа',
+  'credit-card-payoff-calculator':'Калькулятор погашения кредитной карты',
+  'debt-snowball-calculator':'Калькулятор снежного кома долгов',
+  'debt-avalanche-calculator':'Калькулятор долговой лавины',
+  'refinance-break-even-calculator':'Калькулятор точки безубыточности рефинансирования',
+  'car-loan-refinance-calculator':'Калькулятор рефинансирования автокредита',
+  'mortgage-extra-payment-calculator':'Калькулятор дополнительного платежа по ипотеке',
+  'biweekly-mortgage-calculator':'Калькулятор ипотеки каждые две недели',
+  'amortization-calculator':'Калькулятор амортизации',
+  'personal-loan-calculator':'Калькулятор личного кредита',
+  'auto-loan-calculator':'Калькулятор автокредита',
+};
+
+const UNITS: Record<string,{year:string;years:string;month:string;months:string}> = {
+  es:{year:'año',years:'años',month:'mes',months:'meses'},
+  pt:{year:'ano',years:'anos',month:'mês',months:'meses'},
+  fr:{year:'an',years:'ans',month:'mois',months:'mois'},
+  de:{year:'Jahr',years:'Jahre',month:'Monat',months:'Monate'},
+  it:{year:'anno',years:'anni',month:'mese',months:'mesi'},
+  nl:{year:'jaar',years:'jaar',month:'maand',months:'maanden'},
+  tr:{year:'yıl',years:'yıl',month:'ay',months:'ay'},
+  ar:{year:'سنة',years:'سنوات',month:'شهر',months:'أشهر'},
+  ur:{year:'سال',years:'سال',month:'مہینہ',months:'مہینے'},
+  hi:{year:'वर्ष',years:'वर्ष',month:'महीना',months:'महीने'},
+  ja:{year:'年',years:'年',month:'か月',months:'か月'},
+  ko:{year:'년',years:'년',month:'개월',months:'개월'},
+  zh:{year:'年',years:'年',month:'个月',months:'个月'},
+  ru:{year:'год',years:'лет',month:'месяц',months:'месяцев'},
+};
+
+const MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+
+function localizeDatesAndUnits(text:string, lang:string):string{
+  let out=text;
+  // "December 25, 2026" and "December 2026" -> locale format.
+  out=out.replace(new RegExp(`\\b(${MONTHS.join('|')}) (\\d{1,2}), (\\d{4})\\b`,'g'),(_m,mon,d,y)=>{
+    try{return new Intl.DateTimeFormat(lang,{day:'numeric',month:'long',year:'numeric'}).format(new Date(+y,MONTHS.indexOf(mon),+d));}catch{return _m;}
+  });
+  out=out.replace(new RegExp(`\\b(${MONTHS.join('|')}) (\\d{4})\\b`,'g'),(_m,mon,y)=>{
+    try{return new Intl.DateTimeFormat(lang,{month:'long',year:'numeric'}).format(new Date(+y,MONTHS.indexOf(mon),1));}catch{return _m;}
+  });
+  const u=UNITS[lang];
+  if(u){
+    out=out.replace(/\b(\d+) years\b/g,`$1 ${u.years}`).replace(/\b(\d+) year\b/g,`$1 ${u.year}`)
+           .replace(/\b(\d+) months\b/g,`$1 ${u.months}`).replace(/\b(\d+) month\b/g,`$1 ${u.month}`);
+  }
+  return out;
+}
+
+/** Translate one visible UI string. Exact phrase first, then calculator
+ * names / core dictionary, then longest-phrase substitution inside short
+ * dynamic sentences (results, verdicts), then dates and duration units. */
+export function translateText(raw:string, lang:string, phrases:PhraseDict={}):string{
+  if(!raw || lang==='en') return raw;
+  const lead=raw.match(/^\s*/)?.[0]||'';
+  const trail=raw.match(/\s*$/)?.[0]||'';
+  const text=raw.trim().replace(/\s+/g,' ');
+  if(!text) return raw;
+  const dict=phrases;
+  let out:string|undefined=dict[text];
+  if(!out && EN_CALC_NAMES[text]) out=CALC_NAMES[lang]?.[EN_CALC_NAMES[text]];
+  if(!out){
+    // Core dictionary reverse lookup (nav/footer/auth headings).
+    for(const k of KEYS){ if(DICT.en[k]===text){ out=DICT[lang]?.[k]; break; } }
+  }
+  if(!out && text.length<=260){
+    // Dynamic sentence: substitute known phrases/fragments, longest first.
+    let replaced=text;
+    const keys=Object.keys(dict).filter(k=>k.length>=2).sort((a,b)=>b.length-a.length);
+    for(const k of keys){
+      if(!replaced.includes(k)) continue;
+      const esc=k.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+      replaced=replaced.replace(new RegExp(`(?<![A-Za-z0-9])${esc}(?![A-Za-z0-9])`,'g'),()=>dict[k]);
+    }
+    for(const [en,slug] of Object.entries(EN_CALC_NAMES)){
+      const local=CALC_NAMES[lang]?.[slug];
+      if(local && replaced.includes(en)) replaced=replaced.split(en).join(local);
+    }
+    if(replaced!==text) out=replaced;
+  }
+  out=localizeDatesAndUnits(out||text,lang);
+  return lead+out+trail;
+}
+
+interface Ctx { lang:string; setLang:(c:string)=>void; t:(k:Key)=>string; tr:(text:string)=>string; calcName:(slug:string,fallback:string)=>string; fieldLabel:(label:string)=>string }
+const I18nCtx = createContext<Ctx>({ lang:'en', setLang:()=>{}, t:(k)=>DICT.en[k]||k, tr:(s)=>s, calcName:(_s,f)=>f, fieldLabel:(l)=>l });
 export const useI18n = () => useContext(I18nCtx);
+
+/* DOM translation for server-rendered visible UI (home sections, calculator
+   hero/headings, static-page headings, footer) that cannot call hooks.
+   Ads, scripts, form values, FAQ answers and long article paragraphs are
+   never touched; originals are restored when switching back to English. */
+const SKIP_SELECTOR='script,style,iframe,noscript,[aria-label="Advertisement"],.ad-slot,.ad-banner,[data-no-translate],.faq-a,.formula,.example p';
+const LONG_FORM_SELECTOR='.content p,.content li';
+const ATTRS=['placeholder','title','aria-label','data-tooltip'] as const;
+
+function useDomTranslation(lang:string, phrases:PhraseDict){
+  // Originals must survive language/phrase-load effect reruns, otherwise a
+  // partially translated node would be mistaken for the English source.
+  const textStateRef=useRef(new Map<Text,{original:string;applied:string}>());
+  const attrStateRef=useRef(new Map<Element,Map<string,{original:string;applied:string}>>());
+  useEffect(()=>{
+    const textState=textStateRef.current;
+    const attrState=attrStateRef.current;
+    let observer:MutationObserver|null=null;
+    let scheduled=false;
+
+    const skipped=(node:Node)=>{
+      const el=node.nodeType===Node.ELEMENT_NODE?(node as Element):node.parentElement;
+      if(!el) return true;
+      if(el.closest(SKIP_SELECTOR)) return true;
+      // Long-form article copy falls back to English by design, except
+      // short list items / paragraphs that are exact UI phrases.
+      const longForm=el.closest(LONG_FORM_SELECTOR);
+      if(longForm && (longForm.textContent||'').trim().length>180) return true;
+      return false;
+    };
+
+    const apply=()=>{
+      scheduled=false;
+      observer?.disconnect();
+      try{
+        const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
+        const nodes:Text[]=[];
+        while(walker.nextNode()) nodes.push(walker.currentNode as Text);
+        for(const node of nodes){
+          if(skipped(node)) continue;
+          let state=textState.get(node);
+          if(!state){ state={original:node.data,applied:node.data}; textState.set(node,state); }
+          else if(node.data!==state.applied){ state.original=node.data; }
+          const next=lang==='en'?state.original:translateText(state.original,lang,phrases);
+          if(node.data!==next) node.data=next;
+          state.applied=next;
+        }
+        document.querySelectorAll('*').forEach((el)=>{
+          if(skipped(el)) return;
+          for(const attr of ATTRS){
+            const value=el.getAttribute(attr);
+            if(value==null) continue;
+            let perEl=attrState.get(el);
+            if(!perEl){ perEl=new Map(); attrState.set(el,perEl); }
+            let state=perEl.get(attr);
+            if(!state){ state={original:value,applied:value}; perEl.set(attr,state); }
+            else if(value!==state.applied){ state.original=value; }
+            const next=lang==='en'?state.original:translateText(state.original,lang,phrases);
+            if(value!==next) el.setAttribute(attr,next);
+            state.applied=next;
+          }
+        });
+      } finally {
+        observer?.observe(document.body,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:[...ATTRS]});
+      }
+    };
+    const schedule=()=>{ if(!scheduled){ scheduled=true; queueMicrotask(apply); } };
+    observer=new MutationObserver(schedule);
+    apply();
+    return ()=>observer?.disconnect();
+  },[lang,phrases]);
+}
+
 export function I18nProvider({children}:{children:ReactNode}){
   const [lang,setLangState]=useState('en');
-  useEffect(()=>{ const saved=localStorage.getItem('debtvia-lang'); if(saved&&LANGS.some(l=>l.code===saved)) setLangState(saved); },[]);
+  const [phrases,setPhrases]=useState<PhraseDict>({});
+  useEffect(()=>{ let live=true; loadPhrases(lang).then(d=>{ if(live) setPhrases(d); }).catch(()=>{ if(live) setPhrases({}); }); return ()=>{ live=false; }; },[lang]);
+  useEffect(()=>{ const fromUrl=new URLSearchParams(window.location.search).get('lang'); const saved=fromUrl||localStorage.getItem('debtvia-lang'); if(saved&&LANGS.some(l=>l.code===saved)){ setLangState(saved); try{localStorage.setItem('debtvia-lang',saved);}catch{} } },[]);
   useEffect(()=>{ const meta=LANGS.find(l=>l.code===lang); document.documentElement.lang=lang; document.documentElement.dir=meta?.rtl?'rtl':'ltr'; },[lang]);
+  useDomTranslation(lang,phrases);
   const setLang=(c:string)=>{ setLangState(c); try{localStorage.setItem('debtvia-lang',c);}catch{} };
   const t=(k:Key)=>DICT[lang]?.[k]||DICT.en[k]||k;
+  const tr=(text:string)=>translateText(text,lang,phrases);
   const calcName=(slug:string,fallback:string)=>CALC_NAMES[lang]?.[slug]||fallback;
-  const fieldLabel=(label:string)=>FIELD_LABELS[label]?.[lang]||label;
-  return <I18nCtx.Provider value={{lang,setLang,t,calcName,fieldLabel}}>{children}</I18nCtx.Provider>;
+  const fieldLabel=(label:string)=>phrases[label]||FIELD_LABELS[label]?.[lang]||label;
+  return <I18nCtx.Provider value={{lang,setLang,t,tr,calcName,fieldLabel}}>{children}</I18nCtx.Provider>;
 }

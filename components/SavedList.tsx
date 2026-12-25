@@ -191,7 +191,7 @@ export default function SavedList() {
           <div className="saved-card">
             <div className="saved-main">
               <span className="tag">{d.calculatorName || 'Calculator'}</span>
-              <h3>{d.name}</h3>
+              <h3 data-no-translate>{d.name}</h3>
               <p className="saved-headline">{d.headline}</p>
               <p className="small">
                 {d.headlineSub}{when ? ` · Saved ${when}` : ''}

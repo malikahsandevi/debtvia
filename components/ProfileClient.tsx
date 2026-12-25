@@ -280,7 +280,7 @@ export default function ProfileClient() {
           </span>
         )}
         <div className="profile-identity-main">
-          <h2>{displayName || 'Your account'}</h2>
+          <h2 data-no-translate>{displayName || 'Your account'}</h2>
           <p className="profile-email">
             <Mail size={15} strokeWidth={2} aria-hidden="true" /> {user.email}
             {user.emailVerified && (

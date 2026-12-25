@@ -57,7 +57,13 @@ Strategy (detail: `docs/SEO-KEYWORDS.md`):
   (`docs/CALCULATOR-VERIFICATION.md`), review dates, corrections route.
 - **Utility the giants gate:** no sign-up to calculate, inputs never leave
   the browser, printable report, shareable URL, optional saved calculations,
-  side-by-side method comparison, 46-language interface.
+  side-by-side method comparison, 46-language selector. Major languages
+  (Spanish, Arabic, Urdu, French, German, Hindi, Portuguese, Italian, Dutch,
+  Turkish, Russian, Japanese, Korean, Chinese) translate the full visible UI
+  — nav, home, calculator names/taglines/leads, inputs, results, FAQ
+  questions, footer, saved/profile/auth; long-form articles fall back to
+  English. Other selector languages translate the core interface. RTL only
+  for Arabic, Urdu, Persian and Hebrew.
 - **Honest limits:** new site, no traffic history, head terms out of reach
   for now; growth comes from long-tail rankings + Search Console data over
   30/60/90 days, then AdSense. No fake reviews, ratings or statistics, ever.

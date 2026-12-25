@@ -257,13 +257,13 @@ export default function Header() {
               ) : (
                 <span className="acct-avatar acct-initials" aria-hidden="true">{initials}</span>
               )}
-              <span className="acct-name">{label}</span>
+              <span className="acct-name" data-no-translate>{label}</span>
               <ChevronDown size={15} strokeWidth={2} aria-hidden="true" className="nav-drop-chev" />
             </button>
             <div className="acct-panel" role="menu" aria-label="Account">
               <span className="acct-panel-head">
-                <strong>{identity.name || label}</strong>
-                <small>{identity.email || ''}</small>
+                <strong data-no-translate>{identity.name || label}</strong>
+                <small data-no-translate>{identity.email || ''}</small>
               </span>
               <Link href="/profile/" role="menuitem" tabIndex={acctOpen ? 0 : -1} onClick={closeAll}>
                 <UserRound size={16} strokeWidth={2} aria-hidden="true" /> {t('profile')}
