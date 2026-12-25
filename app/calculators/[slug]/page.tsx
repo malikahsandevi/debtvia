@@ -122,6 +122,9 @@ export default async function CalculatorPage({
               refinancing and full amortization schedules — using the same tested formulas
               described in our <Link href="/methodology/">methodology</Link>.
             </p>
+            <div style={{ margin: '28px 0' }}>
+              <AdSlot kind="leaderboard" />
+            </div>
             <h2>Frequently asked questions</h2>
             <Faq faqs={calc.faqs} />
             <p className="updated">
@@ -143,6 +146,9 @@ export default async function CalculatorPage({
             {related.map((c) => (
               <CalcCard key={c.slug} calc={c} />
             ))}
+          </div>
+          <div style={{ marginTop: 36 }}>
+            <AdSlot kind="box" />
           </div>
         </section>
       </div>

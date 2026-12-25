@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { AdSlot } from '@/components/AdBanner';
 import { AUTHOR_NAME, BRAND, REVIEWED } from '@/lib/site';
 import { AUTHOR_JSON_LD, pageMetadata } from '@/lib/seo';
 import StaticPage from '@/components/StaticPage';
@@ -33,6 +34,7 @@ export default function MethodologyPage() {
         rest of the payment reduces principal, and the process repeats until the balance reaches
         zero. Extra payments and lump sums are applied entirely to principal.
       </p>
+      <div style={{ margin: '28px 0' }}><AdSlot kind="box" /></div>
       <h2>Debt snowball &amp; avalanche</h2>
       <p>
         Minimum payments are made on every debt. All extra money — plus the freed payments of
@@ -47,6 +49,7 @@ export default function MethodologyPage() {
         Both figures are always shown, because a lower payment from a longer term can hide higher
         lifetime cost.
       </p>
+      <div style={{ margin: '28px 0' }}><AdSlot kind="leaderboard" /></div>
       <h2>Assumptions</h2>
       <ul>
         <li>Fixed interest rates for the life of the loan.</li>
@@ -69,6 +72,7 @@ export default function MethodologyPage() {
         (a software developer, not a licensed financial advisor); there is no external
         finance reviewer, and none is claimed. Last reviewed {REVIEWED}.
       </p>
+      <div style={{ margin: '28px 0' }}><AdSlot kind="box" /></div>
       <h2>Limitations</h2>
       <p>
         Results are educational estimates, not lender quotes. Variable rates, payment timing,

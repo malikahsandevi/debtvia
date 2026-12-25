@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { AdSlot } from '@/components/AdBanner';
 import { BRAND, UPDATED } from '@/lib/site';
 import { pageMetadata } from '@/lib/seo';
 import StaticPage from '@/components/StaticPage';
@@ -27,6 +28,7 @@ export default function TermsPage() {
         that results match any lender&apos;s figures. Rates, fees, taxes and terms vary. The site
         is provided “as is” without warranties of any kind.
       </p>
+      <div style={{ margin: '28px 0' }}><AdSlot kind="box" /></div>
       <h2>Acceptable use</h2>
       <p>
         You may use the calculators freely for personal and educational purposes, including
@@ -39,6 +41,7 @@ export default function TermsPage() {
         To the maximum extent permitted by law, Debtvia is not liable for losses arising from
         decisions made using these calculators.
       </p>
+      <div style={{ margin: '28px 0' }}><AdSlot kind="leaderboard" /></div>
       <h2>Changes</h2>
       <p>We may update these terms; the date above shows the latest revision.</p>
     </StaticPage>

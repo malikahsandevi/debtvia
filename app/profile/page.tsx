@@ -1,4 +1,6 @@
-import AdBanner from '@/components/AdBanner';
+import AdBanner, { AdSlot } from '@/components/AdBanner';
+import { CALCULATORS } from '@/lib/content';
+import CalcCard from '@/components/CalcCard';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { BRAND } from '@/lib/site';
@@ -31,8 +33,22 @@ export default function ProfilePage() {
       </div>
       <section style={{ paddingTop: 44 }}>
         <div className="wrap">
+          <div style={{ marginBottom: 28 }}>
+            <AdSlot kind="leaderboard" />
+          </div>
           <ProfileClient />
           <div style={{ marginTop: 28 }}>
+            <AdSlot kind="box" />
+          </div>
+          <section style={{ padding: '44px 0 0' }}>
+            <div className="section-head"><span className="kicker">Keep going</span><h2>Popular calculators</h2></div>
+            <div className="related-grid">
+              {CALCULATORS.slice(0, 3).map((c) => (
+                <CalcCard key={c.slug} calc={c} />
+              ))}
+            </div>
+          </section>
+          <div style={{ marginTop: 36 }}>
             <AdBanner />
           </div>
         </div>

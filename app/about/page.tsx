@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { AdSlot } from '@/components/AdBanner';
 import Link from 'next/link';
 import { AUTHOR_GITHUB, AUTHOR_LINKEDIN, AUTHOR_NAME, AUTHOR_ROLE, BRAND, REVIEWED } from '@/lib/site';
 import { AUTHOR_JSON_LD, pageMetadata } from '@/lib/seo';
@@ -32,6 +33,7 @@ export default function AboutPage() {
         amortization. Every tool shows its formula, a worked example, and its limitations in
         plain language.
       </p>
+      <div style={{ margin: '28px 0' }}><AdSlot kind="box" /></div>
       <h2>Who builds Debtvia</h2>
       <p>
         Debtvia is built and maintained by <strong>{AUTHOR_NAME}</strong>, a {AUTHOR_ROLE.replace('Software','software')}.
@@ -70,6 +72,7 @@ export default function AboutPage() {
         changes. If you spot an error, the corrections route below reaches {AUTHOR_NAME}{' '}
         directly.
       </p>
+      <div style={{ margin: '28px 0' }}><AdSlot kind="leaderboard" /></div>
       <h2>How we work</h2>
       <ul>
         <li>
@@ -95,6 +98,7 @@ export default function AboutPage() {
         and we do not sell your data. If we ever add affiliate links, they will be clearly
         labeled.
       </p>
+      <div style={{ margin: '28px 0' }}><AdSlot kind="box" /></div>
       <h2>Corrections</h2>
       <p>
         Found an error in a formula or an explanation? Tell {AUTHOR_NAME} via the{' '}

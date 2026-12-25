@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { AdSlot } from '@/components/AdBanner';
 import Link from 'next/link';
 import { BRAND, UPDATED } from '@/lib/site';
 import { pageMetadata } from '@/lib/seo';
@@ -65,6 +66,7 @@ export default function PrivacyPage() {
         understand traffic and keep the site working and secure.
       </p>
 
+      <div style={{ margin: '28px 0' }}><AdSlot kind="box" /></div>
       <h2>Cookies, analytics and advertising</h2>
       <p>
         We use <strong>Google Tag Manager</strong> (container GTM-5QCSC69D) to load measurement
@@ -106,6 +108,7 @@ export default function PrivacyPage() {
         <li>Calculator results are never influenced by advertisers.</li>
       </ul>
 
+      <div style={{ margin: '28px 0' }}><AdSlot kind="leaderboard" /></div>
       <h2>Third-party services</h2>
       <p>
         Debtvia relies on Google Firebase (authentication, saved-calculation storage and
@@ -151,6 +154,7 @@ export default function PrivacyPage() {
         </li>
       </ul>
 
+      <div style={{ margin: '28px 0' }}><AdSlot kind="box" /></div>
       <h2>Children</h2>
       <p>
         Debtvia is a general-audience finance tool and is not directed at children under 13

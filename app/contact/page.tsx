@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { AdSlot } from '@/components/AdBanner';
 import { BRAND } from '@/lib/site';
 import { pageMetadata } from '@/lib/seo';
 import StaticPage from '@/components/StaticPage';
@@ -26,6 +27,7 @@ export default function ContactPage() {
         For calculator errors, please include the calculator name, the numbers you entered, and
         the result you expected — that lets us reproduce and fix the issue quickly.
       </p>
+      <div style={{ margin: '28px 0' }}><AdSlot kind="box" /></div>
       <h2>What we cannot do</h2>
       <p>
         We cannot provide personal financial advice, review your loan documents, or contact

@@ -97,6 +97,9 @@ export default function HomePage() {
           <div className="content">
             <Faq faqs={HOME_FAQS} />
           </div>
+          <div style={{ marginTop: 36 }}>
+            <AdBanner />
+          </div>
         </div>
       </section>
     </>

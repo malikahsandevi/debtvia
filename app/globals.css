@@ -834,6 +834,9 @@ tbody tr:hover{background:var(--brand-soft)}
 .saved-grid .saved-main .small{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .saved-grid .saved-actions{margin-top:6px}
 .saved-feed-ad{margin-bottom:15px}
+.calc-grid-ad{grid-column:1/-1;display:flex;justify-content:center}
+.calc-grid-ad .ad-slot{margin:0}
+.calc-grid-ad:has(.ad-slot:not(.ad-filled):not(.ad-loading)){height:0;overflow:hidden}
 .saved-feed-ad .ad-slot{margin:0}
 .saved-feed-ad:has(.ad-slot:not(.ad-filled):not(.ad-loading)){height:0;overflow:hidden;margin:0}
 .saved-list .saved-feed-ad .ad-slot-box{display:flex;justify-content:center}

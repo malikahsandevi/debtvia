@@ -358,24 +358,19 @@ global `atOptions` never clashes between units on the same page):
   enters the viewport), reserves its exact size (no layout jump),
   shows an "Advertisement" label, and is hidden in print / never in
   the print report. The same unit never appears twice on one page.
-- **Placements:** left rail 160x600 + right rail 160x300 in the
-  side margins on wide desktop only (>=1550px viewport, so the
-  1200px container is never overlapped; below that they do not load)
-  on every page. Rails start below the page hero section entirely
-  (never beside the header or hero), stick 220px below the viewport
-  top while scrolling, and stop before the footer. Home:
-  leaderboard after the hero, leaderboard banner after the calculator grid,
-  300x250 box after the trust band. Calculator pages: leaderboard
-  after the result, box in the how-it-works section, leaderboard banner after
-  the FAQ. Static pages (About, Contact, Methodology, Privacy,
-  Terms, Disclaimer), Saved and Profile: NO above-the-fold
-  leaderboard (removed 2026-12-24 for Google page-experience /
-  ad-density) — only the leaderboard banner below the content; Saved also
-  has an in-feed 300x250 after every 6 saved records. 404: leaderboard banner
-  below the button. Leaderboard does not load under 760px wide.
-
-### Changing / removing
-
+- **Placements (owner 2026-12-25: 5-8 ads per page, banners only):**
+  left rail 160x600 + right rail 160x300 on wide desktop only
+  (>=1550px, below hero, sticky, stop before footer) on every page.
+  In-content banners (728x90, 300x250 box on mobile, never header/
+  hero/footer, never adjacent): Home 5 (after hero, mid calculator
+  grid, after grid, before FAQ, after FAQ); calculator pages 5
+  (above schedule, in how-it-works, before FAQ, after FAQ, after
+  related); About/Methodology/Privacy 5 (above content, 3 between
+  sections, below content); Terms 4; Contact/Disclaimer 3;
+  Saved/Profile 3 plus Saved in-feed box after every 6 records;
+  404: 2. Desktop totals incl. rails: 7/7/7/6/5/5/4. The same
+  leaderboard/box unit repeats across slots in isolated iframes;
+  Adsterra fill of every repeat is not guaranteed.
 - **Change a unit:** replace its key/ID in the matching set in
   `components/AdBanner.tsx` and update the tables above.
 - **Remove ads:** delete the `<AdSlot>` / `<AdBanner>` / `<AdRails>`

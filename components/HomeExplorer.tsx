@@ -11,6 +11,7 @@ import { useI18n } from '@/lib/i18n';
 import {
   clearRecentSearches, loadRecentCalculators, loadRecentSearches, recordRecentSearch,
 } from '@/lib/local';
+import { Fragment } from 'react';
 import { AdSlot } from './AdBanner';
 
 export default function HomeExplorer({ calculators }: { calculators: Calculator[] }) {
@@ -281,8 +282,15 @@ export default function HomeExplorer({ calculators }: { calculators: Calculator[
             ))}
           </div>
           <div className="calc-grid">
-            {visible.map((c) => (
-              <CalcCard key={c.slug} calc={c} />
+            {visible.map((c, i) => (
+              <Fragment key={c.slug}>
+                <CalcCard calc={c} />
+                {i === 5 && visible.length > 6 && (
+                  <div className="calc-grid-ad">
+                    <AdSlot kind="box" />
+                  </div>
+                )}
+              </Fragment>
             ))}
           </div>
           {visible.length === 0 && (

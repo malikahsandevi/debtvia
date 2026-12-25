@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { BRAND } from '@/lib/site';
 import { pageMetadata } from '@/lib/seo';
 import StaticPage from '@/components/StaticPage';
+import { AdSlot } from '@/components/AdBanner';
 
 export const metadata: Metadata = pageMetadata({
   title: `Disclaimer | ${BRAND}`,
@@ -32,6 +33,7 @@ export default function DisclaimerPage() {
         Before making financial decisions, consider speaking with a qualified financial
         professional, and always confirm payoff amounts, rates and fees directly with your lender.
       </p>
+      <div style={{ margin: '28px 0' }}><AdSlot kind="box" /></div>
       <p>
         If advertising or affiliate links appear on the site, they do not influence calculator
         results.
