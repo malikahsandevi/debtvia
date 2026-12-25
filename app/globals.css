@@ -102,7 +102,7 @@ small,.small{font-size:.85rem;color:var(--muted)}
   border-bottom-color:rgba(255,255,255,.14);
   box-shadow:0 14px 36px -16px rgba(0,0,0,.7);
 }
-.header-in{display:flex;align-items:center;gap:16px;height:70px}
+.header-in{display:flex;align-items:center;gap:16px;height:70px;position:relative}
 .logo{display:flex;align-items:center;gap:11px;color:#fff;font-family:var(--display);font-weight:700;font-size:1.38rem;letter-spacing:-.02em;white-space:nowrap}
 .logo:hover{text-decoration:none}
 .logo-mark{
@@ -136,9 +136,15 @@ small,.small{font-size:.85rem;color:var(--muted)}
 .nav-drop-btn:hover,.nav-drop.open .nav-drop-btn{color:#fff;background:rgba(255,255,255,.09)}
 .nav-drop-chev{transition:transform .2s var(--ease)}
 .nav-drop.open .nav-drop-chev{transform:rotate(180deg)}
+/* Panel is anchored to the header container (centred in it), not to
+   the Calculators button: at tablet widths the button sits left of
+   centre, so a button-centred 860px panel ran off the left edge
+   (owner, 2026-12-25). Width is viewport-responsive and the columns
+   adapt below, so the panel always fits inside the screen with a
+   12px margin — no shift/clip hack. */
 .nav-drop-panel{
-  position:absolute;top:calc(100% + 12px);left:50%;z-index:70;
-  width:min(860px,calc(100vw - 44px));
+  position:absolute;top:calc(100% + 10px);left:50%;z-index:70;
+  width:min(860px,calc(100vw - 24px));max-width:calc(100vw - 24px);
   display:grid;grid-template-columns:repeat(3,1fr);gap:6px 26px;
   padding:22px 24px;border-radius:20px;
   background:linear-gradient(165deg,#0b1e3a,#08182f);
@@ -150,7 +156,16 @@ small,.small{font-size:.85rem;color:var(--muted)}
 .nav-drop.open .nav-drop-panel{opacity:1;visibility:visible;pointer-events:auto;transform:translate(-50%,0)}
 /* Invisible bridge over the 12px visual gap between button and panel, so
    the pointer never leaves the hover area while travelling between them. */
-.nav-drop-panel::before{content:"";position:absolute;top:-12px;left:0;right:0;height:12px}
+.nav-drop-panel::before{content:"";position:absolute;top:-28px;left:0;right:0;height:28px}
+@media(min-width:861px){
+  /* Static so the panel anchors to .header-in (see above). */
+  .nav-drop{position:static}
+}
+@media(min-width:861px) and (max-width:1020px){
+  .nav-drop-panel{gap:6px 18px;padding:18px 20px}
+  .nav-drop-group a{gap:8px;padding:6px 8px;font-size:.88rem}
+  .nav-drop-icon{width:26px;height:26px;border-radius:8px}
+}
 .nav-drop-col{display:flex;flex-direction:column;min-width:0}
 .nav-drop-group+.nav-drop-group{margin-top:14px}
 .nav-drop-cat{
@@ -491,13 +506,21 @@ div:has(>.ad-native){width:100%}
   grid-column:1/-1;width:100%!important;max-height:none!important;
 }
 .ad-native .ad-slot-box>[id^="container-"] a{display:block!important;width:100%!important}
+/* Card photos must actually show (owner screenshots 2026-12-25:
+   four native cards rendered text-only). Photos arrive as <img>
+   and/or as background-image on an empty div/a — the background
+   case is pinned in AdBanner.tsx normalizeNative (CSS cannot
+   select by background), and nothing here or there may wipe
+   backgrounds or collapse the photo container to height 0. */
 .ad-native img{
   width:100%!important;height:auto!important;max-height:170px!important;
-  aspect-ratio:16/10;object-fit:cover!important;display:block!important;
+  min-height:170px!important;aspect-ratio:16/10;
+  object-fit:cover!important;object-position:center!important;
+  display:block!important;visibility:visible!important;opacity:1!important;
 }
 @media(max-width:1020px){
   .ad-native .ad-slot-box>[id^="container-"]{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-  .ad-native img{max-height:140px!important}
+  .ad-native img{max-height:140px!important;min-height:140px!important}
 }
 @media(max-width:767px){
   .ad-native .ad-slot-box>[id^="container-"]{
@@ -507,7 +530,7 @@ div:has(>.ad-native){width:100%}
   .ad-native .ad-slot-box>[id^="container-"] a,
   .ad-native .ad-slot-box>[id^="container-"] span,
   .ad-native .ad-slot-box>[id^="container-"] p{font-size:14px!important}
-  .ad-native img{max-height:84px!important;height:84px!important}
+  .ad-native img{max-height:84px!important;min-height:84px!important;height:84px!important}
 }
 section:has(> .wrap > .ad-slot:not(.ad-filled):not(.ad-loading):only-child){padding-top:0!important;padding-bottom:0!important}
 div:has(> .ad-slot:not(.ad-filled):not(.ad-loading)){margin-top:0!important;margin-bottom:0!important}
@@ -950,6 +973,11 @@ tbody tr:hover{background:var(--brand-soft)}
   .hero{padding:58px 0 72px}
   .content-card{padding:30px 24px}
 }
+/* Tablet mobile-menu: mega-menu columns adapt to the wider panel
+   (2 columns) instead of one long stack; phones keep 1 column. */
+@media(min-width:640px) and (max-width:860px){
+  .nav-drop.open .nav-drop-panel{grid-template-columns:repeat(2,minmax(0,1fr));gap:2px 22px}
+}
 @media(max-width:600px){
   .calc-grid,.related-grid{grid-template-columns:1fr}
   .result-grid{grid-template-columns:1fr 1fr;gap:9px}
@@ -1384,7 +1412,9 @@ html[data-theme="dark"] .profile-saved-point-icon{color:var(--mint)}
   .chrome-btn{height:38px;padding:7px 5px}
   .auth-btn{height:38px;padding:7px 8px;font-size:.85rem}
 }
-[dir="rtl"] .nav-drop-panel{left:auto;right:50%;transform:translateX(50%)}
+/* No RTL panel override: left:50% + translate(-50%) centres the
+   panel in the header container in both directions, and an RTL
+   transform override would break the mobile static panel. */
 [dir="rtl"] body{text-align:right}
 
 /* ---------- Dark theme ----------

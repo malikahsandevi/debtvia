@@ -182,6 +182,37 @@ function normalizeNative(container: HTMLElement) {
   const vw = window.innerWidth;
   const cols = vw > 1020 ? 4 : 2;
   const fontSize = vw < 768 ? '14px' : '15px';
+  // Card photo height cap per screen (mirrors globals.css img caps).
+  const imgMaxH = vw < 768 ? '84px' : vw <= 1020 ? '140px' : '170px';
+  // The network serves many card photos as a CSS background-image on
+  // an otherwise empty div/a (owner screenshots 2026-12-25: four
+  // native cards, text only, no photos). Detect those so they can
+  // be given a real height below instead of collapsing to 0 — and
+  // never wipe backgrounds with `background:transparent`, which is
+  // exactly what erased those photos.
+  const hasBgImage = (el: HTMLElement): boolean => {
+    const inline = `${el.style.backgroundImage} ${el.style.background}`;
+    if (/url\(/i.test(inline)) return true;
+    try {
+      const bg = window.getComputedStyle(el).backgroundImage;
+      return !!bg && bg !== 'none' && /url\(/i.test(bg);
+    } catch { return false; }
+  };
+  const pinBgImage = (el: HTMLElement) => {
+    setImp(el, 'display', 'block');
+    setImp(el, 'width', '100%');
+    setImp(el, 'max-width', '100%');
+    setImp(el, 'aspect-ratio', '16 / 10');
+    setImp(el, 'height', 'auto');
+    setImp(el, 'min-height', imgMaxH);
+    setImp(el, 'max-height', imgMaxH);
+    setImp(el, 'background-size', 'cover');
+    setImp(el, 'background-position', 'center');
+    setImp(el, 'background-repeat', 'no-repeat');
+    setImp(el, 'visibility', 'visible');
+    setImp(el, 'opacity', '1');
+    setImp(el, 'overflow', 'hidden');
+  };
   // Ancestors between container and the grid parent: plain full
   // width blocks, no positioning/float/fixed size of their own.
   const ancestors: HTMLElement[] = [];
@@ -247,7 +278,17 @@ function normalizeNative(container: HTMLElement) {
     setImp(item, 'transform', 'none');
     setImp(item, 'overflow', 'hidden');
     setImp(item, 'box-sizing', 'border-box');
-    setImp(item, 'background', 'transparent');
+    // Never `background:transparent` here or on descendants: card
+    // photos served as background-image were erased by it (owner
+    // screenshots 2026-12-25, text-only native cards).
+    if (hasBgImage(item)) {
+      setImp(item, 'background-size', 'cover');
+      setImp(item, 'background-position', 'center');
+      setImp(item, 'background-repeat', 'no-repeat');
+      setImp(item, 'min-height', imgMaxH);
+      setImp(item, 'visibility', 'visible');
+      setImp(item, 'opacity', '1');
+    }
     setImp(item, 'border', '0');
     setImp(item, 'box-shadow', 'none');
     setImp(item, 'text-align', 'left');
@@ -262,10 +303,34 @@ function normalizeNative(container: HTMLElement) {
         const w = Number(el.getAttribute('width') ?? 0);
         const h = Number(el.getAttribute('height') ?? 0);
         if ((w > 0 && w <= 32) || (h > 0 && h <= 32)) return;
+        // Lazy-loaded creatives may carry the real photo only in
+        // data-src while src is empty/a placeholder, and their own
+        // loader may never fire inside our normalized grid.
+        const img = el as HTMLImageElement;
+        const lazy = img.getAttribute('data-src')
+          || img.getAttribute('data-original')
+          || img.getAttribute('data-lazy-src');
+        // Promote once only: reassigning src on every normalize pass
+        // would retrigger the MutationObserver forever (the promoted
+        // photo may itself be a data: URI matching the placeholder
+        // pattern).
+        if (lazy && !img.dataset.nativePromoted && (!img.getAttribute('src')
+          || /^(data:image\/(gif|svg)|about:blank)/i.test(img.getAttribute('src') ?? ''))) {
+          img.dataset.nativePromoted = '1';
+          img.src = lazy;
+        }
+        if (img.loading !== 'eager') img.loading = 'eager';
         setImp(el, 'width', '100%');
         setImp(el, 'max-width', '100%');
+        setImp(el, 'height', 'auto');
+        setImp(el, 'aspect-ratio', '16 / 10');
+        setImp(el, 'min-height', imgMaxH);
+        setImp(el, 'max-height', imgMaxH);
         setImp(el, 'object-fit', 'cover');
+        setImp(el, 'object-position', 'center');
         setImp(el, 'display', 'block');
+        setImp(el, 'visibility', 'visible');
+        setImp(el, 'opacity', '1');
         setImp(el, 'margin', '0');
         setImp(el, 'border', '0');
         setImp(el, 'float', 'none');
@@ -274,6 +339,13 @@ function normalizeNative(container: HTMLElement) {
         return;
       }
       if (!['DIV', 'A', 'SPAN', 'P'].includes(el.tagName)) return;
+      // Photo-only background container: generic values below must
+      // already match pinBgImage, or the two would flip width/
+      // overflow/max-height back and forth every pass and loop the
+      // MutationObserver forever.
+      const bgPhoto = hasBgImage(el)
+        && (el.textContent ?? '').trim().length === 0
+        && !el.querySelector('img');
       setImp(el, 'position', 'static');
       setImp(el, 'left', 'auto');
       setImp(el, 'right', 'auto');
@@ -281,15 +353,18 @@ function normalizeNative(container: HTMLElement) {
       setImp(el, 'bottom', 'auto');
       setImp(el, 'float', 'none');
       setImp(el, 'transform', 'none');
-      setImp(el, 'width', el.tagName === 'A' && el.querySelector('img') ? '100%' : 'auto');
+      setImp(el, 'width', bgPhoto || (el.tagName === 'A' && el.querySelector('img')) ? '100%' : 'auto');
       setImp(el, 'min-width', '0');
       setImp(el, 'max-width', '100%');
       setImp(el, 'height', 'auto');
-      setImp(el, 'max-height', 'none');
+      setImp(el, 'max-height', bgPhoto ? imgMaxH : 'none');
       setImp(el, 'margin', '0');
       setImp(el, 'padding', '0');
       setImp(el, 'box-sizing', 'border-box');
-      setImp(el, 'background', 'transparent');
+      // No background wipe (see item note): a descendant div/a is
+      // often the card photo itself via background-image.
+      setImp(el, 'visibility', 'visible');
+      setImp(el, 'opacity', '1');
       setImp(el, 'border', '0');
       setImp(el, 'box-shadow', 'none');
       setImp(el, 'text-align', 'left');
@@ -299,7 +374,19 @@ function normalizeNative(container: HTMLElement) {
       setImp(el, 'overflow-wrap', 'break-word');
       setImp(el, 'word-break', 'normal');
       setImp(el, 'text-overflow', 'clip');
-      setImp(el, 'overflow', 'visible');
+      setImp(el, 'overflow', bgPhoto ? 'hidden' : 'visible');
+      if (hasBgImage(el)) {
+        if (bgPhoto) {
+          // Photo-only container: height:auto above would collapse
+          // it to 0 and hide the background photo entirely.
+          pinBgImage(el);
+        } else {
+          setImp(el, 'background-size', 'cover');
+          setImp(el, 'background-position', 'center');
+          setImp(el, 'background-repeat', 'no-repeat');
+          setImp(el, 'min-height', imgMaxH);
+        }
+      }
     });
   }
 }
